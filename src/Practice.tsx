@@ -32,6 +32,48 @@ const labels: Record<string, string> = Object.fromEntries(
 const modeName = { practice: '練習', exam: '測驗', article: '文章練習' }
 const formatTime = (ms: number) =>
   Math.floor(ms / 60000) + ' 分 ' + (Math.floor(ms / 1000) % 60) + ' 秒'
+function AnswerHistory({ answers, reveal }: { answers: Answer[]; reveal: boolean }) {
+  const mistakes = answers.filter((a) => !a.correct)
+  const [errorsOnly, setErrorsOnly] = useState(reveal && mistakes.length > 0)
+  const [limit, setLimit] = useState(30)
+  const list = errorsOnly ? mistakes : answers
+  if (!answers.length) return null
+  return (
+    <section className="answer-history">
+      <h3>已答題目</h3>
+      <label>
+        <input
+          type="checkbox"
+          checked={errorsOnly}
+          onChange={(e) => {
+            setErrorsOnly(e.target.checked)
+            setLimit(30)
+          }}
+        />{' '}
+        只看錯題（{mistakes.length}）
+      </label>
+      <ol>
+        {list.slice(0, limit).map((a, i) => (
+          <li key={i}>
+            <b>{a.item.glyph}</b>　
+            <span className={a.correct ? 'feedback-right' : 'feedback-wrong'}>
+              {a.correct ? '✓ 答對' : '× 答錯'}
+            </span>
+            {a.item.prompt && <span>　{a.item.prompt}</span>}
+            {reveal && (
+              <span>
+                　輸入 {a.input.toUpperCase()}　正確碼 {a.item.codes.join(' / ').toUpperCase()}
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+      {limit < list.length && (
+        <button onClick={() => setLimit(limit + 30)}>顯示更多已答題目</button>
+      )}
+    </section>
+  )
+}
 export default function Practice({ lesson, mode, onExit, onNext }: Props) {
   const draftKey = mode + '|' + lesson.id
   const [round, setRound] = useState<Round | null>(null)
@@ -286,21 +328,7 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
             繼續 <kbd>Enter</kbd>
           </button>
           {error && <button onClick={() => void finish(round)}>重新儲存</button>}
-          {round.answers.some((a) => !a.correct) && (
-            <>
-              <h3>本次錯題</h3>
-              <ul>
-                {round.answers
-                  .filter((a) => !a.correct)
-                  .map((a, i) => (
-                    <li key={i}>
-                      <b>{a.item.glyph}</b>　輸入 {a.input.toUpperCase()}　正確{' '}
-                      {a.item.codes.join(' / ').toUpperCase()}
-                    </li>
-                  ))}
-              </ul>
-            </>
-          )}
+          <AnswerHistory answers={round.answers} reveal />
         </section>
       )}
       {round && phase !== 'result' && (
@@ -320,6 +348,9 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
               <button className="practice-primary" onClick={start} disabled={!count}>
                 {phase === 'paused' ? '接續上次進度' : '開始' + modeName[mode]} <kbd>Enter</kbd>
               </button>
+              {phase === 'paused' && (
+                <AnswerHistory answers={round.answers} reveal={mode !== 'exam'} />
+              )}
             </section>
           ) : (
             <>

@@ -5,3 +5,5 @@ IndexedDB 保存不可變的學習事件，session 包含當次逐字答案，bo
 
 Cloudflare Workers 負責 /api，同源靜態資源提供教學。Google 授權與 Notion 憑證由 Worker 使用。離線快取僅包括建置產出的公開檔案。部署與威脅模型見 DEPLOYMENT.md、SECURITY.md。
 
+
+公開事件與同步輸入共用格式驗證。IndexedDB v2 把大題序、逐題回應與草稿游標分開，完成時在同一交易提交紀錄並移除草稿。錯題面板可查未完成的錯題，統計及同步採已完成事件。跨裝置下載的文章與學習紀錄只在擁有者加密 vault 合併展示。靜態快取採根路徑保存首頁，以符合 Cloudflare 的 HTML 正規網址處理。woff2 以同源檔案提供，符合 font-src 限制。
