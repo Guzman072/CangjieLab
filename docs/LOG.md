@@ -7,3 +7,7 @@
 2026-12-05　最終乾淨安裝、資料重建、靜態檢查、Worker dry run 與安全稽核通過；本機驗收為 Node 18/18、Playwright 21/21。外部授權與遠端 CI 留待下一個工作節點。
 
 9ad2eba　保存最終實機證據及部署設定。停用 4173 臨時預覽；8787 本機 Worker 首頁實測 HTTP 200。
+
+2026-12-05　Claude Code 接手並重跑全部本機驗證，與 Codex 紀錄相符。e2e 須使用 Chrome 通道或先下載 Playwright 瀏覽器，已寫入接手規範。
+
+e3895df　補上需求第 8 節的文章中文輸入法模式；Node 19/19、Playwright 22/22。

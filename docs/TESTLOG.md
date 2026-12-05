@@ -38,3 +38,24 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 - 已保留 12 張以公開或虛構內容產生的截圖。四個指定桌面尺寸與最小高度的辨形測驗均通過。最後獨立 CLI 操作在 8787 本機 Worker 實測 console 0 errors、0 warnings。
 
 可追溯產品基線為 9ad2eba，之後的交接提交僅更新文件。
+
+## 2026-12-05 · Claude Code 接手核對與文章中文輸入法模式
+
+接手時 develop 位於 ef3d626，工作樹乾淨，與 Codex 交接紀錄相符。平台同為 Windows 11、Node 24.22.1、npm 11.19.1、Chrome 157.0.8103.78。
+
+|命令／項目|實際結果|
+|---|---|
+|npm ls --depth=0|16 個頂層套件與鎖定版本相符。|
+|npm run data:check|387 課、4 階段 13/36/15/323、4,982 題號、90 輔形、4,808/4,808 核心字有碼、656 字異碼；無頻率字仍為偺、綞、鄹。|
+|npm test（接手時）|18/18 通過。|
+|npm run e2e（未設瀏覽器通道）|20 失敗、1 通過。原因是 Playwright 自帶 chromium_headless_shell-1255 未下載，非程式錯誤。|
+|CANGJIE_BROWSER_CHANNEL=chrome npm run e2e（接手時）|21/21 通過，Codex 的瀏覽器驗收屬實。|
+|需求核對|REQUIREMENTS 第 8 節「文章練習可另外支援實際中文輸入法模式」原本沒有實作，於 e3895df 補上。|
+|npm test（e3895df 後）|19/19 通過，新增中文輸入法作答驗證正反例：只限 article、input 為空、typed 單一字元、正誤一致。|
+|npm run lint、tsc --noEmit、npm run build|通過。|
+|CANGJIE_BROWSER_CHANNEL=chrome npm run e2e（e3895df 後）|22/22 通過。新測試以 CDP Input.imeSetComposition 與 Input.insertText 模擬組字及送出：組字中不判定、一次送出「明天」兩字、全形標點略過、英文字母提示、Esc 暫停、重整後接續、75% 結果儲存、設定頁同步切換，pageerror 0。|
+|逐鍵反應|5,000 字自訂文章、60 次事件、私人 API 請求 0，p95 1.3 ms（keydown 到輸入 DOM 更新）。|
+|npm run deploy:check|Wrangler dry run 成功，gzip 7.36 KiB，ASSETS 與 SYNC 綁定可辨識。僅本機。|
+|npm run security、npm run audit|未命中金鑰或私密標記；0 vulnerabilities。|
+
+新增截圖 [article-ime-1366x650.png](../artifacts/screenshots/article-ime-1366x650.png)。CDP 模擬能驗證瀏覽器組字事件流程，但不等同在實體倉頡輸入法上手動操作；Windows 微軟倉頡、macOS 與 Linux 的 fcitx/ibus 實機輸入尚未測試。Ubuntu、遠端 CI 與正式雲端整合仍未執行。

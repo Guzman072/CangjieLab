@@ -7,7 +7,7 @@
 1. 優先讀 [PROJECT.md](PROJECT.md)、[docs/HANDOFF.md](docs/HANDOFF.md)、[docs/TESTLOG.md](docs/TESTLOG.md)，掌握階段、當前工作、實測證據及精確下一步。
 2. 承接 [完整原始需求及追加要求](docs/REQUIREMENTS.md)。以 [架構](docs/ARCHITECTURE.md)、[系統事實](docs/SYSTEM.md)、[現況](docs/STATE.md) 與 [資料來源](docs/DATA_SOURCES.md) 核對事實。無需由使用者轉貼先前對話。
 3. 執行 `git status --short --branch`、`git log -5 --oneline --decorate`、`git remote -v`。核對工作樹與交接節點後，接續第一項未完成工作。保留未提交工作。不得重新初始化、建立巢狀專案、重做已驗收功能或任意更換已確認的技術架構。
-4. 檢查 [工具與版本](docs/TOOLS.md) 和 [設計技能及字型](docs/DESIGN.md)。現有 node_modules 可先執行 `npm ls --depth=0`；乾淨環境使用 .nvmrc 的 Node 及 `npm ci --ignore-scripts`。日常開發由 `npm run dev` 啟動。部署及私人服務設定見 [部署文件](docs/DEPLOYMENT.md)。
+4. 檢查 [工具與版本](docs/TOOLS.md) 和 [設計技能及字型](docs/DESIGN.md)。現有 node_modules 可先執行 `npm ls --depth=0`；乾淨環境使用 .nvmrc 的 Node 及 `npm ci --ignore-scripts`。日常開發由 `npm run dev` 啟動。瀏覽器測試若未下載 Playwright 自帶瀏覽器，設定 `CANGJIE_BROWSER_CHANNEL=chrome` 使用本機 Chrome，或先執行 `npx playwright install chromium`。部署及私人服務設定見 [部署文件](docs/DEPLOYMENT.md)。
 
 ## 開發與驗收
 
