@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import {
+  accuracy,
+  mastery,
+  stars,
+  getCards,
+  getLessonStats,
+  hintRecommended,
+  validEvent,
+  makeQueue,
+  type StudyEvent,
+} from '../src/learning.ts'
+import type { Item, Lesson } from '../src/curriculum.ts'
+const root: Item = { id: 'root:a', glyph: '日', codes: ['a'] }
+const later: Item = { id: 'char:明', glyph: '明', codes: ['ab'] }
+const lesson = (id: string, items: Item[]): Lesson => ({
+  id,
+  title: id,
+  stage: 1,
+  objective: 'test',
+  body: [],
+  items,
+})
+function run(n: number, right: boolean, item = root): StudyEvent {
+  return {
+    id: String(n),
+    at: n,
+    kind: 'session',
+    payload: {
+      lessonId: 'one',
+      title: '第一課',
+      mode: 'practice',
+      elapsedMs: 100,
+      answers: [{ item, correct: right, input: right ? item.codes[0] : 'z' }],
+    },
+  }
+}
+test('星等在門檻計算，保留原始精度', () => {
+  assert.deepEqual([69.99, 70, 84.99, 85, 94.99, 95, 100].map(stars), [0, 1, 1, 2, 2, 3, 3])
+  assert.equal(accuracy([]), 0)
+  assert.deepEqual(getLessonStats([run(1, false), run(2, true)]).one, { best: 100, attempts: 2 })
+})
+test('同次錯誤累計，三次不同練習答對退休，再錯重新入列，手動收藏獨立', () => {
+  const bad = run(1, false)
+  assert.ok(bad.kind === 'session')
+  bad.payload.answers.push(...bad.payload.answers)
+  const events: StudyEvent[] = [run(3, true), bad, run(2, true)]
+  assert.equal(getCards(events).get(root.id)?.errors, 2)
+  assert.equal(getCards(events).get(root.id)?.active, true)
+  events.push(run(4, true), {
+    kind: 'bookmark',
+    id: 'bookmark',
+    at: 5,
+    payload: { item: root, active: true },
+  })
+  assert.deepEqual(getCards(events).get(root.id), {
+    item: root,
+    manual: true,
+    active: false,
+    streak: 3,
+    errors: 2,
+  })
+  assert.equal(getCards([...events, run(6, false)]).get(root.id)?.active, true)
+})
+test('錯題插入只限已到達教材，考試不混題，文章保留順序', () => {
+  const first = lesson('first', [root]),
+    second = lesson('later', [later])
+  const events = [run(1, false), run(2, false, later)]
+  assert.deepEqual(makeQueue(first, 'practice', events, [first, second]), [root, root])
+  assert.deepEqual(makeQueue(first, 'exam', events, [first, second]), [root])
+  assert.deepEqual(makeQueue(second, 'article', events, [first, second]), [later])
+})
+test('提示隨熟練與錯題再現調整', () => {
+  assert.equal(hintRecommended(1, root, mastery([])), true)
+  assert.equal(hintRecommended(1, root, mastery([1, 2, 3].map((n) => run(n, true)))), false)
+  assert.equal(hintRecommended(4, later, mastery([run(1, false, later)])), true)
+})
+test('驗證備份的實際字碼與結果一致', () => {
+  const e = run(1, false)
+  assert.ok(validEvent(e))
+  assert.ok(e.kind === 'session')
+  e.payload.answers[0].correct = true
+  assert.equal(validEvent(e), false)
+  assert.equal(validEvent({ kind: 'session', payload: {} }), false)
+})
