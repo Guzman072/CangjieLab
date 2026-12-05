@@ -14,7 +14,7 @@
 |離線及資料|公開課程重整復原、斷網答完、備份冪等、識別衝突時整批回滾、私人來源對公開統計與匯出之隔離皆通過。|
 |Playwright CLI|另以 open、resize、press、screenshot、console 實際操作本機 Worker；該次 console error 0。|
 |自動無障礙|axe-core 檢查十個頁面的 WCAG 2/2.1 A、AA 自動規則通過；鍵盤焦點另以 Playwright 操作。尚未執行人工讀屏測試。|
-|逐鍵反應|5,000 字自訂文章、60 次事件、0 個私人 API 請求。捕捉 keydown 到輸入 DOM 更新的 p95 約 0.8 ms；非端到端螢幕繪製延遲。|
+|逐鍵反應|5,000 字自訂文章、60 次事件、0 個私人 API 請求。捕捉 keydown 到輸入 DOM 更新的 最終 p95 為 1.0 ms；非端到端螢幕繪製延遲。|
 
 [瀏覽器截圖目錄](../artifacts/screenshots/) · [逐鍵量測 JSON](../artifacts/keyboard-latency.json)
 
@@ -24,3 +24,17 @@
 
 - Google 使用本機產生的 RSA 測試金鑰與模擬 Google 端點。Notion 測試涵蓋限流、游標、去重、重試、衝突與刪除判定。瀏覽器以虛構帳號驗證同意後同步與私人 IndexedDB 密文。
 - 實際本機 Worker 對訪客的私人 API 回傳 401 與 no-store。正式 Google 登入、Notion 工作區寫入、Cloudflare 正式部署、Ubuntu 26.04 與遠端 CI 尚未執行。沒有使用真實對話或真實憑證。
+
+## 雙向交接與本機提交節點
+
+node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指引內容相同，且兩個代理均能讀取規劃、交接、實測、需求與工具清單。上述 17 項產品測試外，目前 Node 測試共 18 項。
+
+## 最終驗收節點
+
+- 在專案忽略的 .cache/install-check 空目錄僅放 package.json、鎖檔與 .npmrc，實際執行 npm ci --ignore-scripts 安裝 203 個套件，npm ls --depth=0 與鎖定的頂層版本相符。
+- 再跑 data:rebuild、data:check 後，git diff --exit-code -- data 成功。TypeScript、ESLint、18/18 Node 測試與最終 21/21 瀏覽器測試全數通過。最終瀏覽器套件涵蓋暫停回看已答題目及測驗中立部位提示。
+- npm run deploy:check 成功。Wrangler 可辨識 ASSETS 與 SYNC 綁定，Worker dry run 顯示 gzip 7.31 KiB。本次僅在本機執行。
+- npm run security 掃描候選提交檔及 dist，未命中所列金鑰格式、伺服器機密名稱或測試私密標記。第一次最終網路稽核遇 DNS/端點錯誤，重試 npm audit --audit-level=moderate 成功，回報 0 vulnerabilities。git ls-remote origin 重試成功且無 refs。
+- 已保留 12 張以公開或虛構內容產生的截圖。四個指定桌面尺寸與最小高度的辨形測驗均通過。最後獨立 CLI 操作在 8787 本機 Worker 實測 console 0 errors、0 warnings。
+
+可追溯產品基線為 9ad2eba，之後的交接提交僅更新文件。

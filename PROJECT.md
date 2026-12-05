@@ -36,6 +36,10 @@
 |9|Google OIDC、擁有者允許名單、五庫 Notion 同步已實作。模擬憑證與服務測試通過，真實帳號待授權。|
 |10|本機語料匯入、排除對話、逐項審查、個人化練習、加密保存及刪除已實作。跨裝置私人／公開隔離以虛構資料實測。|
 |11|Windows 本機 Wrangler 上 21 項 Playwright 測試通過；Ubuntu 與遠端 CI 尚未執行。|
-|12|Workers Free 設定、環境範例與操作文件已建立。進行最終乾淨安裝、部署預檢、依賴與工作樹查核。|
+|12|Workers Free 設定、環境範例與操作文件已建立。Windows 乾淨安裝、部署預檢、依賴稽核、敏感資料掃描與交接均完成。正式上線待帳號授權。|
 
 最新驗證與下一步見 [TESTLOG](docs/TESTLOG.md) 與 [HANDOFF](docs/HANDOFF.md)。使用者新增的交接要求已納入 REQUIREMENTS 第 20 節。
+
+工作節點：教材 9bdef7d、學習引擎 3021059、公開頁面 eed0899、私人服務 a925a21 已依職責提交到 develop。跨代理規範一致性已加入自動測試。
+
+最終產品驗收基線為 develop 的 9ad2eba。12 張截圖、可重跑的測試與本機預覽已交付。工作樹交接與外部步驟見 docs/HANDOFF.md。
