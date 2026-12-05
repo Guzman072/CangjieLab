@@ -1,0 +1,50 @@
+.owner-page {
+  max-width: 58rem;
+  margin-inline: auto;
+  padding: 1.5rem;
+}
+.owner-page section {
+  border-top: 1px solid var(--line);
+  margin-block: 1.5rem;
+  padding-top: 1rem;
+}
+.owner-page section > * + * {
+  margin-top: 0.65rem;
+}
+.owner-page label,
+.owner-page p {
+  line-height: 1.65;
+}
+.owner-page button,
+.owner-page input {
+  font: inherit;
+}
+.owner-page fieldset {
+  margin-block: 1rem;
+  border: 1px solid currentColor;
+}
+.owner-scroll {
+  max-height: 19rem;
+  overflow: auto;
+}
+.owner-scroll label {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.owner-practice {
+  font-size: 1.45rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.owner-practice .current {
+  border-bottom: 3px solid currentColor;
+  font-weight: bold;
+}
+.owner-practice .correct {
+  text-decoration: underline;
+  color: var(--success);
+}
+.owner-practice .incorrect {
+  text-decoration: line-through;
+  color: var(--danger);
+}

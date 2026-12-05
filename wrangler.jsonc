@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cangjielab",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-06-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": { "bindings": [{ "name": "SYNC", "class_name": "SyncCoordinator" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SyncCoordinator"] }],
+  "observability": { "enabled": false }
+}
