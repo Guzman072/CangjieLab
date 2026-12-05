@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 126" role="img" aria-labelledby="title desc">
+  <title id="title">明字的左右分割</title><desc id="desc">日形取 A，右側月形取 B，合成 AB。</desc>
+  <rect width="600" height="126" fill="#f6f2e8"/>
+  <g fill="none" stroke-linecap="square" stroke-linejoin="round" stroke-width="4">
+    <path stroke="#244640" d="M38 31H65V86H38ZM38 57H65"/>
+    <path stroke="#9c4b32" d="M83 28H111V90L100 88M83 28V61Q82 81 74 92M84 49H109M83 69H109"/>
+    <path stroke="#77786e" stroke-width="2" stroke-dasharray="3 4" d="M72 17V102"/>
+    <path stroke="#244640" d="M206 31H233V86H206ZM206 57H233"/>
+    <path stroke="#9c4b32" d="M314 28H342V90L331 88M314 28V61Q313 81 305 92M315 49H340M314 69H340"/>
+  </g>
+  <g fill="#343c39" font-family="sans-serif" text-anchor="middle">
+    <text x="156" y="73" font-size="26">→</text><text x="270" y="72" font-size="24">＋</text><text x="397" y="73" font-size="26">→</text>
+    <text x="491" y="75" font-size="35" font-family="monospace">AB</text><text x="219" y="112" font-size="15">日 A</text><text x="325" y="112" font-size="15">月 B</text>
+  </g>
+</svg>

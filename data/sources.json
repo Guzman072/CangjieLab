@@ -1,0 +1,22 @@
+{
+  "table.txt": {
+    "url": "https://raw.githubusercontent.com/Jackchows/Cangjie5/c9b64e77951cba48bdfa5de8eaedd1a908666b9b/Cangjie5_TC.txt",
+    "sha256": "ff0d00ebc91a569fdca04e93cd1239778f143a37a9a4d5d63ed523c88f372fbb"
+  },
+  "license.txt": {
+    "url": "https://raw.githubusercontent.com/Jackchows/Cangjie5/c9b64e77951cba48bdfa5de8eaedd1a908666b9b/LICENSE",
+    "sha256": "cf2746abe0b37ba14fb0e735eb868d418e4d335b9040887f579da958f95ffa77"
+  },
+  "common.ods": {
+    "url": "https://language.moe.gov.tw/uploads/files/17694982751710.ods",
+    "sha256": "e97e29ed2aa222bbfc12c18a6d96f0270440b1d73f64366d9ad22d7fe9012408"
+  },
+  "freq-identity.xlsx": {
+    "url": "https://teric.naer.edu.tw/wSite/DoDownload?xmlId=2068770&fileName=1761555949158&format=xlsx",
+    "sha256": "defbdea664d06456f7ffc7012b006fd28935e8f02a5673b0665e98aa6b6dcf24"
+  },
+  "rime.yaml": {
+    "url": "https://raw.githubusercontent.com/rime/rime-cangjie/fcb3d7dd94ac1304663d575727d24d8107f6b082/cangjie5.base.dict.yaml",
+    "sha256": "0b7a801720bbf04cea06c55577c159e2e67b9bbb763bf00026a8520497772799"
+  }
+}

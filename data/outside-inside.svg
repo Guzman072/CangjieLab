@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 126" role="img" aria-labelledby="title desc">
+  <title id="title">困字的內外分割</title><desc id="desc">包圍字身的大囗取田 W，內部木形取 D，合成 WD。</desc>
+  <rect width="600" height="126" fill="#f6f2e8"/>
+  <g fill="none" stroke-linecap="square" stroke-linejoin="round" stroke-width="4">
+    <path stroke="#244640" d="M38 24H107V94H38Z"/>
+    <path stroke="#9c4b32" d="M51 48H94M72 35V82M70 50Q62 66 49 75M74 51Q83 66 96 73"/>
+    <path stroke="#244640" d="M189 31H245V87H189Z"/>
+    <path stroke="#9c4b32" d="M297 44H349M324 27V87M322 45Q312 67 294 77M326 46Q337 65 354 77"/>
+  </g>
+  <g fill="#343c39" font-family="sans-serif" text-anchor="middle">
+    <text x="151" y="73" font-size="26">→</text><text x="271" y="72" font-size="24">＋</text><text x="398" y="73" font-size="26">→</text>
+    <text x="491" y="75" font-size="35" font-family="monospace">WD</text><text x="217" y="112" font-size="15">囗 W</text><text x="325" y="112" font-size="15">木 D</text>
+  </g>
+</svg>

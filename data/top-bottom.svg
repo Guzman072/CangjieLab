@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 126" role="img" aria-labelledby="title desc">
+  <title id="title">杏字的上下分割</title><desc id="desc">上方木形取 D，下方口形取 R，合成 DR。</desc>
+  <rect width="600" height="126" fill="#f6f2e8"/>
+  <g fill="none" stroke-linecap="square" stroke-linejoin="round" stroke-width="4">
+    <path stroke="#244640" d="M43 36H104M74 20V66M72 36Q62 51 40 62M77 37Q87 49 107 59"/>
+    <path stroke="#9c4b32" d="M52 77H96V98H52Z"/>
+    <path stroke="#77786e" stroke-width="2" stroke-dasharray="3 4" d="M32 70H116"/>
+    <path stroke="#244640" d="M187 47H245M216 28V88M214 47Q204 64 183 79M218 47Q229 63 247 76"/>
+    <path stroke="#9c4b32" d="M302 39H348V85H302Z"/>
+  </g>
+  <g fill="#343c39" font-family="sans-serif" text-anchor="middle">
+    <text x="151" y="73" font-size="26">→</text><text x="272" y="72" font-size="24">＋</text><text x="398" y="73" font-size="26">→</text>
+    <text x="491" y="75" font-size="35" font-family="monospace">DR</text><text x="216" y="112" font-size="15">木 D</text><text x="325" y="112" font-size="15">口 R</text>
+  </g>
+</svg>
