@@ -118,6 +118,37 @@
 .practice-feedback {
   min-height: 2rem;
 }
+.ime-input {
+  width: 7em;
+  font: 600 1.4rem/1.3 var(--serif);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.15em 0.4em;
+}
+.ime-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.input-mode {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0;
+  margin: 0.6rem 0;
+}
+.input-mode legend {
+  float: left;
+  margin-right: 0.5rem;
+  color: var(--muted);
+}
+.input-mode [aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--soft);
+}
 .practice-tools {
   margin: 0.3rem 0;
   justify-content: flex-end;

@@ -101,8 +101,14 @@ export type Preferences = {
   theme: 'light' | 'dark' | 'paper'
   hints: 'auto' | 'on' | 'off'
   keyboard: 'auto' | 'on' | 'off'
+  articleInput: 'code' | 'ime'
 }
-const defaults: Preferences = { theme: 'light', hints: 'auto', keyboard: 'auto' }
+const defaults: Preferences = {
+  theme: 'light',
+  hints: 'auto',
+  keyboard: 'auto',
+  articleInput: 'code',
+}
 export function preferences(): Preferences {
   try {
     const p = JSON.parse(localStorage.getItem('cangjielab-settings') ?? '{}')
@@ -110,6 +116,9 @@ export function preferences(): Preferences {
       theme: ['light', 'dark', 'paper'].includes(p.theme) ? p.theme : defaults.theme,
       hints: ['auto', 'on', 'off'].includes(p.hints) ? p.hints : defaults.hints,
       keyboard: ['auto', 'on', 'off'].includes(p.keyboard) ? p.keyboard : defaults.keyboard,
+      articleInput: ['code', 'ime'].includes(p.articleInput)
+        ? p.articleInput
+        : defaults.articleInput,
     }
   } catch {
     return { ...defaults }

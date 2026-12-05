@@ -1,7 +1,11 @@
 import type { Item, Lesson } from './curriculum'
 
 export type Mode = 'practice' | 'exam' | 'article'
-export type Answer = { item: Item; input: string; correct: boolean }
+// Letter mode stores the Cangjie code in input. Article IME mode stores the committed character in typed and leaves input empty.
+export type Answer = { item: Item; input: string; correct: boolean; typed?: string }
+export function typedAnswer(item: Item, typed: string): Answer {
+  return { item, input: '', correct: typed === item.glyph, typed }
+}
 export type Session = {
   lessonId: string
   title: string
@@ -170,11 +174,16 @@ export function validEvent(v: unknown): v is StudyEvent {
     p.answers.every(
       (a) =>
         record(a) &&
-        only(a, ['item', 'input', 'correct']) &&
+        only(a, ['item', 'input', 'correct', 'typed']) &&
         validItem(a.item) &&
         typeof a.input === 'string' &&
-        /^[a-z]{1,12}$/.test(a.input) &&
-        a.correct === a.item.codes.includes(a.input),
+        (a.typed === undefined
+          ? /^[a-z]{1,12}$/.test(a.input) && a.correct === a.item.codes.includes(a.input)
+          : p.mode === 'article' &&
+            a.input === '' &&
+            typeof a.typed === 'string' &&
+            Array.from(a.typed).length === 1 &&
+            a.correct === (a.typed === a.item.glyph)),
     )
   )
 }

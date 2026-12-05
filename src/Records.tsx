@@ -113,25 +113,30 @@ export default function Records({ page, onReview }: Props) {
         <>
           <section>
             <h2>顯示與練習</h2>
-            {(['theme', 'hints', 'keyboard'] as const).map((key) => (
+            {(['theme', 'hints', 'keyboard', 'articleInput'] as const).map((key) => (
               <fieldset key={key}>
                 <legend>{t(key)}</legend>
                 {(key === 'theme'
                   ? (['light', 'dark', 'paper'] as const)
-                  : (['auto', 'on', 'off'] as const)
+                  : key === 'articleInput'
+                    ? (['code', 'ime'] as const)
+                    : (['auto', 'on', 'off'] as const)
                 ).map((value) => (
                   <label key={value}>
                     <input
                       type="radio"
                       name={key}
                       checked={prefs[key] === value}
-                      onChange={() => setPref(key, value)}
+                      onChange={() => setPref(key, value as never)}
                     />
                     {t(value)}
                   </label>
                 ))}
               </fieldset>
             ))}
+            <p className="setting-note">
+              中文輸入法模式只用於文章練習：以系統的倉頡輸入法逐字送出，標點與空白會略過。
+            </p>
           </section>
           <section>
             <h2>備份與還原</h2>

@@ -8,6 +8,7 @@ import {
   getLessonStats,
   hintRecommended,
   validEvent,
+  typedAnswer,
   makeQueue,
   type StudyEvent,
 } from '../src/learning.ts'
@@ -83,4 +84,23 @@ test('驗證備份的實際字碼與結果一致', () => {
   e.payload.answers[0].correct = true
   assert.equal(validEvent(e), false)
   assert.equal(validEvent({ kind: 'session', payload: {} }), false)
+})
+test('文章中文輸入法作答只記錄送出的字，並與正誤一致', () => {
+  const answer = typedAnswer(later, '明')
+  const session = (mode: 'article' | 'practice', answers: unknown[]) => ({
+    id: 'ime-' + mode,
+    at: 1,
+    kind: 'session',
+    payload: { lessonId: 'custom-x', title: '自訂文章', mode, answers, elapsedMs: 10 },
+  })
+  assert.deepEqual(answer, { item: later, input: '', correct: true, typed: '明' })
+  assert.equal(typedAnswer(later, '朋').correct, false)
+  assert.ok(validEvent(session('article', [answer, typedAnswer(later, '朋')])))
+  // Letter answers and IME answers may share one article session after a mode switch.
+  assert.ok(validEvent(session('article', [answer, { item: later, input: 'ab', correct: true }])))
+  assert.equal(validEvent(session('practice', [answer])), false)
+  assert.equal(validEvent(session('article', [{ ...answer, input: 'ab' }])), false)
+  assert.equal(validEvent(session('article', [{ ...answer, correct: false }])), false)
+  assert.equal(validEvent(session('article', [{ ...answer, typed: '明天' }])), false)
+  assert.equal(validEvent(session('article', [{ ...answer, typed: '' }])), false)
 })

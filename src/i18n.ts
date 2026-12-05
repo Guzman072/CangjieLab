@@ -14,6 +14,9 @@ const zhTW = {
   auto: '依熟練度調整',
   on: '顯示',
   off: '隱藏',
+  articleInput: '文章輸入方式',
+  code: '字母取碼',
+  ime: '中文輸入法',
 }
 export const locales = { 'zh-TW': zhTW }
 export type Locale = keyof typeof locales

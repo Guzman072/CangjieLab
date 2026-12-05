@@ -4,7 +4,7 @@
   "characters": 5000,
   "measurement": "keydown capture to visible input DOM mutation; local browser",
   "samples": 60,
-  "p95Ms": 1,
-  "maxMs": 1.4000000022351742,
+  "p95Ms": 1.300000000745058,
+  "maxMs": 1.300000000745058,
   "privateApiRequests": 0
 }

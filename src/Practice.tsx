@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Item, Lesson } from './curriculum'
-import { lessons } from './curriculum'
+import { dictionary, lessons } from './curriculum'
 import {
   accuracy,
   mastery,
   hintRecommended,
   makeQueue,
   stars,
+  typedAnswer,
   type Answer,
   type Mode,
   type StudyEvent,
@@ -18,6 +19,7 @@ import {
   readDraftMistakes,
   readEvents,
   saveDraft,
+  savePreferences,
 } from './store'
 
 type Props = { lesson: Lesson; mode: Mode; onExit: () => void; onNext: () => void }
@@ -62,7 +64,8 @@ function AnswerHistory({ answers, reveal }: { answers: Answer[]; reveal: boolean
             {a.item.prompt && <span>　{a.item.prompt}</span>}
             {reveal && (
               <span>
-                　輸入 {a.input.toUpperCase()}　正確碼 {a.item.codes.join(' / ').toUpperCase()}
+                　輸入 {a.typed ?? a.input.toUpperCase()}　正確碼{' '}
+                {a.item.codes.join(' / ').toUpperCase()}
               </span>
             )}
           </li>
@@ -87,7 +90,25 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
   const latest = useRef<Round | null>(null)
   const since = useRef(0)
   const [prefs] = useState(preferences)
+  // Article practice can also accept characters committed by the learner's own system IME.
+  const [ime, setIme] = useState(mode === 'article' && prefs.articleInput === 'ime')
+  const [latin, setLatin] = useState(false)
+  const imeField = useRef<HTMLInputElement>(null)
+  const imeComposing = useRef(false)
   const focus = () => area.current?.focus({ preventScroll: true })
+  useEffect(() => {
+    if (phase === 'active' && ime) imeField.current?.focus({ preventScroll: true })
+  }, [phase, ime])
+  function chooseInput(next: boolean) {
+    setIme(next)
+    setLatin(false)
+    try {
+      savePreferences({ ...preferences(), articleInput: next ? 'ime' : 'code' })
+    } catch {
+      /* The choice still applies to this session when storage is unavailable. */
+    }
+    focus()
+  }
   const save = useCallback(
     (r: Round) => {
       void saveDraft(draftKey, r).catch(() => setError('瀏覽器無法儲存進度，請檢查剩餘空間。'))
@@ -189,23 +210,47 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
       setError('本次結果尚未儲存。請釋出瀏覽器空間後重試。')
     }
   }
-  function submit(input: string) {
-    const r = latest.current
-    if (!r || !input) return
-    const target = r.queue[r.answers.length]
-    if (!target) return
-    const next = {
-      ...tick(r),
-      buffer: '',
-      answers: [...r.answers, { item: target, input, correct: target.codes.includes(input) }],
-    }
+  function commit(r: Round, added: Answer[]) {
+    const next = { ...tick(r), buffer: '', answers: [...r.answers, ...added] }
     update(next)
     if (next.answers.length === next.queue.length) {
       since.current = 0
       setPhase('result')
       void finish(next)
       focus()
-    } else save(next)
+      return
+    }
+    // The draft store appends the last answer per write, so a committed IME phrase is saved one answer at a time.
+    for (let n = r.answers.length + 1; n <= next.answers.length; n++)
+      save({ ...next, answers: next.answers.slice(0, n) })
+  }
+  function submit(input: string) {
+    const r = latest.current
+    if (!r || !input) return
+    const target = r.queue[r.answers.length]
+    if (!target) return
+    commit(r, [{ item: target, input, correct: target.codes.includes(input) }])
+  }
+  function typeCharacters(text: string) {
+    const r = latest.current
+    if (phase !== 'active' || !r || !text) return
+    const added: Answer[] = []
+    let sawLatin = false
+    for (const ch of Array.from(text)) {
+      const target = r.queue[r.answers.length + added.length]
+      if (!target) break
+      if (/[A-Za-z]/.test(ch)) sawLatin = true
+      // Punctuation, digits and spaces are not part of the article queue, matching letter mode.
+      else if (dictionary[ch]?.length || /\p{Script=Han}/u.test(ch))
+        added.push(typedAnswer(target, ch))
+    }
+    setLatin(sawLatin)
+    if (added.length) commit(r, added)
+  }
+  function takeField(field: HTMLInputElement) {
+    const value = field.value
+    field.value = ''
+    typeCharacters(value)
   }
   function letter(k: string) {
     const r = latest.current
@@ -344,7 +389,22 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
             <section className="practice-intro">
               <h2>{phase === 'paused' ? '練習已暫停' : '準備開始'}</h2>
               <p>{lesson.objective}</p>
-              <p>字根單鍵即判。漢字輸入字碼後按空白鍵送出。</p>
+              <p>
+                {ime
+                  ? '以系統的中文輸入法逐字送出，標點、數字與空白會略過。'
+                  : '字根單鍵即判。漢字輸入字碼後按空白鍵送出。'}
+              </p>
+              {mode === 'article' && (
+                <fieldset className="input-mode">
+                  <legend>輸入方式</legend>
+                  <button type="button" aria-pressed={!ime} onClick={() => chooseInput(false)}>
+                    字母取碼
+                  </button>
+                  <button type="button" aria-pressed={ime} onClick={() => chooseInput(true)}>
+                    中文輸入法
+                  </button>
+                </fieldset>
+              )}
               <button className="practice-primary" onClick={start} disabled={!count}>
                 {phase === 'paused' ? '接續上次進度' : '開始' + modeName[mode]} <kbd>Enter</kbd>
               </button>
@@ -377,6 +437,40 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
                 })}
               </div>
               {item?.prompt && <p className="question-prompt">{item.prompt}</p>}
+              {ime ? (
+                <div className="answer-bar ime-bar">
+                  <label>
+                    <small>中文輸入</small>{' '}
+                    <input
+                      ref={imeField}
+                      className="ime-input"
+                      lang="zh-Hant-TW"
+                      autoComplete="off"
+                      spellCheck={false}
+                      aria-label="以中文輸入法輸入目前的字"
+                      onCompositionStart={() => {
+                        imeComposing.current = true
+                      }}
+                      onCompositionEnd={(e) => {
+                        imeComposing.current = false
+                        takeField(e.currentTarget)
+                      }}
+                      onInput={(e) => {
+                        if ((e.nativeEvent as InputEvent).isComposing || imeComposing.current) return
+                        takeField(e.currentTarget)
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.nativeEvent.isComposing || imeComposing.current) return
+                        if (e.key === 'Escape') {
+                          e.preventDefault()
+                          pause()
+                        } else if (e.key === 'Enter') e.preventDefault()
+                      }}
+                    />
+                  </label>
+                  <span>以系統倉頡輸入法逐字送出　·　標點略過　·　Esc 暫停</span>
+                </div>
+              ) : (
               <div className="answer-bar">
                 <div>
                   <small>輸入碼</small> <output>{round.buffer.toUpperCase() || '＿'}</output>
@@ -392,16 +486,21 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
                   　·　{item && immediate(item) ? '按字母鍵即送出' : '空白鍵送出'}　·　退格修正
                 </span>
               </div>
+              )}
               <div className="practice-feedback" role="status">
                 {last ? (
                   <span className={last.correct ? 'feedback-right' : 'feedback-wrong'}>
                     {last.item.glyph} {last.correct ? '答對' : '答錯'}
+                    {!last.correct && last.typed ? '（輸入「' + last.typed + '」）' : ''}
                     {!last.correct && mode !== 'exam'
                       ? '　正確碼 ' + last.item.codes.join(' / ').toUpperCase()
                       : ''}
                   </span>
                 ) : (
-                  <span>第 1 題，請輸入字碼。</span>
+                  <span>第 1 題，請輸入{ime ? '文字' : '字碼'}。</span>
+                )}
+                {ime && latin && (
+                  <span className="feedback-wrong">偵測到英文字母，請切換為中文輸入法。</span>
                 )}
                 {hint && item && (
                   <span>
@@ -415,23 +514,26 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
                     aria-pressed={hint}
                     onClick={() => {
                       setHint(!hint)
-                      focus()
+                      if (ime) imeField.current?.focus({ preventScroll: true })
+                      else focus()
                     }}
                   >
                     提示 <kbd>?</kbd>
                   </button>
                 )}
-                <button
-                  aria-pressed={keys}
-                  onClick={() => {
-                    setKeys(!keys)
-                    focus()
-                  }}
-                >
-                  鍵盤 <kbd>[</kbd>
-                </button>
+                {!ime && (
+                  <button
+                    aria-pressed={keys}
+                    onClick={() => {
+                      setKeys(!keys)
+                      focus()
+                    }}
+                  >
+                    鍵盤 <kbd>[</kbd>
+                  </button>
+                )}
               </div>
-              {keys && (
+              {keys && !ime && (
                 <div className="root-keyboard" aria-label="倉頡鍵盤">
                   {keyboard.map((row) => (
                     <div key={row}>
