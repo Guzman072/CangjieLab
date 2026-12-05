@@ -1,0 +1,10 @@
+node_modules
+dist
+.local
+.cache
+.agents
+.wrangler
+artifacts
+data
+src/pages/fonts
+

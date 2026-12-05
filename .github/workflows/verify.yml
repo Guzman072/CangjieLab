@@ -1,0 +1,36 @@
+name: Verify CangjieLab
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts
+      - run: npm run data:check
+      - run: npm run lint
+      - run: npm test
+      - run: npm run deploy:check
+      - run: npm run security
+      - run: npm audit --audit-level=moderate
+      - run: npx --no-install playwright install --with-deps chromium
+        if: runner.os == 'Linux'
+      - run: npx --no-install playwright install chromium
+        if: runner.os == 'Windows'
+      - run: npm run e2e
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: public-browser-evidence-${{ matrix.os }}
+          path: artifacts/screenshots/
+
