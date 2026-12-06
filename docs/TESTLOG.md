@@ -59,3 +59,25 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 |npm run security、npm run audit|未命中金鑰或私密標記；0 vulnerabilities。|
 
 新增截圖 [article-ime-1366x650.png](../artifacts/screenshots/article-ime-1366x650.png)。CDP 模擬能驗證瀏覽器組字事件流程，但不等同在實體倉頡輸入法上手動操作；Windows 微軟倉頡、macOS 與 Linux 的 fcitx/ibus 實機輸入尚未測試。Ubuntu、遠端 CI 與正式雲端整合仍未執行。
+
+## 2026-12-06 · 介面改版與彩色拆字首版（Claude Code）
+
+平台：Windows 11、Node 24.22.1、npm 11.19.1、Chrome 157.0.8103.78。產品提交 6681055（develop）。全部為實跑，未使用模擬替代。
+
+|命令／項目|實際結果|
+|---|---|
+|npm run data:check|通過。387 課、4,982 題號、90 輔形、4,808/4,808 核心字；彩色拆字 reviewed 昌明休困語臼、pending 埂。|
+|npm test|25/25 通過，新增 6 項：資料校對規則、昌 AA 兩碼與退格、錯誤前綴不移動、困 XWD 異碼前綴、語的省略筆畫、拆字欄位不得進入題目事件。|
+|npm run lint、npm run build|通過（含 tsc --noEmit）。|
+|CANGJIE_BROWSER_CHANNEL=chrome npm run e2e|29/29 通過。Playwright 自行啟動本機 Wrangler（4180），完整套件在 Worker 上執行，不需前端替代驗證。|
+|新瀏覽器測試|昌：① ② 與上下日同色、輸入 A 後第二碼加框、Backspace 回第一碼、Z 前綴無任何部位或鍵盤高亮、AA 仍等空白鍵送出。困輸入 X 標為異碼。埂與林降級為單色字與「提示 GMLK／DD」。上一題列與本題提示分開。Esc 暫停、Enter 續作。結果頁 80%、1 星、作答速度、錯題（1）、下一步與再練一次。考試：六題皆無拆字、取碼格標籤與提示，按 ? 無效，鍵盤無字根且無建議鍵。練習：第三階段新學者預設不顯示，? 可開關。|
+|四種尺寸 100% 縮放|1920×1080、1600×900、1366×650、1280×600：題目列、拆字圖、取碼格、上一題列與虛擬鍵盤同時完整在視窗內，無水平溢出，scrollHeight 不超過視窗高度，visualViewport.scale = 1，console error 0。1366×650 另驗深色、護眼主題的部位色仍可區分且圖格同色。|
+|既有測試調整|首頁斷言改為新課程索引（繼續學習與四列階段在首屏、中級 32 個頻段組只展開一組、自訂文章入口直達）；多碼測試改讀 .code-hint 的文字提示。舊首頁的「氵」字型探測隨展示區移除，罕用字形補字仍由原「停用本機中文字型」測試涵蓋。|
+|自動無障礙|axe-core 十個頁面 WCAG 2/2.1 A、AA 自動規則通過（含新首頁、課程與練習）。|
+|逐鍵反應|5,000 字自訂文章 60 次事件，p95 1.2 ms，私人 API 請求 0。|
+|npm run deploy:check|Wrangler dry run 成功，gzip 7.36 KiB，ASSETS 與 SYNC 綁定可辨識。僅本機。|
+|npm run security、npm run audit|掃描 135 個儲存庫路徑與 124 個建置資產無命中；0 vulnerabilities。|
+
+截圖：[首頁](../artifacts/screenshots/home.png)、[中級頻段](../artifacts/screenshots/courses-bands.png)、[分割教學頁](../artifacts/screenshots/lesson-division.png)、[昌第二碼](../artifacts/screenshots/decomposition-chang-second.png)、[練習 1280×600](../artifacts/screenshots/practice-decomposition-1280x600.png)、[1366×650](../artifacts/screenshots/practice-decomposition-1366x650.png)、[1600×900](../artifacts/screenshots/practice-decomposition-1600x900.png)、[1920×1080](../artifacts/screenshots/practice-decomposition-1920x1080.png)、[深色](../artifacts/screenshots/practice-decomposition-dark.png)、[護眼](../artifacts/screenshots/practice-decomposition-paper.png)、[結果頁](../artifacts/screenshots/results-1366x650.png)、[拆字審閱](../artifacts/screenshots/decomposition-review.png)。
+
+未驗證：拆字著色尚無教師或使用者人工複核；埂未著色；人工讀屏、實體倉頡輸入法、Ubuntu、遠端 CI、正式 Google／Notion／Cloudflare 仍未執行。
