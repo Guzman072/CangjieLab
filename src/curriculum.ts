@@ -173,7 +173,7 @@ const division: SplitLesson[] = [
   ['left', '左右分割', '先找左右分開的形塊。左塊取完，才移到右塊。兩側形狀相同也要各打一次。', [
     ['明','日 月','a b'], ['林','木 木','d d'], ['休','亻 木','o d'], ['朋','月 月','b b'], ['好','女 子','v nd']]],
   ['above', '上下分割', '找能把字分成上下兩層的空隙。從上層開始，每一層保留自己的取碼方向。', [
-    ['杏','木 口','d r'], ['旦','日 一','a m'], ['志','士 心','g p'], ['苗','艹 田','t w'], ['苔','艹 台','t ir']]],
+    ['昌','日 日','a a'], ['杏','木 口','d r'], ['旦','日 一','a m'], ['志','士 心','g p'], ['苗','艹 田','t w'], ['苔','艹 台','t ir']]],
   ['outside', '先外後內', '囗作字首時先按田，再輸入框裡的字身。書寫時最後補上的封口橫畫，這裡已包含在外框裡。', [
     ['困','囗 木','w d'], ['囚','囗 人','w o'], ['回','囗 口','w r'], ['因','囗 大','w k'], ['固','囗 古','w jr']]],
   ['connected', '整體字的四碼上限', '交錯連成一體時，依序找可保留的字形。通常最多四碼；超過四個取碼位置時，留下第一、第二、第三及末位。', [
@@ -255,7 +255,7 @@ add('divide-exam', 3, '分割與取碼測驗', '自行選擇方向、分割點�
 // Frequency bands preserve an auditable partition of the core. Within each band, shorter
 // codes and single-code characters come first; ties retain descending corpus frequency.
 const rankedGlyphs = [...commonFrequency.keys()]
-const bandSize = 160
+export const bandSize = 160
 for (let start = 0; start < rankedGlyphs.length; start += bandSize) {
   const band = Math.floor(start / bandSize) + 1
   // Fold the final eight characters into their own meaningful lesson.

@@ -102,7 +102,7 @@ export default function App() {
   else if (!page) content = <Home stats={stats} />
   else if (page === 'courses') content = <Courses selected={[1,2,3,4].includes(Number(id)) ? Number(id) : 0} stats={stats} />
   else if (page === 'lesson' && lesson) content = <LessonPage lesson={lesson} stats={stats} />
-  else if (page === 'articles') content = <Articles onStart={value => startAdHoc(value, 'article')} />
+  else if (page === 'articles') content = <Articles key={route} openCustom={id === 'custom'} onStart={value => startAdHoc(value, 'article')} />
   else if (page === 'dictionary') content = <Dictionary events={events} />
   else if (page === 'bookmarks' || page === 'stats' || page === 'settings') content = <Records key={page} page={page} onReview={value => startAdHoc(value, 'review')} />
   else if (page === 'owner') content = <Suspense fallback={<p role="status">載入私人專區中…</p>}><Owner /></Suspense>

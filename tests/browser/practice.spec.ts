@@ -48,7 +48,9 @@ test('測驗隔離答案，修飾鍵、IME 與按住不重複計分', async ({ p
 })
 test('多碼可修正並以空白送出，接受字典異碼', async ({ page }) => {
   await begin(page, '/#/practice/shape-a')
-  const code = (await page.locator('.practice-feedback b').innerText()).toLowerCase()
+  // Glyphs without a reviewed decomposition keep the original text hint.
+  await expect(page.locator('.glyph-figure')).toHaveCount(0)
+  const code = (await page.locator('.code-hint b').innerText()).toLowerCase()
   await page.keyboard.press('z')
   await page.keyboard.press('Backspace')
   await page.keyboard.type(code)

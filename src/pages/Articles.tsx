@@ -29,8 +29,8 @@ export function findPublicArticle(id: string) {
   return article && articleLesson(id, article.title, article.text)
 }
 
-export default function Articles({ onStart }: { onStart: (lesson: Lesson) => void }) {
-  const [category, setCategory] = useState('全部')
+export default function Articles({ onStart, openCustom = false }: { onStart: (lesson: Lesson) => void; openCustom?: boolean }) {
+  const [category, setCategory] = useState(openCustom ? '自訂文章' : '全部')
   const [custom, setCustom] = useState('')
   const [selected, setSelected] = useState(articles[0].id)
   const isCustom = category === '自訂文章'

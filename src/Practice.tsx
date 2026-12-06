@@ -21,6 +21,8 @@ import {
   saveDraft,
   savePreferences,
 } from './store'
+import { decompositionFor, hintState } from './decomposition'
+import { GlyphFigure, partNumber } from './GlyphFigure'
 
 type Props = { lesson: Lesson; mode: Mode; onExit: () => void; onNext: () => void }
 type Round = { id: string; queue: Item[]; answers: Answer[]; elapsedMs: number; buffer: string }
@@ -34,7 +36,15 @@ const labels: Record<string, string> = Object.fromEntries(
 const modeName = { practice: '練習', exam: '測驗', article: '文章練習' }
 const formatTime = (ms: number) =>
   Math.floor(ms / 60000) + ' 分 ' + (Math.floor(ms / 1000) % 60) + ' 秒'
-function AnswerHistory({ answers, reveal }: { answers: Answer[]; reveal: boolean }) {
+function AnswerHistory({
+  answers,
+  reveal,
+  title = '已答題目',
+}: {
+  answers: Answer[]
+  reveal: boolean
+  title?: string
+}) {
   const mistakes = answers.filter((a) => !a.correct)
   const [errorsOnly, setErrorsOnly] = useState(reveal && mistakes.length > 0)
   const [limit, setLimit] = useState(30)
@@ -42,7 +52,7 @@ function AnswerHistory({ answers, reveal }: { answers: Answer[]; reveal: boolean
   if (!answers.length) return null
   return (
     <section className="answer-history">
-      <h3>已答題目</h3>
+      <h3>{title}</h3>
       <label>
         <input
           type="checkbox"
@@ -77,6 +87,79 @@ function AnswerHistory({ answers, reveal }: { answers: Answer[]; reveal: boolean
     </section>
   )
 }
+// The code cells sit under the character row. With a reviewed decomposition each cell shares
+// its part colour with the glyph; otherwise the cells only echo the typed letters and the
+// original text hint is shown. Exams pass hint=false, so neither the parts nor codes appear.
+function CodePanel({
+  item,
+  buffer,
+  hint,
+  single,
+}: {
+  item: Item
+  buffer: string
+  hint: boolean
+  single: boolean
+}) {
+  const entry = hint && !single ? decompositionFor(item.glyph, item.codes) : undefined
+  const state = entry && hintState(entry, buffer, item.codes)
+  const typed = buffer.toUpperCase()
+  let status = single ? '按字母鍵即送出' : '目前第 ' + (buffer.length + 1) + ' 碼'
+  if (state?.kind === 'complete') status = '已完成 ' + entry!.parts.length + ' 碼，按空白鍵送出'
+  let note: React.ReactNode = null
+  if (state?.kind === 'variant')
+    note = '這是另一組可接受碼的開頭；彩色提示只標示教學碼 ' + entry!.code.toUpperCase() + '。'
+  else if (state?.kind === 'mismatch')
+    note = '「' + typed + '」與本題拆法不符，按 Backspace 修正。'
+  else if (!entry && hint && !single)
+    note = (
+      <>
+        提示 <b>{item.codes[0].toUpperCase()}</b>
+      </>
+    )
+  const phase = (i: number) => {
+    if (!state || state.kind === 'variant' || state.kind === 'mismatch') return 'waiting'
+    if (state.kind === 'complete' || i < state.index) return 'done'
+    return i === state.index ? 'active' : 'waiting'
+  }
+  return (
+    <div className={'code-panel' + (entry ? ' has-figure' : '')}>
+      {entry && <GlyphFigure entry={entry} state={state} />}
+      <div className="answer-bar">
+        <div className="code-status">
+          <small>輸入碼</small> <output>{typed || '＿'}</output>
+          <small>{status}</small>
+        </div>
+        {entry ? (
+          <ol className="code-cells" aria-label={'取碼格：' + entry.structure}>
+            {entry.parts.map((part, i) => (
+              <li key={i} className={'code-cell part-' + (i + 1)} data-phase={phase(i)}>
+                <i>{partNumber(i)}</i> {part.label} <b>{part.key.toUpperCase()}</b>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          !single && (
+            <ol className="code-cells plain" aria-hidden="true">
+              {Array.from(typed, (ch, i) => (
+                <li key={i} className="code-cell" data-phase="done">
+                  <b>{ch}</b>
+                </li>
+              ))}
+              <li className="code-cell" data-phase="active">
+                <b>＿</b>
+              </li>
+            </ol>
+          )
+        )}
+        <p className="code-hint" data-state={state?.kind ?? (note ? 'text' : 'none')}>
+          {note ?? (entry ? entry.structure + '　·　同色對應字形與取碼格' : '')}
+        </p>
+      </div>
+    </div>
+  )
+}
+
 export default function Practice({ lesson, mode, onExit, onNext }: Props) {
   const draftKey = mode + '|' + lesson.id
   const [round, setRound] = useState<Round | null>(null)
@@ -86,6 +169,7 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
   const [hintOverride, setHint] = useState<boolean | null>(null)
   const [keysOverride, setKeys] = useState<boolean | null>(null)
   const [saved, setSaved] = useState(false)
+  const [generation, setGeneration] = useState(0)
   const area = useRef<HTMLDivElement>(null)
   const latest = useRef<Round | null>(null)
   const since = useRef(0)
@@ -142,7 +226,16 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
     return () => {
       live = false
     }
-  }, [lesson, mode, draftKey])
+  }, [lesson, mode, draftKey, generation])
+  // A finished round is already stored, so "practise again" only needs a fresh queue that
+  // includes the mistakes just made.
+  function restart() {
+    if (!saved) return
+    setSaved(false)
+    setRound(null)
+    latest.current = null
+    setGeneration((g) => g + 1)
+  }
   const index = round?.answers.length ?? 0
   const item = round?.queue[index]
   const counts = useMemo(() => mastery(events), [events])
@@ -317,6 +410,13 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
   }
   const count = round?.queue.length ?? 0
   const last = round?.answers.at(-1)
+  const percent = accuracy(round?.answers ?? [])
+  const starCount = stars(percent)
+  const mistakes = round?.answers.filter((a) => !a.correct).length ?? 0
+  // The suggested key follows the reviewed teaching code and stops at a wrong prefix.
+  const buffer = round?.buffer ?? ''
+  const teach = item ? (decompositionFor(item.glyph, item.codes)?.code ?? item.codes[0]) : ''
+  const nextKey = hint && teach.startsWith(buffer) ? teach[buffer.length] : undefined
   const startIndex = Math.floor(index / 10) * 10
   return (
     <div
@@ -342,7 +442,7 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
             暫停 <kbd>Esc</kbd>
           </button>
         ) : (
-          <button onClick={onExit}>返回教材</button>
+          <button onClick={onExit}>{mode === 'article' ? '返回文章' : '返回教材'}</button>
         )}
       </header>
       {error && (
@@ -354,26 +454,63 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
       {round && phase === 'result' && (
         <section className="practice-results">
           <h2>本次{modeName[mode]}結果</h2>
-          <div className="result-numbers">
-            <strong>{Math.round(accuracy(round.answers) * 10) / 10}%</strong>
-            <span aria-label={stars(accuracy(round.answers)) + ' 星'}>
-              {'★'.repeat(stars(accuracy(round.answers)))}
-              {'☆'.repeat(3 - stars(accuracy(round.answers)))}
-            </span>
+          <dl className="result-numbers">
+            <div>
+              <dt>正確率</dt>
+              <dd>
+                <strong>{Math.round(percent * 10) / 10}%</strong>
+              </dd>
+            </div>
+            <div>
+              <dt>星級</dt>
+              <dd className="result-stars" aria-label={starCount + ' 星'}>
+                {'★'.repeat(starCount)}
+                {'☆'.repeat(3 - starCount)}
+              </dd>
+            </div>
+            <div>
+              <dt>答對</dt>
+              <dd>
+                {count - mistakes} / {count} 題
+              </dd>
+            </div>
+            <div>
+              <dt>作答速度</dt>
+              <dd title="以作答數除以實際作答時間計算">
+                {Math.round((count * 60000) / Math.max(1000, round.elapsedMs))}{' '}
+                {mode === 'article' ? '字' : '題'}／分
+              </dd>
+            </div>
+            <div>
+              <dt>用時</dt>
+              <dd>{formatTime(round.elapsedMs)}</dd>
+            </div>
+          </dl>
+          <div className="result-body">
+            {mistakes ? (
+              <AnswerHistory answers={round.answers} reveal title={'錯題（' + mistakes + '）'} />
+            ) : (
+              <section className="answer-history">
+                <h3>錯題（0）</h3>
+                <p>本次全部答對。</p>
+              </section>
+            )}
+            <section className="result-next">
+              <h3>下一步</h3>
+              <p aria-live="polite">
+                {saved ? '已儲存本次紀錄。' : error ? '等待重新儲存。' : '正在儲存…'}
+              </p>
+              {mistakes > 0 && <p>錯題已自動收藏，之後的課程會穿插複習。</p>}
+              <button className="practice-primary" disabled={!saved} onClick={onNext}>
+                繼續 <kbd>Enter</kbd>
+              </button>
+              <button disabled={!saved} onClick={restart}>
+                再練一次
+              </button>
+              <button onClick={onExit}>{mode === 'article' ? '返回文章' : '返回教材'}</button>
+              {error && <button onClick={() => void finish(round)}>重新儲存</button>}
+            </section>
           </div>
-          <p>
-            答對 {round.answers.filter((a) => a.correct).length} / {count} 題　·　
-            {formatTime(round.elapsedMs)}　·　每分鐘{' '}
-            {Math.round((count * 60000) / Math.max(1000, round.elapsedMs))} 字
-          </p>
-          <p aria-live="polite">
-            {saved ? '已儲存本次紀錄。' : error ? '等待重新儲存。' : '正在儲存…'}
-          </p>
-          <button className="practice-primary" disabled={!saved} onClick={onNext}>
-            繼續 <kbd>Enter</kbd>
-          </button>
-          {error && <button onClick={() => void finish(round)}>重新儲存</button>}
-          <AnswerHistory answers={round.answers} reveal />
         </section>
       )}
       {round && phase !== 'result' && (
@@ -456,7 +593,8 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
                         takeField(e.currentTarget)
                       }}
                       onInput={(e) => {
-                        if ((e.nativeEvent as InputEvent).isComposing || imeComposing.current) return
+                        if ((e.nativeEvent as InputEvent).isComposing || imeComposing.current)
+                          return
                         takeField(e.currentTarget)
                       }}
                       onKeyDown={(e) => {
@@ -471,40 +609,52 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
                   <span>以系統倉頡輸入法逐字送出　·　標點略過　·　Esc 暫停</span>
                 </div>
               ) : (
-              <div className="answer-bar">
-                <div>
-                  <small>輸入碼</small> <output>{round.buffer.toUpperCase() || '＿'}</output>
-                </div>
-                <span>
-                  {item?.id.startsWith('part:')
-                    ? '只取' + item.id.split(':').at(-1)
-                    : item?.id.startsWith('aux:')
-                      ? '部件所屬鍵'
-                      : item?.id.startsWith('root:')
-                        ? '字根鍵位'
-                        : '整字取碼'}
-                  　·　{item && immediate(item) ? '按字母鍵即送出' : '空白鍵送出'}　·　退格修正
-                </span>
-              </div>
+                item && (
+                  <section className="code-area" aria-label="本題取碼">
+                    <p className="code-kind">
+                      本題
+                      {item.id.startsWith('part:')
+                        ? '只取' + item.id.split(':').at(-1)
+                        : item.id.startsWith('aux:')
+                          ? '部件所屬鍵'
+                          : item.id.startsWith('root:')
+                            ? '字根鍵位'
+                            : '整字取碼'}
+                      {'　·　' + (immediate(item) ? '按字母鍵即送出' : '空白鍵送出　·　Backspace 修正')}
+                    </p>
+                    <CodePanel
+                      item={item}
+                      buffer={round.buffer}
+                      hint={hint}
+                      single={immediate(item)}
+                    />
+                  </section>
+                )
               )}
               <div className="practice-feedback" role="status">
+                <span className="feedback-label">上一題</span>
                 {last ? (
                   <span className={last.correct ? 'feedback-right' : 'feedback-wrong'}>
-                    {last.item.glyph} {last.correct ? '答對' : '答錯'}
+                    {last.item.glyph}　{last.correct ? '✓ 答對' : '× 答錯'}
                     {!last.correct && last.typed ? '（輸入「' + last.typed + '」）' : ''}
-                    {!last.correct && mode !== 'exam'
-                      ? '　正確碼 ' + last.item.codes.join(' / ').toUpperCase()
+                    {!last.correct && !last.typed && mode !== 'exam'
+                      ? '（輸入 ' + last.input.toUpperCase() + '）'
                       : ''}
+                    {!last.correct && mode !== 'exam' && (
+                      <>
+                        　正確碼 <b>{last.item.codes.join(' / ').toUpperCase()}</b>
+                      </>
+                    )}
                   </span>
                 ) : (
-                  <span>第 1 題，請輸入{ime ? '文字' : '字碼'}。</span>
+                  <span className="feedback-none">尚未作答</span>
                 )}
                 {ime && latin && (
                   <span className="feedback-wrong">偵測到英文字母，請切換為中文輸入法。</span>
                 )}
-                {hint && item && (
-                  <span>
-                    提示　<b>{item.codes[0].toUpperCase()}</b>
+                {ime && hint && item && (
+                  <span className="code-hint">
+                    本題提示 <b>{item.codes[0].toUpperCase()}</b>
                   </span>
                 )}
               </div>
@@ -541,9 +691,7 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
                         <button
                           tabIndex={-1}
                           key={k}
-                          className={
-                            hint && item?.codes[0][round.buffer.length] === k ? 'suggested' : ''
-                          }
+                          className={nextKey === k ? 'suggested' : ''}
                           onClick={() => {
                             letter(k)
                             focus()

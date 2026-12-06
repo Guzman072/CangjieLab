@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "glyphForm": {
+    "id": "cangjielab-monoline-1",
+    "name": "CangjieLab 單線字形 1.0",
+    "basis": "依教育部《常用國字標準字體表》的台灣字形部件位置，以單線筆畫手繪。不是任何字型的輪廓。",
+    "license": "CangjieLab 原創教材資料，與本專案同授權發布。",
+    "viewBox": "0 0 100 100",
+    "strokeWidth": 7
+  },
+  "sources": {
+    "cj5-rules": {
+      "title": "倉頡之友・馬來西亞〈倉頡取碼規則及方法〉（取碼順序、分體字字首與字身、省略原則、難字）",
+      "url": "https://www.chinesecj.com/newlearncj/cj5/cj5.php"
+    },
+    "cj5-handbook": {
+      "title": "《第五代倉頡輸入法手冊》文化傳信 1999 年版，第 34–41 頁輔助字形",
+      "url": "https://www.chinesecj.com/5cjbook/index.php?page=34"
+    },
+    "code-table": {
+      "title": "Jackchows/Cangjie5 Cangjie5_TC.txt，固定提交 c9b64e77951cba48bdfa5de8eaedd1a908666b9b（MIT）",
+      "url": "https://github.com/Jackchows/Cangjie5/tree/c9b64e77951cba48bdfa5de8eaedd1a908666b9b"
+    }
+  },
+  "review": {
+    "by": "Claude Code",
+    "date": "2026-12-06",
+    "method": "逐字核對五代碼表的接受碼、規則頁的取碼順序與省略規則，並以截圖檢查每段筆畫的著色位置。尚未經教師或使用者複核。"
+  },
+  "entries": [
+    {
+      "glyph": "昌",
+      "status": "verified",
+      "code": "aa",
+      "structure": "上下分體",
+      "rule": "由上而下取碼。上方的日是字首，取 A；下方的日是字身，取 A。兩個日形各打一次。",
+      "sources": ["cj5-rules", "code-table"],
+      "strokes": [
+        "M31 8V43", "M31 8H69V43", "M31 25.5H69", "M31 43H69",
+        "M21 53V93", "M21 53H79V93", "M21 73H79", "M21 93H79"
+      ],
+      "parts": [
+        { "key": "a", "label": "日", "role": "字首", "strokes": [0, 1, 2, 3] },
+        { "key": "a", "label": "日", "role": "字身", "strokes": [4, 5, 6, 7] }
+      ],
+      "omitted": []
+    },
+    {
+      "glyph": "明",
+      "status": "verified",
+      "code": "ab",
+      "structure": "左右分體",
+      "rule": "由左而右取碼。左方的日是字首，取 A；右方的月是字身，取 B。",
+      "sources": ["cj5-rules", "code-table"],
+      "strokes": [
+        "M8 24V74", "M8 24H34V74", "M8 49H34", "M8 74H34",
+        "M50 9V58C50 76 46 86 38 94", "M50 9H88V86C88 92 85 94 79 92", "M50 34H81", "M50 58H81"
+      ],
+      "parts": [
+        { "key": "a", "label": "日", "role": "字首", "strokes": [0, 1, 2, 3] },
+        { "key": "b", "label": "月", "role": "字身", "strokes": [4, 5, 6, 7] }
+      ],
+      "omitted": []
+    },
+    {
+      "glyph": "休",
+      "status": "verified",
+      "code": "od",
+      "structure": "左右分體・輔形",
+      "rule": "由左而右取碼。左方的亻是人的輔助字形，取 O；右方的木取 D。",
+      "sources": ["cj5-rules", "cj5-handbook", "code-table"],
+      "strokes": [
+        "M36 6C32 22 24 36 8 52", "M24 32V96",
+        "M42 34H96", "M69 8V96", "M68 36C62 56 54 68 40 80", "M70 36C76 56 84 68 97 78"
+      ],
+      "parts": [
+        { "key": "o", "label": "亻", "role": "字首", "strokes": [0, 1] },
+        { "key": "d", "label": "木", "role": "字身", "strokes": [2, 3, 4, 5] }
+      ],
+      "omitted": []
+    },
+    {
+      "glyph": "困",
+      "status": "verified",
+      "code": "wd",
+      "structure": "外內分體",
+      "rule": "由外而內取碼。外框囗取 W，框內的木取 D。碼表另收 XWD，此彩色提示只對應 WD。",
+      "sources": ["cj5-rules", "cj5-handbook", "code-table"],
+      "strokes": [
+        "M10 8V93", "M10 8H90V93", "M10 92H90",
+        "M24 36H76", "M50 18V82", "M49 38C44 54 36 64 22 72", "M52 40C58 52 66 60 76 66"
+      ],
+      "parts": [
+        { "key": "w", "label": "囗", "role": "字首", "strokes": [0, 1, 2] },
+        { "key": "d", "label": "木", "role": "字身", "strokes": [3, 4, 5, 6] }
+      ],
+      "omitted": []
+    },
+    {
+      "glyph": "語",
+      "status": "verified",
+      "code": "yrmmr",
+      "structure": "左右分體・字首省略",
+      "rule": "言單獨是 YMMR，作字首時只取首尾碼 Y、R，中間的兩橫省略。字身吾是 MMR：五作吾的字首取首尾兩橫 M、M，中間交叉部分省略，再取口 R。",
+      "sources": ["cj5-rules", "cj5-handbook", "code-table"],
+      "strokes": [
+        "M19 4L24 12", "M6 20H36", "M11 34H31", "M11 47H31",
+        "M11 60V92", "M11 60H31V92", "M11 91H31",
+        "M48 8H90", "M63 8L61 25", "M61 25H82V42", "M45 42H93",
+        "M54 54V94", "M54 54H84V94", "M54 93H84"
+      ],
+      "parts": [
+        { "key": "y", "label": "亠", "role": "字首首碼", "strokes": [0, 1] },
+        { "key": "r", "label": "口", "role": "字首尾碼", "strokes": [4, 5, 6] },
+        { "key": "m", "label": "一", "role": "字身首碼", "strokes": [7] },
+        { "key": "m", "label": "一", "role": "字身次碼", "strokes": [10] },
+        { "key": "r", "label": "口", "role": "字身尾碼", "strokes": [11, 12, 13] }
+      ],
+      "omitted": [
+        { "label": "言的中間兩橫", "reason": "字首超過兩碼，只取首尾。", "strokes": [2, 3] },
+        { "label": "五的中間交叉", "reason": "五（MDM）作吾的字首，只取首尾。", "strokes": [8, 9] }
+      ]
+    },
+    {
+      "glyph": "臼",
+      "status": "verified",
+      "code": "hx",
+      "structure": "難字",
+      "rule": "起筆的撇取竹 H；其餘難以用一般字根表達的部分，以難字鍵 X 概括。",
+      "sources": ["cj5-rules", "code-table"],
+      "strokes": [
+        "M44 6C40 13 34 18 26 22",
+        "M26 22V93", "M26 56H43", "M56 14H74V93", "M56 56H74", "M26 92H74"
+      ],
+      "parts": [
+        { "key": "h", "label": "丿", "role": "起筆", "strokes": [0] },
+        { "key": "x", "label": "難", "role": "難字部分", "strokes": [1, 2, 3, 4, 5] }
+      ],
+      "omitted": []
+    },
+    {
+      "glyph": "埂",
+      "status": "pending",
+      "code": "gmlk",
+      "structure": "左右分體・字身省略",
+      "rule": "土取 G；更單獨是 MLWK（一中田大），作字身時取首、次、尾碼 MLK，省略 W。",
+      "sources": ["cj5-rules", "code-table"],
+      "pending": "規則頁只列出「一中田大」的字根序列。更的中豎同時穿過田形並延伸為下方的撇，中與田在共用筆畫上的分界沒有可靠圖示，暫不著色。"
+    }
+  ]
+}

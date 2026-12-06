@@ -5,6 +5,8 @@ import { dictionary, lessons, commonFrequency } from '../src/curriculum.ts'
 import coverage from '../data/coverage.json' with { type: 'json' }
 import fingerprints from '../data/generated.sha256.json' with { type: 'json' }
 import handbook from '../data/handbook-forms.json' with { type: 'json' }
+import decompositions from '../data/decompositions.json' with { type: 'json' }
+import { checkDecompositions, decompositionFor } from '../src/decomposition.ts'
 
 for (const [file, digest] of Object.entries(fingerprints)) {
   const data = await readFile(new URL('../data/' + file, import.meta.url))
@@ -72,5 +74,13 @@ for (const key of familyKeys) {
     assert.ok(dictionary[glyph].includes(marked.toLowerCase()))
   }
 }
+// Coloured decompositions: every verified entry must map each code letter to strokes, cover
+// every stroke once, use an accepted code and cite a listed rule source.
+assert.deepEqual(checkDecompositions(decompositions, dictionary), [])
+const reviewed = decompositions.entries.filter(entry => entry.status === 'verified').map(entry => entry.glyph)
+const pending = decompositions.entries.filter(entry => entry.status === 'pending').map(entry => entry.glyph)
+for (const glyph of reviewed) assert.ok(decompositionFor(glyph), glyph)
+for (const glyph of pending) assert.equal(decompositionFor(glyph), undefined, glyph)
+assert.ok(reviewed.includes('昌'))
 const stages = [1, 2, 3, 4].map(stage => lessons.filter(l => l.stage === stage).length)
-console.log(JSON.stringify({ lessons: lessons.length, stages, distinctItems: seenItems.size, handbookForms: located.length, ...coverage }))
+console.log(JSON.stringify({ lessons: lessons.length, stages, distinctItems: seenItems.size, handbookForms: located.length, decompositions: { reviewed, pending }, ...coverage }))
