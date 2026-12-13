@@ -1,0 +1,22 @@
+/* 方向 B：溫暖、帶遊戲感。只供預覽比較，未接入應用程式。
+   暖中性底、深棕黑文字、單一琥珀強調色（只用於當前狀態與主要按鈕）；
+   圓角與留白較大，字根區較大。無漸層、無裝飾圖。 */
+:root {
+  --bg: #f7f3ec; --surface: #fffdf9; --ink: #1f1b16; --muted: #5c544a;
+  --line: #ddd3c4; --soft: #f0e9dd; --accent: #b4530a; --accent-ink: #ffffff;
+  --success: #2f7d32; --danger: #b3261e; --navy: #1f1b16;
+  --part-1: #2a6fb0; --part-2: #c2410c; --part-3: #2f7d32; --part-4: #9a6b00; --part-5: #8e3fa0; --part-omit: #aaa094;
+  --radius: 8px; --space: 12px; --size-body: 17px; --size-glyph: 96px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1c1a17; --surface: #26231f; --ink: #f6efe4; --muted: #c4baab;
+  --line: #4a443b; --soft: #302b25; --accent: #ffb547; --accent-ink: #2b1a05;
+  --success: #8fdc9a; --danger: #ff9a8f; --navy: #f6efe4;
+  --part-1: #8cc4ff; --part-2: #ffb38a; --part-3: #9be5a4; --part-4: #f0cc6b; --part-5: #f2a9e0; --part-omit: #6b645a;
+}
+.site-header { border-top: 0 }
+button, input, select, textarea { border-radius: var(--radius) }
+button { padding: .6em 1em }
+.character-row { font-size: var(--size-glyph); line-height: 1.1; gap: 1.1rem }
+.character-row .current { background: var(--soft); border-radius: var(--radius) }

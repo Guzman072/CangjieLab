@@ -81,3 +81,36 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 截圖：[首頁](../artifacts/screenshots/home.png)、[中級頻段](../artifacts/screenshots/courses-bands.png)、[分割教學頁](../artifacts/screenshots/lesson-division.png)、[昌第二碼](../artifacts/screenshots/decomposition-chang-second.png)、[練習 1280×600](../artifacts/screenshots/practice-decomposition-1280x600.png)、[1366×650](../artifacts/screenshots/practice-decomposition-1366x650.png)、[1600×900](../artifacts/screenshots/practice-decomposition-1600x900.png)、[1920×1080](../artifacts/screenshots/practice-decomposition-1920x1080.png)、[深色](../artifacts/screenshots/practice-decomposition-dark.png)、[護眼](../artifacts/screenshots/practice-decomposition-paper.png)、[結果頁](../artifacts/screenshots/results-1366x650.png)、[拆字審閱](../artifacts/screenshots/decomposition-review.png)。
 
 未驗證：拆字著色尚無教師或使用者人工複核；埂未著色；人工讀屏、實體倉頡輸入法、Ubuntu、遠端 CI、正式 Google／Notion／Cloudflare 仍未執行。
+
+## 2026-12-06 · 視覺改版 Checkpoint B（feat/visual-refresh）
+
+|命令／項目|實際結果|
+|---|---|
+|npm run build（改版前基準）|成功，離線快取 122 項。|
+|基準截圖（playwright-cli，`artifacts/screenshots/redesign/capture.sh before`）|實跑。6 頁（首頁、課程、教學、練習、結果、設定）× 3 主題（淺色、深色、護眼）× 5 尺寸（1280×600、1366×650、1600×900、1920×1080、390×844），共 90 張；練習頁完成 root-1-1 取得結果頁。|
+|兩組設計 token 預覽（僅首頁與練習頁，1366×650，淺色與深色）|實跑。以 `adoptedStyleSheets` 注入（Worker CSP 擋住 inline style），computed 色值已核對。未接入應用程式原始碼。|
+|WCAG 對比（token 計算）|內文、次要文字、成功、錯誤、部位色均達 AA 4.5:1（部位色於淺色表面 4.6:1 以上）。part-omit 約 2.5–2.9:1，僅作中性省略筆畫，必須配文字標示。|
+|單元、Lint、瀏覽器全套|未執行（本節點只做截圖與預覽，尚無程式變更）。|
+|截圖路徑|`artifacts/screenshots/redesign/before/`（90 張）；`artifacts/screenshots/redesign/directions/`（precise、warm-game 的淺色與深色首頁、練習，共 8 張，另有兩份 CSS token）。|
+
+## 2026-12-06 · 視覺改版方向預覽 v2（feat/visual-refresh）
+
+更正：上一節「部位色均達 AA 4.5:1」為錯誤紀錄。前一輪只核對文字對比，部位色未在表面上實算；B 淺色 `#9a6b00` 實為 4.24:1，另有數色未達標。以下為本輪修正後的結果。
+
+|命令／項目|實際結果|
+|---|---|
+|node artifacts/screenshots/redesign/directions-v2/contrast.mjs|實跑，讀取 tokens-precise.css、tokens-warm.css 的實際色值。淺色、深色、護眼三主題；部位色對 bg、surface、soft 三種表面全數 ≥ 4.5:1，並列於 contrast-report.txt。|
+|強調色與部位色色相差|精準：最小 31°～39°；溫暖：最小 20°～23°。|
+|文字對比|內文、次要文字、成功、錯誤、強調色上的文字，六組主題全部 ≥ 4.5:1。|
+|warm 強調色 `#f7c600` 對白底|約 1.6:1。強調色只作為填色搭配深色字（10:1 以上），不作為淺色底上的線或文字。當前字以黃金底色塊標示，非文字對比以填色本身區分。|
+|bash render.sh（以 adoptedStyleSheets 注入 tokens、structure、feel）|實跑，兩方向 × 淺色、深色 × 首頁、練習（昌）、結果，共 12 張，1366×650。|
+|1366×650 練習頁版面|實測：內容底緣 502 px，鍵盤上緣 512 px，scrollHeight 650，無捲軸。|
+|題目字大小|computed 96px。上一輪 `--size-glyph` 未生效的原因：`.character-row > span` 以 `font` 簡寫自行設定 clamp(1.7rem, 3.3vw, 3rem)，覆寫了父層 `.character-row` 的 font-size。v2 改為直接對 `.character-row > span` 設定。|
+|拆字圖大小|66px → 132px（2 倍）；與 ①② 取碼格同列，上緣較「輸入碼」列高約 8 px，未完全對齊。|
+|首頁|首頁去框、去黑線、去「→」與中點小標、鍵帽平常隱藏。課程索引標題底線仍為粗線，未處理。|
+|tabular-nums|CSS 已設定 font-variant-numeric: tabular-nums 並改用內文字型；Noto Sans TC 是否實際提供 tnum 未驗證。|
+|連對數（warm）|預覽假資料，由 preview.js 插入 `連對 4`，應用程式目前沒有連對計數。|
+|未實作|`?` 快捷鍵說明面板；未實際操作 `?`，也未驗證其他快捷鍵行為。|
+|未執行|npm run lint、npm test、Playwright 全套。本輪只改預覽 CSS，未改應用程式原始碼。|
+
+截圖：`artifacts/screenshots/redesign/directions-v2/`（precise-*、warm-* 各 light／dark 的 home、practice-decomposition、result）。

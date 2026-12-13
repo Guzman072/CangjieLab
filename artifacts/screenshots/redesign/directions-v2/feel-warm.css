@@ -1,0 +1,5 @@
+/* 方向 B 的獨有表現：當前字以黃金底色塊標示（字色用深色，對比 10:1 以上）；連對數為預覽假資料的膠囊標籤；
+   結果星級用強調色。只供預覽。 */
+.character-row .current { background: var(--accent); color: var(--accent-ink); box-shadow: none; border-radius: var(--radius) }
+.preview-combo { display: inline-flex; align-items: center; margin-left: 12px; padding: 2px 12px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 700 14px/1.6 var(--sans); font-variant-numeric: tabular-nums }
+.result-stars { color: var(--accent) }

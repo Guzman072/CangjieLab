@@ -218,7 +218,9 @@ export function LessonPage({ lesson, stats }: { lesson: Lesson; stats: StageStat
   const sampleNotes = new Set(
     samples.flatMap((item) => (item.note ? [item.note, item.glyph + '　' + item.note] : [])),
   )
-  const paragraphs = lesson.exam ? lesson.body : lesson.body.filter((line) => !sampleNotes.has(line))
+  const paragraphs = lesson.exam
+    ? lesson.body
+    : lesson.body.filter((line) => !sampleNotes.has(line))
   const next = lessons[lessons.indexOf(lesson) + 1]
   const keys = lessonKeys(lesson, samples)
   const examples = lesson.exam ? [] : samples.slice(0, 6)
@@ -269,7 +271,10 @@ export function LessonPage({ lesson, stats }: { lesson: Lesson; stats: StageStat
           >
             {lesson.exam ? '開始測驗' : '開始練習'} <span aria-hidden="true">→</span>
           </a>
-          <a className="button secondary" href={lessonUrl(lesson, lesson.exam ? 'practice' : 'exam')}>
+          <a
+            className="button secondary"
+            href={lessonUrl(lesson, lesson.exam ? 'practice' : 'exam')}
+          >
             {lesson.exam ? '先行練習' : '進入測驗'}
           </a>
           <dl>

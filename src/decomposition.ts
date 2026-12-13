@@ -28,9 +28,7 @@ const text = (v: unknown, max = 400): v is string =>
 const path = (v: unknown) =>
   typeof v === 'string' && v.length <= 200 && /^M[-0-9MLHVCQZ .,]+$/.test(v)
 const indexes = (v: unknown, size: number): v is number[] =>
-  Array.isArray(v) &&
-  v.length > 0 &&
-  v.every((n) => Number.isInteger(n) && n >= 0 && n < size)
+  Array.isArray(v) && v.length > 0 && v.every((n) => Number.isInteger(n) && n >= 0 && n < size)
 
 // Returns every problem found. A glyph is only drawn in colour when its entry has none.
 export function checkEntry(entry: unknown, codes: Record<string, string[]>, sources: string[]) {
@@ -75,8 +73,24 @@ function checkStrokes(entry: Record<string, unknown>, fail: (message: string) =>
     if (ok) used.push(...(part.strokes as number[]))
     else fail(message)
   }
-  for (const part of parts) collect(part, [['label', 8], ['role', 12]], '取碼部位欄位有誤')
-  for (const part of omitted) collect(part, [['label', 20], ['reason', 120]], '省略部位欄位有誤')
+  for (const part of parts)
+    collect(
+      part,
+      [
+        ['label', 8],
+        ['role', 12],
+      ],
+      '取碼部位欄位有誤',
+    )
+  for (const part of omitted)
+    collect(
+      part,
+      [
+        ['label', 20],
+        ['reason', 120],
+      ],
+      '省略部位欄位有誤',
+    )
   if (parts.map(partKey).join('') !== entry.code) fail('部位鍵依序串接後與教學碼不符')
   // Every stroke belongs to exactly one coloured part or one neutral omitted part.
   if (used.length !== strokes.length || new Set(used).size !== strokes.length)

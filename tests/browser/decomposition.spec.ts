@@ -10,10 +10,14 @@ async function article(page: Page, text: string) {
   await page.keyboard.press('Enter')
   await expect(page.locator('.character-row [aria-current]')).toHaveText(text[0])
 }
-const part = (page: Page, n: number) => page.locator('.code-panel .glyph-figure [data-part="' + n + '"]')
+const part = (page: Page, n: number) =>
+  page.locator('.code-panel .glyph-figure [data-part="' + n + '"]')
 const cell = (page: Page, n: number) => page.locator('.code-cell.part-' + n)
 const colour = (page: Page, selector: string) =>
-  page.locator(selector).first().evaluate((el) => getComputedStyle(el).color)
+  page
+    .locator(selector)
+    .first()
+    .evaluate((el) => getComputedStyle(el).color)
 
 test('昌 AA：同色對應、第二碼切換、退格、錯誤前綴、異碼與缺資料降級', async ({ page }) => {
   const errors: string[] = []
@@ -193,7 +197,9 @@ for (const [width, height] of [
         ])
         expect(one, theme).not.toBe(two)
         expect(await colour(page, '.code-cell.part-2'), theme).toBe(two)
-        await page.screenshot({ path: 'artifacts/screenshots/practice-decomposition-' + theme + '.png' })
+        await page.screenshot({
+          path: 'artifacts/screenshots/practice-decomposition-' + theme + '.png',
+        })
       }
     expect(errors).toEqual([])
   })

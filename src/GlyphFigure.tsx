@@ -40,12 +40,7 @@ export function GlyphFigure({
           </g>
         ))}
         {entry.parts.map((part, i) => (
-          <g
-            key={i}
-            className={'part part-' + (i + 1)}
-            data-part={i + 1}
-            data-phase={phase(i)}
-          >
+          <g key={i} className={'part part-' + (i + 1)} data-part={i + 1} data-phase={phase(i)}>
             {part.strokes.map((s) => (
               <path key={s} d={entry.strokes[s]} />
             ))}

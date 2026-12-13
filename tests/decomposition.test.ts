@@ -25,7 +25,10 @@ test('拆字資料全部通過校對規則，昌、明、休、困、語、臼�
 
 test('昌 AA：第一個 A 突出第二碼，退格回到第一碼，錯誤前綴不移動提示', () => {
   const entry = decompositionFor('昌')!
-  assert.deepEqual(entry.parts.map((p) => p.label + p.key), ['日a', '日a'])
+  assert.deepEqual(
+    entry.parts.map((p) => p.label + p.key),
+    ['日a', '日a'],
+  )
   assert.deepEqual(hintState(entry, '', ['aa']), { kind: 'progress', index: 0 })
   assert.deepEqual(hintState(entry, 'a', ['aa']), { kind: 'progress', index: 1 })
   assert.deepEqual(hintState(entry, 'a'.slice(0, -1), ['aa']), { kind: 'progress', index: 0 })

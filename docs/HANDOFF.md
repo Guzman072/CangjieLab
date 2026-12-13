@@ -35,3 +35,32 @@
 ## 交接索引
 
 本機預覽：先執行 `npm run build`，再執行 `npm run worker`，開啟 http://127.0.0.1:8787/ 。測試會自行在 4180 埠啟動 Worker。
+
+## 2026-12-06 · 視覺改版 Checkpoint B（Claude Code，feat/visual-refresh）
+
+- 分支 `feat/visual-refresh` 從 develop 3e7f611 建立。尚無改版程式變更，也未 commit，未 push。
+- 既有 12 個未提交檔案（拆字、首頁課程索引等）原封保留在工作樹；改動前已備份為 `*.bak_before_visual_20261206`（gitignore 排除）。
+- 改版前基準截圖 90 張：`artifacts/screenshots/redesign/before/`，腳本 `artifacts/screenshots/redesign/capture.sh`。
+- 兩組設計 token 預覽（首頁與練習頁，淺色與深色）：
+  - 方向 A「精準」：`artifacts/screenshots/redesign/directions/precise.css`，截圖 `precise-{light,dark}-{home,practice}.png`。冷中性底、石墨文字、青綠單一強調色、無襯線、圓角 2px。
+  - 方向 B「溫暖遊戲感」：`artifacts/screenshots/redesign/directions/warm-game.css`，截圖 `warm-game-{light,dark}-{home,practice}.png`。暖中性底、深棕黑文字、琥珀強調色、圓角 8px、字根區放大。
+- 兩組 token 的主要文字對比均達 AA。
+- **等待使用者選定方向**，之後才進行全站實作（Stage C）。
+
+下一步：使用者選 A 或 B（或混合）→ 全站實作 → 每頁截圖自檢 → 更新 DESIGN.md 禁用清單 → 全套驗收 → 本機 commit。
+
+## 2026-12-06 · 方向預覽 v2（Claude Code）
+
+- 分支仍為 `feat/visual-refresh`，尚未 commit、未 push。應用程式原始碼未改動，預覽以注入 CSS 完成。
+- 上方「未提交檔案：無」來自 3e7f611 的交接紀錄，與實際不符。目前 `git status` 有 12 個既有未提交檔案（見下），另有 `docs/HANDOFF.md`、`docs/TESTLOG.md`、`docs/STATE.md` 與 `artifacts/screenshots/redesign/` 為本輪新增或修改。
+- 12 個未提交檔案的性質：不是換行符號（index 與工作樹皆為 LF）。其中多數是格式重排（Prettier 式換行、尾逗號、多行物件），另有實質內容變更：`src/curriculum.ts` 以及 `src/pages/Courses.tsx`、`src/App.tsx`、`src/Practice.tsx`、`src/pages/Articles.tsx`、`src/pages/catalog.ts`、`src/decomposition.ts`、`src/GlyphFigure.tsx`，還有 `tests/` 下 4 個檔案。忽略空白後仍有約 1,139 行新增與 246 行刪除。未逐段分類，留待確認來源。
+- 方向預覽 v2：`artifacts/screenshots/redesign/directions-v2/`
+  - 檔案：`tokens-precise.css`、`tokens-warm.css`（各含淺色、深色、護眼三套色）、`structure.css`（兩方向共用結構）、`feel-precise.css`、`feel-warm.css`、`preview.js`（DOM 小修：去中點小標、去「→」）。
+  - 重算：`contrast.mjs` 與 `contrast-report.txt`。部位色對三種表面全數 ≥ 4.5:1。
+  - 截圖：`render.sh` 產出 precise／warm 各 light、dark 的首頁、練習（昌）、結果，共 12 張，1366×650。
+  - 方向 A「精準」：冷中性底、石墨文字、青綠強調色、無襯線、2px 圓角、當前字以底線標示。
+  - 方向 B「溫暖、帶遊戲感」：中性灰白底（不用米白、奶油、磚紅、棕橘）、近黑文字、黃金強調色（只作填色）、8px 圓角、當前字黃金色塊、連對膠囊（預覽假資料）。
+- 結構調整已在兩方向預覽中套用：去中點小標、去「→」、數字等寬、首頁卡片去框、頂部黑線移除、鍵帽聚焦或滑過才出現、題目字 96px、拆字圖 132px、鍵盤固定下方、提示與鍵盤與上一題同列。
+- 未完成：`?` 面板；課程索引標題底線；結果頁「錯題」區塊仍有外框；B 的連對數為假資料。
+
+下一步：等待使用者選定 A、B 或混合。選定後才開始全站實作。

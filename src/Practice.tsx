@@ -109,8 +109,7 @@ function CodePanel({
   let note: React.ReactNode = null
   if (state?.kind === 'variant')
     note = '這是另一組可接受碼的開頭；彩色提示只標示教學碼 ' + entry!.code.toUpperCase() + '。'
-  else if (state?.kind === 'mismatch')
-    note = '「' + typed + '」與本題拆法不符，按 Backspace 修正。'
+  else if (state?.kind === 'mismatch') note = '「' + typed + '」與本題拆法不符，按 Backspace 修正。'
   else if (!entry && hint && !single)
     note = (
       <>
@@ -620,7 +619,8 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
                           : item.id.startsWith('root:')
                             ? '字根鍵位'
                             : '整字取碼'}
-                      {'　·　' + (immediate(item) ? '按字母鍵即送出' : '空白鍵送出　·　Backspace 修正')}
+                      {'　·　' +
+                        (immediate(item) ? '按字母鍵即送出' : '空白鍵送出　·　Backspace 修正')}
                     </p>
                     <CodePanel
                       item={item}

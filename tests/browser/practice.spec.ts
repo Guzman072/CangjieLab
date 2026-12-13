@@ -111,13 +111,11 @@ test('主題持久保存、手機統計、備份往返與無效檔', async ({ pa
   const path = await (await download).path()
   await page.locator('input[type=file]').setInputFiles(path!)
   await expect(page.getByRole('status')).toContainText('匯入完成')
-  await page
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: 'invalid.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from('{}'),
-    })
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'invalid.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{}'),
+  })
   await expect(page.getByRole('status')).toContainText('格式不符')
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/#/stats')
