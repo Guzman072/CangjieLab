@@ -136,7 +136,7 @@ test('練習沿用熟練度規則預設提示，並可用 ? 手動切換彩色�
   await page.goto('/#/practice/divide-above')
   await expect(page.getByRole('button', { name: /開始練習/ })).toBeVisible()
   await page.keyboard.press('Enter')
-  for (let n = 0; n < 6; n++) {
+  for (let n = 0; n < 40; n++) {
     const glyph = (await page.locator('.character-row [aria-current]').innerText()).trim()
     if (glyph === '昌') break
     await page.keyboard.type('zz ')

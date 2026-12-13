@@ -114,3 +114,17 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 |未執行|npm run lint、npm test、Playwright 全套。本輪只改預覽 CSS，未改應用程式原始碼。|
 
 截圖：`artifacts/screenshots/redesign/directions-v2/`（precise-*、warm-* 各 light／dark 的 home、practice-decomposition、result）。
+
+## 2026-12-13 · 課程骨架對齊練習簿（Claude Code，雲端 Linux）
+
+分支 `claude/project-thread-q140su`，基於 `feat/visual-refresh` 03f9a47。Node 22.23.5（低於 .nvmrc 的 24，Windows 未重測）。
+
+|命令|實際結果|
+|---|---|
+|npm run data:check|通過。343 課：31／133／30／149（中級 110＋延伸 39），4,808 字覆蓋，90 個手冊輔形題全數保留。|
+|npm test|25/25 通過。|
+|npm run lint、npx tsc --noEmit|通過。|
+|npm run build|通過。|
+|npx playwright test（Chromium 1243，以 executablePath 指向預裝瀏覽器，本機 Wrangler 4180 埠）|29/29 通過；易變的三項（handbook、decomposition、privacy）連跑三次皆過。|
+|npm run security|通過。|
+|未執行|npm run audit、deploy:check（雲端網路擋 workers.cloudflare.com）、Windows 與實體輸入法實測。|

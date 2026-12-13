@@ -81,6 +81,8 @@ function shuffle<T>(items: T[], random: () => number) {
   }
   return result
 }
+export const minRound = 20
+export const maxRound = 40
 export function makeQueue(
   lesson: Lesson,
   mode: Mode,
@@ -96,8 +98,15 @@ export function makeQueue(
     [...getCards(events).values()].filter((c) => c.active && eligible.has(c.item.id)),
     random,
   ).sort((a, b) => b.errors - a.errors)
+  // Short lessons repeat their items so a round has at least minRound questions; long
+  // extension lessons draw a random part of their list each time.
+  let base =
+    lesson.items.length > maxRound
+      ? shuffle(lesson.items, random).slice(0, maxRound)
+      : [...lesson.items]
+  if (base.length) while (base.length < minRound) base = [...base, ...shuffle(lesson.items, random)]
   const extra = review.slice(0, Math.ceil(lesson.items.length / 4)).map((c) => c.item)
-  return shuffle([...lesson.items, ...extra], random)
+  return shuffle([...base, ...extra], random)
 }
 export function mastery(events: StudyEvent[]) {
   const counts = new Map<string, { right: number; wrong: number }>()

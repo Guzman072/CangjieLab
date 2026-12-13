@@ -10,6 +10,7 @@ import {
   validEvent,
   typedAnswer,
   makeQueue,
+  minRound,
   type StudyEvent,
 } from '../src/learning.ts'
 import type { Item, Lesson } from '../src/curriculum.ts'
@@ -68,7 +69,10 @@ test('錯題插入只限已到達教材，考試不混題，文章保留順序',
   const first = lesson('first', [root]),
     second = lesson('later', [later])
   const events = [run(1, false), run(2, false, later)]
-  assert.deepEqual(makeQueue(first, 'practice', events, [first, second]), [root, root])
+  // A one-item lesson is repeated up to the minimum round, plus the one eligible review card.
+  const practice = makeQueue(first, 'practice', events, [first, second])
+  assert.equal(practice.length, minRound + 1)
+  assert.ok(practice.every((item) => item === root))
   assert.deepEqual(makeQueue(first, 'exam', events, [first, second]), [root])
   assert.deepEqual(makeQueue(second, 'article', events, [first, second]), [later])
 })

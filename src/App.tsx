@@ -47,13 +47,11 @@ function recoverExercise(): Lesson | undefined {
 
 function Brand() {
   return (
-    <a className="brand" href="#/" aria-label="倉 CangjieLab 學習首頁">
+    <a className="brand" href="#/">
       <span className="brand-mark" aria-hidden="true">
         倉
       </span>
-      <span>
-        Cangjie<span className="brand-lab">Lab</span>
-      </span>
+      <span>倉頡研習室</span>
     </a>
   )
 }

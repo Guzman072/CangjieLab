@@ -8,26 +8,34 @@ async function begin(page: Page, url = first) {
   await expect(page.locator('.current')).toHaveCount(1)
 }
 const stageKeys: Record<string, string> = { 日: 'a', 月: 'b', 金: 'c', 木: 'd' }
+// Lessons mix single-key radicals with whole characters sent by Space; answer one wrongly.
+async function wrong(page: Page) {
+  const glyph = (await page.locator('.character-row .current').innerText()).trim()
+  await page.keyboard.press('z')
+  if (!stageKeys[glyph]) await page.keyboard.press('Space')
+}
+async function finishWrong(page: Page) {
+  const more = page.getByRole('button', { name: /繼續/ })
+  while (!(await more.isVisible())) await wrong(page)
+}
 test('連續按鍵、焦點、暫停、重整、錯題加強與下一課', async ({ page }) => {
   await begin(page)
-  await page.keyboard.press('z')
+  await wrong(page)
   await expect(page.locator('.practice-feedback')).toContainText('正確碼')
   await page.keyboard.press('Escape')
   await expect(page.getByRole('heading', { name: '練習已暫停' })).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading', { name: '練習已暫停' })).toBeVisible()
   await page.keyboard.press('Enter')
-  for (let n = 1; n < 4; n++) {
-    const glyph = await page.locator('.character-row .current').innerText()
-    await page.keyboard.press(stageKeys[glyph.trim()])
-  }
-  await expect(page.locator('.result-numbers')).toContainText('75%')
+  // Short lessons repeat their items; finish the round with wrong answers.
+  await finishWrong(page)
+  await expect(page.locator('.result-numbers')).toContainText('0%')
   await expect(page.getByRole('button', { name: /繼續/ })).toBeEnabled()
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/root-1-2/)
-  await expect(page.locator('.progress-line')).toContainText('0 / 4 題')
+  await expect(page.locator('.progress-line')).toContainText(/0 \/ \d+ 題/)
   await page.goto('/#/bookmarks')
-  await expect(page.locator('.record-list')).toContainText('累計錯 1 次')
+  await expect(page.locator('.record-list')).toContainText('累計錯')
 })
 test('測驗隔離答案，修飾鍵、IME 與按住不重複計分', async ({ page }) => {
   await begin(page, '/#/exam/root-1-1')
@@ -35,7 +43,7 @@ test('測驗隔離答案，修飾鍵、IME 與按住不重複計分', async ({ p
   await page.locator('.practice-area').dispatchEvent('keydown', { key: 'a', isComposing: true })
   await page.locator('.practice-area').dispatchEvent('keydown', { key: 'b', repeat: true })
   await expect(page.locator('.progress-line')).toContainText('0 /')
-  await page.keyboard.press('z')
+  await wrong(page)
   await expect(page.locator('.practice-feedback')).toHaveText(/答錯/)
   await expect(page.locator('.practice-feedback')).not.toContainText('正確碼')
   await page.keyboard.press('?')
@@ -47,7 +55,7 @@ test('測驗隔離答案，修飾鍵、IME 與按住不重複計分', async ({ p
   await expect(page.getByRole('button', { name: /暫停/ })).toBeFocused()
 })
 test('多碼可修正並以空白送出，接受字典異碼', async ({ page }) => {
-  await begin(page, '/#/practice/shape-a')
+  await begin(page, '/#/practice/aux-a-2')
   // Glyphs without a reviewed decomposition keep the original text hint.
   await expect(page.locator('.glyph-figure')).toHaveCount(0)
   const code = (await page.locator('.code-hint b').innerText()).toLowerCase()
@@ -93,7 +101,7 @@ for (const [width, height] of [
 }
 test('主題持久保存、手機統計、備份往返與無效檔', async ({ page }) => {
   await begin(page)
-  for (let n = 0; n < 4; n++) await page.keyboard.press('z')
+  await finishWrong(page)
   await expect(page.getByRole('button', { name: /繼續/ })).toBeEnabled()
   await page.goto('/#/settings')
   for (const [label, value] of [
@@ -134,13 +142,13 @@ test('離線重開公開課程，保留草稿與學習紀錄', async ({ page, co
         }),
       )
   })
-  await page.keyboard.press('z')
+  await wrong(page)
   await page.keyboard.press('Escape')
   await context.setOffline(true)
   await page.reload()
   await expect(page.getByRole('heading', { name: '練習已暫停' })).toBeVisible()
   await page.keyboard.press('Enter')
-  for (let n = 0; n < 3; n++) await page.keyboard.press('z')
+  await finishWrong(page)
   await expect(page.getByRole('button', { name: /繼續/ })).toBeEnabled()
   await context.setOffline(false)
   await page.goto('/#/stats')
