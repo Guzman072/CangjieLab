@@ -8,9 +8,8 @@ test('1280×600 的易混淆字形測驗，鍵盤只顯示字母', async ({ page
   await expect(page.locator('.root-keyboard')).toBeVisible()
   await expect(page.locator('.root-keyboard')).not.toContainText('日')
   await page.keyboard.press('z')
-  // Whole characters wait for Space; single-key questions submit at once.
-  if ((await page.locator('.progress-line').innerText()).startsWith('0 /'))
-    await page.keyboard.press('Space')
+  await expect(page.locator('.progress-line')).toContainText(/^0 \/ \d+/)
+  await page.keyboard.press('Space')
   await expect(page.locator('.progress-line')).toContainText(/^1 \/ \d+/)
   await expect(page.locator('.practice-feedback')).not.toContainText('正確碼')
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(600)

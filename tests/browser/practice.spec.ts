@@ -7,12 +7,10 @@ async function begin(page: Page, url = first) {
   await page.keyboard.press('Enter')
   await expect(page.locator('.current')).toHaveCount(1)
 }
-const stageKeys: Record<string, string> = { 日: 'a', 月: 'b', 金: 'c', 木: 'd' }
-// Lessons mix single-key radicals with whole characters sent by Space; answer one wrongly.
+// Every item, single-key radicals included, waits for Space before it is judged.
 async function wrong(page: Page) {
-  const glyph = (await page.locator('.character-row .current').innerText()).trim()
   await page.keyboard.press('z')
-  if (!stageKeys[glyph]) await page.keyboard.press('Space')
+  await page.keyboard.press('Space')
 }
 async function finishWrong(page: Page) {
   const more = page.getByRole('button', { name: /繼續/ })
@@ -53,6 +51,16 @@ test('測驗隔離答案，修飾鍵、IME 與按住不重複計分', async ({ p
   await expect(page.locator('.suggested')).toHaveCount(0)
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: /暫停/ })).toBeFocused()
+})
+test('單鍵字根也要按空白鍵才送出', async ({ page }) => {
+  await begin(page)
+  const before = await page.locator('.character-row .current').innerText()
+  await page.keyboard.press('z')
+  await expect(page.locator('.progress-line')).toContainText('0 /')
+  await expect(page.locator('.code-status output')).toHaveText('Z')
+  await expect(page.locator('.character-row .current')).toHaveText(before)
+  await page.keyboard.press('Space')
+  await expect(page.locator('.progress-line')).toContainText('1 /')
 })
 test('多碼可修正並以空白送出，接受字典異碼', async ({ page }) => {
   await begin(page, '/#/practice/aux-a-2')

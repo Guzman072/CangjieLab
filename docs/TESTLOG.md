@@ -6,6 +6,7 @@
 
 - 實跑：`npm run lint`、`npm run build`、Playwright 29/29（本機 Chromium，`executablePath` 用暫時設定檔，跑完已刪），含 axe WCAG 2.1 AA 對比。
 - 修正：課程分頁目前項目一度被全域連結色蓋過、對比 1.16，改用 `:where()` 降低權重後通過。
+- 取消單鍵立即作答之後：`npm test` 25/25，lint，build，Playwright 30/30（新增一項單鍵等空白鍵測試）。
 - 未執行：Windows 實機（新細明體字形）、`npm run audit`、`deploy:check`（workers.cloudflare.com 被網路政策擋）。
 
 ## 2026-12-05 · 本機 Windows 驗收

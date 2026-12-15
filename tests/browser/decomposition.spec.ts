@@ -55,7 +55,6 @@ test('昌 AA：同色對應、第二碼切換、退格、錯誤前綴、異碼�
   await page.keyboard.press('Backspace')
   await page.keyboard.type('aa')
   await expect(page.locator('.code-hint')).toHaveAttribute('data-state', 'complete')
-  // Whole characters still wait for Space.
   await expect(page.locator('.progress-line')).toContainText('0 / 5')
   await page.keyboard.press('Space')
   await expect(page.locator('.practice-feedback')).toContainText('上一題')
