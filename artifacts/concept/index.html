@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>倉頡拆字台</title>
+<meta name="claude:search" content="倉頡拆字台是第五代倉頡輸入法的新手練習原型：按下每一碼，字的部件就跟著亮起，鍵盤即時標出字根鍵。包含今日任務、字根地圖、速成兩碼過渡、台灣日常句子練習、萬用字元查碼與 Windows 輸入法指南。類似打字練習網站與注音、倉頡教學工具。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#121417,#eef0f3);--soft:light-dark(#555b65,#a3aab5);--faint:light-dark(#767c85,#8a919c);--onok:light-dark(#fff,#0f1115);
+--line:light-dark(#e4e6ea,#262a31);--panel:light-dark(#f4f5f7,#171a20);--key:light-dark(#ffffff,#1c2027);--keyline:light-dark(#d6d9de,#2f343d);
+--now:#ffd60a;--nowink:#121417;--ok:light-dark(#0a7a54,#3ad29a);--bad:light-dark(#c81e2a,#ff6b6b);
+--p1:light-dark(#1f5fd1,#79a6ff);--p2:light-dark(#c0287a,#ff7ab8);--p3:light-dark(#0b7f86,#4fd0d6);--p4:light-dark(#7a3fc4,#c79bff);--p5:light-dark(#9a5a00,#f0a050);
+--g1:light-dark(#1f5fd1,#79a6ff);--g2:light-dark(#0c8a5f,#3ad29a);--g3:light-dark(#8a3fc4,#c79bff);--g4:light-dark(#b05a00,#f0a050);--g5:light-dark(#5b616b,#a3aab5);
+--serif:"Noto Serif TC","PMingLiU",serif;--sans:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--p2);outline-offset:2px}
+a{color:var(--p2)}
+kbd{font:600 13px var(--mono);border:1px solid var(--keyline);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--key);color:var(--ink)}
+header{display:flex;align-items:center;gap:20px;padding:0 max(16px,3vw);height:56px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.brand{font:900 20px var(--serif);display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand i{display:grid;place-items:center;width:32px;height:32px;background:var(--ink);color:var(--bg);border-radius:8px;font-style:normal;font-size:18px}
+nav{display:flex;gap:2px;overflow-x:auto;flex:1}
+nav a{text-decoration:none;color:var(--soft);padding:8px 12px;border-radius:8px;white-space:nowrap;font-weight:500;min-height:40px;display:flex;align-items:center}
+nav a[aria-current=page]{color:var(--ink);background:var(--panel)}
+.ime{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);white-space:nowrap}
+.ime b{width:10px;height:10px;border-radius:50%;background:var(--faint)}
+.ime[data-s=ok] b{background:var(--ok)}.ime[data-s=warn] b{background:var(--bad)}
+main{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}
+section[data-v]{display:none}section[data-v].on{display:block}
+h1{font:900 clamp(30px,3.6vw,46px)/1.12 var(--serif);margin:0 0 12px;text-wrap:balance}
+h2{font:700 24px/1.25 var(--sans);margin:0 0 8px}
+h3{font:700 18px/1.3 var(--sans);margin:0 0 6px}
+p{margin:0 0 10px}
+.soft{color:var(--soft)}
+.btn{border:0;border-radius:10px;padding:12px 20px;min-height:48px;font-weight:700;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;gap:10px}
+.btn kbd{background:transparent;color:inherit;border-color:currentColor;opacity:.75}
+.btn.ghost{background:var(--panel);color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(24px,4vw,48px) 0}
+.hero .lead{font-size:18px;color:var(--soft);max-width:34em}
+.task{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:20px 0 8px}
+.task .meta{font-size:15px;color:var(--soft)}
+.demo{background:var(--panel);border-radius:20px;padding:clamp(16px,3vw,32px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+.demo svg{width:clamp(140px,18vw,220px);height:auto;display:block}
+.eq{display:flex;flex-direction:column;gap:10px}
+.eq div{display:flex;align-items:center;gap:12px;font-size:18px}
+.eq .k{font:600 22px var(--mono);width:44px;height:44px;border-radius:10px;display:grid;place-items:center;border:2px solid currentColor}
+.eq .r{font:900 30px var(--serif)}
+.eq .cap{color:var(--soft);font-size:14px}
+.path{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 32px;padding:0;list-style:none}
+.path li button{width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;min-height:84px;display:grid;gap:2px}
+.path li button:hover{border-color:var(--ink)}
+.path .n{font-size:13px;color:var(--soft)}
+.path .t{font:900 22px var(--serif);letter-spacing:.05em}
+.path .s{font-size:13px;color:var(--soft)}
+.path li.now button{background:var(--now);color:var(--nowink);border-color:var(--now)}
+.path li.now .n,.path li.now .s{color:#3a3a2a}
+.path li.done .s{color:var(--ok)}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:40px}
+.card{border-top:2px solid var(--ink);padding-top:14px}
+.big{font:700 34px/1.1 var(--sans);font-variant-numeric:tabular-nums}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px 28px;padding-top:12px}
+.ptop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;grid-column:1/-1}
+.ptop h2{margin:0;font-size:20px}
+.modes{display:flex;gap:4px;background:var(--panel);border-radius:10px;padding:4px}
+.modes button{border:0;background:transparent;border-radius:8px;padding:6px 12px;min-height:36px;font-size:14px;color:var(--soft)}
+.modes button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:700;box-shadow:0 1px 2px #0002}
+.prog{flex:1;min-width:120px;height:6px;background:var(--panel);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ink);width:0}
+.strip{display:flex;gap:6px;font:600 30px var(--serif);overflow:hidden;white-space:nowrap;margin-bottom:8px}
+.strip span{width:42px;height:46px;display:grid;place-items:center;border-radius:8px;flex:none;color:var(--faint)}
+.strip span.ok{color:var(--ink)}.strip span.miss{color:var(--bad)}
+.strip span.cur{background:var(--now);color:var(--nowink)}
+.strip span.pun{width:22px;color:var(--faint)}
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center;background:var(--panel);border-radius:20px;padding:clamp(14px,2vw,20px)}
+.glyph{width:clamp(140px,13vw,170px);aspect-ratio:1;display:grid;place-items:center;background:var(--bg);border-radius:16px;position:relative}
+.glyph .ch{font:900 clamp(100px,10vw,128px)/1 var(--serif)}
+.glyph svg{width:78%;height:78%;margin-top:12px}
+.glyph .tag{position:absolute;top:8px;left:10px;font-size:12px;color:var(--soft)}
+.slots{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.slot{width:76px;height:88px;border-radius:12px;border:2px dashed var(--keyline);display:grid;place-items:center;align-content:center;gap:2px;background:var(--bg);position:relative}
+.slot .r{font:900 30px/1 var(--serif)}
+.slot .l{font:600 15px var(--mono);color:var(--soft)}
+.slot.filled{border-style:solid}
+.slot.next{border:3px solid var(--ink)}
+.slot.bad{border:3px solid var(--bad)}
+.slot .ok{position:absolute;top:4px;right:6px;font-size:13px;color:var(--ok)}
+.slot.hid .r{color:var(--faint)}
+.coach{min-height:56px;font-size:16px}
+.coach .bad{color:var(--bad)}.coach .okc{color:var(--ok);font-weight:700}
+.typed{font:600 18px var(--mono);letter-spacing:.15em;color:var(--soft)}
+.side{display:flex;flex-direction:column;gap:18px}
+.ladder{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.ladder li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--faint);padding:6px 10px;border-radius:8px}
+.ladder li i{width:20px;height:20px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700}
+.ladder li.sys{color:var(--soft);background:var(--panel)}.ladder li.sys i{border-color:var(--soft)}
+.ladder li.on{color:var(--ink);background:var(--panel)}
+.ladder li.on i{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rhythm{height:44px;position:relative;border-bottom:1px solid var(--line)}
+.rhythm b{position:absolute;bottom:0;width:10px;margin-left:-5px;border-radius:5px 5px 0 0;background:var(--p2)}
+.rhythm b.x{background:var(--bad)}
+.mini{font-size:13px;color:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{background:var(--panel);border-radius:10px;padding:8px 10px}
+.stats b{display:block;font:700 22px var(--sans);font-variant-numeric:tabular-nums}
+.warn{display:none;grid-column:1/-1;background:var(--bad);color:var(--onok);border-radius:12px;padding:10px 16px;font-weight:500}
+.warn.on{display:block}
+.kb{display:grid;gap:6px;justify-content:center;padding:14px 0 24px;user-select:none}
+.kr{display:flex;gap:6px;justify-content:center}
+.kr:nth-child(2){padding-left:24px}.kr:nth-child(3){padding-left:56px}
+.kc{width:clamp(30px,5.2vw,62px);height:clamp(46px,4.6vw,54px);border:1px solid var(--keyline);border-bottom-width:3px;border-radius:10px;background:var(--key);display:grid;grid-template-rows:auto 1fr;padding:4px 6px;text-align:left;position:relative}
+.kc .l{font:600 12px var(--mono);color:var(--soft)}
+.kc .r{font:700 clamp(16px,2.2vw,24px)/1 var(--serif);align-self:center;justify-self:center}
+.kc .d{position:absolute;left:6px;right:6px;bottom:3px;height:3px;border-radius:2px;background:var(--gc);opacity:.75}
+.kc.lock .r,.kc.lock .d{opacity:.3}
+.kc.fade .r{opacity:.15}
+.kc.next{background:var(--now);border-color:#c9a800;color:var(--nowink)}
+.kc.next .l{color:#3a3a2a}
+.kc.hit{background:var(--ink);color:var(--bg)}
+.kc.bad{background:var(--bad);color:var(--onok);border-color:var(--bad)}
+.kc.miss{box-shadow:inset 0 0 0 2px var(--bad)}
+.space{width:min(380px,60vw);height:40px;border:1px solid var(--keyline);border-bottom-width:3px;border-radius:10px;background:var(--key);margin:0 auto;display:grid;place-items:center;font-size:14px;color:var(--soft)}
+.space.ready{background:var(--ok);color:var(--onok);border-color:var(--ok)}
+.result{display:none;background:var(--panel);border-radius:20px;padding:24px}
+.pl.fin .stage,.pl.fin .kb{display:none}
+.result.on{display:block}
+.rg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:12px 0 18px}
+.rg>div{border-top:2px solid var(--ink);padding-top:8px}
+.rg span{font-size:14px;color:var(--soft)}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.mapk{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;margin:16px 0 40px}
+.grp h3{display:flex;gap:8px;align-items:center}
+.grp h3 i{width:12px;height:12px;border-radius:3px;background:var(--gc)}
+.grp .mn{font-size:14px;color:var(--soft);margin-bottom:10px}
+.grp ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.grp li{background:var(--panel);border-radius:12px;padding:8px;text-align:center}
+.grp li b{display:block;font:900 32px/1.2 var(--serif)}
+.grp li span{font:600 13px var(--mono);color:var(--soft)}
+.grp li em{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden;font-style:normal}
+.grp li em i{display:block;height:100%;background:var(--gc)}
+.lk{display:flex;gap:10px;margin:12px 0 20px;flex-wrap:wrap}
+.lk input{flex:1;min-width:220px;font:500 20px var(--sans);padding:12px 16px;border-radius:12px;border:2px solid var(--keyline);background:var(--bg);color:var(--ink)}
+.lres{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:40px}
+.lres div{background:var(--panel);border-radius:14px;padding:12px 14px;display:flex;gap:14px;align-items:center}
+.lres b{font:900 44px/1 var(--serif)}
+.lres .c{display:flex;flex-direction:column;gap:2px;font-size:15px}
+.lres .c span{font-family:var(--mono);color:var(--soft);font-size:13px}
+.gd{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin:16px 0 48px}
+.gd ol,.gd ul{padding-left:22px;margin:6px 0 10px}
+.gd li{margin-bottom:4px}
+.tb{width:100%;border-collapse:collapse;font-size:15px}
+.tb td,.tb th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+.src{font-size:13px;color:var(--soft)}
+@media(max-width:900px){.pr{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr)}.row3{grid-template-columns:minmax(0,1fr)}.rg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){header{gap:8px;padding:0 12px}.brand{font-size:0;gap:0}nav a{padding:8px 9px}.ime span{display:none}.stage{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.slots{justify-content:center}.kr:nth-child(2),.kr:nth-child(3){padding-left:0}.kr{gap:3px}.kc{padding:2px 3px;border-radius:7px}.kc .l{font-size:10px}.demo{grid-template-columns:minmax(0,1fr);justify-items:center}}
+@media(prefers-reduced-motion:no-preference){.prog i{transition:width .2s ease-out}.result.on{animation:fi .18s ease-out}@keyframes fi{from{opacity:0}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><i>倉</i>倉頡拆字台</div>
+  <nav aria-label="主要">
+    <a href="#today">今天</a><a href="#practice">練習</a><a href="#keys">字根地圖</a><a href="#lookup">查碼</a><a href="#guide">輸入法指南</a>
+  </nav>
+  <div class="ime" id="ime" data-s="idle" role="status"><b></b><span id="imeT">尚未偵測輸入法</span></div>
+</header>
+<main>
+<section data-v="today">
+  <div class="hero">
+    <div>
+      <h1>按一個鍵，字就拆開一塊。</h1>
+      <p class="lead">倉頡把每個字拆成幾個部件，每個部件對應鍵盤上的一個英文字母。先記住 24 個字根鍵，常用字就能自己拼出來。</p>
+      <div class="task">
+        <button class="btn" id="go">開始今天的 5 分鐘 <kbd>Enter</kbd></button>
+        <span class="meta" id="goMeta"></span>
+      </div>
+      <p class="soft" style="font-size:14px">練習時請把系統輸入法切到英數。如果按鍵沒反應，右上角會告訴你原因。</p>
+    </div>
+    <div class="demo" aria-label="示範：明 由 日 與 月 組成">
+      <svg id="demoSvg" viewBox="0 0 100 100" aria-hidden="true"></svg>
+      <div class="eq" id="demoEq"></div>
+    </div>
+  </div>
+  <h2>學習路線</h2>
+  <p class="soft">每一站只學 2 到 4 個鍵，練到熟才往下。點任何一站都能直接開始。</p>
+  <ol class="path" id="path"></ol>
+  <div class="row3">
+    <div class="card"><div class="soft">待複習的字</div><div class="big" id="due">0 字</div><p class="mini">依你按錯的字自動排程，不用自己記。</p></div>
+    <div class="card"><div class="soft">已經會的字根鍵</div><div class="big" id="known">0 / 24</div><p class="mini">在字裡連續三次不看提示答對，就算會了。</p></div>
+    <div class="card"><div class="soft">最近一次速度</div><div class="big" id="lastSpeed">—</div><p class="mini">以實際作答時間計算，暫停不計。</p></div>
+  </div>
+</section>
+
+<section data-v="practice">
+  <div class="pr">
+    <div class="ptop">
+      <h2 id="ptitle">日月</h2>
+      <div class="modes" role="group" aria-label="練習方式">
+        <button data-m="learn" aria-pressed="true">全碼</button>
+        <button data-m="bridge" aria-pressed="false">速成兩碼</button>
+        <button data-m="sent" aria-pressed="false">日常句子</button>
+      </div>
+      <div class="prog" aria-hidden="true"><i id="progI"></i></div>
+      <span class="mini" id="progT"></span>
+    </div>
+    <div class="warn" id="warn" role="alert"></div>
+    <div class="pl" id="pl">
+      <div class="strip" id="strip" aria-hidden="true"></div>
+      <div class="stage">
+        <div class="glyph" id="glyph"></div>
+        <div>
+          <div class="slots" id="slots"></div>
+          <div class="coach" id="coach" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="result" id="result" aria-live="polite"></div>
+      <div class="kb" id="kb"></div>
+    </div>
+    <aside class="side">
+      <div>
+        <h3>提示階梯 <span class="mini">按 <kbd>?</kbd> 往下一階</span></h3>
+        <ol class="ladder" id="ladder"></ol>
+        <p class="mini" style="margin-top:6px">系統依熟練度自動降低提示。自己往下按的提示，這題就不算「獨立答對」。</p>
+      </div>
+      <div>
+        <h3>這一字的節奏</h3>
+        <div class="rhythm" id="rhythm"></div>
+        <p class="mini" style="margin-top:4px">柱子是兩鍵之間的停頓。熟練後，同一字的鍵會聚成一團。</p>
+      </div>
+      <div class="stats"><div><span class="mini">答完</span><b id="sOk">0</b></div><div><span class="mini">獨立答對</span><b id="sInd">0</b></div><div><span class="mini">字／分</span><b id="sSpd">—</b></div></div>
+    </aside>
+  </div>
+</section>
+
+<section data-v="keys">
+  <div style="padding-top:28px">
+    <h1>24 個字根，分四組記。</h1>
+    <p class="soft">色條是這個鍵的熟練度。熟了以後，練習鍵盤上的字根會淡去，讓你自己回想。</p>
+  </div>
+  <div class="mapk" id="mapk"></div>
+</section>
+
+<section data-v="lookup">
+  <div style="padding-top:28px">
+    <h1>忘了碼，不等於卡關。</h1>
+    <p class="soft">輸入中文字查五代碼；或輸入英文碼，用 <kbd>*</kbd> 代表不確定的部分，例如 <b>a*</b>、<b>*r</b>、<b>o*f</b>。</p>
+  </div>
+  <form class="lk" id="lkF"><input id="lkI" placeholder="例如：臺灣 或 o*f" autocomplete="off" aria-label="查碼"><button class="btn">查詢</button></form>
+  <div class="lres" id="lres"></div>
+</section>
+
+<section data-v="guide">
+  <div style="padding-top:28px">
+    <h1>Windows 打不出字，多半不是你的錯。</h1>
+    <p class="soft">這裡練的是第五代倉頡碼。系統內建的微軟倉頡有新版、舊版兩種，部分字碼和功能跟五代不同。</p>
+  </div>
+  <div class="gd">
+    <div>
+      <h3>按空白鍵不能選字、會出錯字</h3>
+      <p>2025 年 7 月的 Windows 11 更新（KB5062553）之後，許多人回報新版微軟倉頡無法選字。論壇上最常見的解法是改用相容模式：</p>
+      <ol><li>開啟「設定」→「時間與語言」→「語言與地區」</li><li>在「中文（台灣）」的語言選項中找到「微軟倉頡」→「鍵盤選項」</li><li>開啟「使用舊版的微軟倉頡」</li></ol>
+      <p class="src">回報來源：<a href="https://m.mobile01.com/topicdetail.php?f=300&amp;t=7142340">Mobile01 討論串</a>。各版本 Windows 的選單名稱可能略有不同。</p>
+    </div>
+    <div>
+      <h3>台灣常用的標點怎麼打</h3>
+      <table class="tb"><tr><th>標點</th><th>微軟倉頡</th></tr>
+      <tr><td>，</td><td><kbd>Ctrl</kbd> + <kbd>,</kbd></td></tr><tr><td>。</td><td><kbd>Ctrl</kbd> + <kbd>.</kbd></td></tr>
+      <tr><td>、</td><td><kbd>Ctrl</kbd> + <kbd>'</kbd></td></tr><tr><td>；</td><td><kbd>Ctrl</kbd> + <kbd>;</kbd></td></tr>
+      <tr><td>「」『』</td><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>,</kbd> 開符號表</td></tr></table>
+      <p class="src">來源：<a href="https://support.microsoft.com/zh-tw/windows/hardware/input-devices/microsoft-traditional-chinese-ime">Microsoft 支援：繁體中文輸入法</a>。</p>
+    </div>
+    <div>
+      <h3>常見誤觸</h3>
+      <ul><li><kbd>Shift</kbd> + <kbd>空白</kbd> 會切換全形／半形，字母突然變寬時再按一次就回來。</li><li>練習時要切到<b>英數模式</b>：本站自己把字母轉成字根，系統輸入法開著反而會吃掉按鍵。</li><li>新版微軟倉頡沒有萬用字元；在本站「查碼」可以用 <kbd>*</kbd> 代替。</li></ul>
+    </div>
+    <div>
+      <h3>其他裝置</h3>
+      <p>macOS、iOS 內建「倉頡」與「速成」，以地球鍵切換（<a href="https://support.apple.com/zh-tw/guide/chinese-input-method/cimcjt11820/mac">Apple 說明</a>）。Gboard 在 iOS、Android 也可加入倉頡。Linux 可用 RIME 的 cangjie5 方案（<a href="https://rime.im/">RIME</a>）。</p>
+    </div>
+  </div>
+</section>
+</main>
+<script src="data.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEYS={a:'日',b:'月',c:'金',d:'木',e:'水',f:'火',g:'土',h:'竹',i:'戈',j:'十',k:'大',l:'中',m:'一',n:'弓',o:'人',p:'心',q:'手',r:'口',s:'尸',t:'廿',u:'山',v:'女',w:'田',y:'卜',x:'難',z:'—'};
+const GROUPS=[
+ {n:'哲理',k:'abcdefg',c:'--g1',m:'日月金木水火土：一週七天的名字，照順序排在 A 到 G。'},
+ {n:'筆畫',k:'hijklmn',c:'--g2',m:'竹戈十大中一弓：撇、點、交叉、直、橫、彎，都是筆畫的樣子。'},
+ {n:'人身',k:'opqr',c:'--g3',m:'人心手口：從人開始，想想身上的部位。'},
+ {n:'字形',k:'stuvwy',c:'--g4',m:'尸廿山女田卜：外形像這些字的部件就用它們。'},
+ {n:'特殊',k:'xz',c:'--g5',m:'X 是「難」，代表難以拆解的形體。Z 在五代碼中不使用。'}];
+const gOf=k=>GROUPS.find(g=>g.k.includes(k));
+const STEPS=[
+ {t:'日月',k:'ab',s:'2 個鍵'},{t:'金木',k:'cd',s:'2 個鍵'},{t:'水火土',k:'efg',s:'3 個鍵'},{t:'竹戈十',k:'hij',s:'3 個鍵'},
+ {t:'大中一弓',k:'klmn',s:'4 個鍵'},{t:'人心手口',k:'opqr',s:'4 個鍵'},{t:'尸廿山',k:'stu',s:'3 個鍵'},{t:'女田卜',k:'vwy',s:'3 個鍵'},
+ {t:'常用百字',k:'',s:'台灣字頻前 100',freq:100},{t:'常用千字',k:'',s:'字頻 101–1000',freq:1000}];
+const SKIP=new Set(['骨']); // 部件形體與已學字根不同，不放入入門站
+const CJ=window.CJ,DICT=window.CJDICT;
+const rank={};CJ.freq.forEach((c,i)=>rank[c]=i);
+const codesOf=c=>DICT[c]||[];
+const mainCodes=c=>{const a=codesOf(c).filter(x=>x[0]!=='x');return a.length?a:codesOf(c)};
+const decMap={};CJ.dec.forEach(d=>decMap[d.glyph]=d);
+let M={chars:{},keys:{},step:0,last:null};
+try{const s=JSON.parse(localStorage.getItem('cjstudio1')||'null');if(s)M=Object.assign(M,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('cjstudio1',JSON.stringify(M))}catch(e){}};
+const keyKnown=k=>{const s=M.keys[k];return !!(s&&s.streak>=3)};
+let S=null,MODE='learn',VIEW='today';
+const views=['today','practice','keys','lookup','guide'];
+function route(){
+ const h=location.hash.slice(1);const v=views.includes(h)?h:'today';VIEW=v;
+ document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
+ document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ if(v==='today')renderToday();if(v==='keys')renderMap();if(v==='practice'&&!S)startStep(M.step||0);
+}
+addEventListener('hashchange',route);
+function renderToday(){
+ const cur=M.step||0,st=STEPS[cur];
+ $('#goMeta').textContent=`第 ${cur+1} 站「${st.t}」，${st.s}，約 5 分鐘`;
+ $('#path').innerHTML=STEPS.map((s,i)=>`<li class="${i===cur?'now':i<cur?'done':''}"><button data-step="${i}"><span class="n">第 ${i+1} 站</span><span class="t">${s.t}</span><span class="s">${i<cur?'已通過':s.s}</span></button></li>`).join('');
+ $('#due').textContent=Object.values(M.chars).filter(c=>c.err>0&&c.ind<2).length+' 字';
+ $('#known').textContent=Object.keys(KEYS).filter(k=>k!=='z'&&k!=='x'&&keyKnown(k)).length+' / 24';
+ $('#lastSpeed').textContent=M.last?M.last+' 字／分':'—';
+}
+$('#path').addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(b){startStep(+b.dataset.step);location.hash='practice'}});
+$('#go').addEventListener('click',()=>{startStep(M.step||0);location.hash='practice'});
+{const d=decMap['明'];const cols=['var(--p1)','var(--p2)'];const svg=$('#demoSvg');let on=0;
+ const draw=()=>{svg.innerHTML=d.strokes.map((p,i)=>{const pi=d.parts.findIndex(pt=>pt.strokes.includes(i));return `<path d="${p}" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="7" stroke="${pi<on?cols[pi]:'var(--faint)'}"/>`}).join('');
+  $('#demoEq').innerHTML=d.parts.map((p,i)=>`<div style="color:${i<on?cols[i]:'var(--faint)'}"><span class="k">${p.key.toUpperCase()}</span><span class="r">${p.label}</span><span class="cap">${p.role}</span></div>`).join('')+`<div class="cap">明 ＝ ${d.code.toUpperCase().split('').join(' + ')}，再按空白鍵送出</div>`};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){on=2;draw()}else{draw();let n=0;const iv=setInterval(()=>{on=(on+1)%4;if(on<3)draw();if(++n>=11){clearInterval(iv);on=2;draw()}},1100)}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pickChars(step){
+ const st=STEPS[step];
+ if(st.freq){const from=st.freq===100?0:100;return shuffle(CJ.freq.slice(from,st.freq).filter(c=>!SKIP.has(c))).slice(0,15)}
+ const L=new Set(STEPS.slice(0,step+1).map(s=>s.k).join('')),N=new Set(st.k);
+ const ok=CJ.freq.slice(0,4808).filter(c=>!SKIP.has(c)&&mainCodes(c).some(x=>[...x].every(l=>L.has(l))));
+ const fresh=ok.filter(c=>mainCodes(c).some(x=>[...x].some(l=>N.has(l)))).slice(0,9);
+ const old=ok.filter(c=>!fresh.includes(c)).slice(0,6);
+ let mix=shuffle([...fresh,...old]);
+ while(mix.length&&mix.length<10){const add=shuffle([...fresh]);if(add[0]===mix[mix.length-1])add.push(add.shift());mix=mix.concat(add)}
+ return mix.slice(0,12);
+}
+function restart(){const items=S.items.map(x=>({c:x.c,key:x.key,demo:x.demo,pun:x.pun}));const st=S.step;startStep(st);S.items=items;S.i=0;while(S.items[S.i]&&S.items[S.i].pun)S.i++;setupItem()}
+function startStep(step,mode){
+ MODE=mode||MODE;const st=STEPS[step];
+ document.querySelectorAll('.modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MODE));
+ let items=[];
+ if(MODE==='sent'){const s=CJ.sentences[Math.floor(Math.random()*CJ.sentences.length)];items=[...s].map(c=>({c,pun:!DICT[c]}));$('#ptitle').textContent='日常句子'}
+ else{
+  if(MODE==='learn'&&st.k)for(const k of st.k)if(!keyKnown(k))items.push({c:KEYS[k],key:k,demo:true});
+  items=items.concat(pickChars(step).map(c=>({c})));
+  $('#ptitle').textContent=(MODE==='bridge'?'速成兩碼：':'')+`第 ${step+1} 站 ${st.t}`;
+ }
+ S={step,items,i:0,buf:'',ok:0,ind:0,hint:0,auto:0,errs:0,slotErr:0,active:0,lastT:0,times:[],wrong:{},usedHint:false,done:false};
+ while(S.items[S.i]&&S.items[S.i].pun)S.i++;
+ $('#result').classList.remove('on');$('#pl').classList.remove('fin');
+ setupItem();
+}
+function targets(it){
+ if(it.key)return[it.key];
+ const m=mainCodes(it.c);
+ if(MODE==='bridge')return[...new Set(m.map(x=>x.length<=2?x:x[0]+x[x.length-1]))];
+ return m;
+}
+function baseHint(it){
+ if(it.demo)return 4;
+ const r=M.chars[it.c]||{},seen=r.seen||0,ind=r.ind||0;
+ if(MODE==='sent')return seen>=1?0:1;
+ return ind>=3?0:ind>=1||seen>=2?1:seen>=1?2:3;
+}
+function setupItem(){
+ const it=S.items[S.i];if(!it){finish();return}
+ S.buf='';S.auto=baseHint(it);S.hint=S.auto;S.usedHint=false;S.slotErr=0;S.errs=0;S.times=[];
+ render();
+}
+function curTarget(){const t=targets(S.items[S.i]);return t.find(x=>x.startsWith(S.buf))||t[0]}
+const pc=i=>`var(--p${i%5+1})`;
+function render(){
+ const it=S.items[S.i];if(!it)return;
+ const tgt=curTarget(),n=S.buf.length,L=tgt.length;
+ const from=Math.max(0,S.i-3);
+ $('#strip').innerHTML=S.items.slice(from,from+18).map((x,j)=>{const k=from+j;return `<span class="${x.pun?'pun':''} ${k===S.i?'cur':k<S.i?(x.res==='miss'?'miss':'ok'):''}">${esc(x.c)}</span>`}).join('');
+ const real=S.items.filter(x=>!x.pun),done=S.items.slice(0,S.i).filter(x=>!x.pun).length;
+ $('#progI').style.width=(done/real.length*100)+'%';$('#progT').textContent=`${done} / ${real.length}`;
+ const d=decMap[it.c];
+ if(d&&!it.demo&&MODE!=='bridge'&&tgt===d.code){
+  $('#glyph').innerHTML=`<span class="tag">彩色拆字</span><svg viewBox="0 0 100 100" role="img" aria-label="${esc(it.c)}">${d.strokes.map((p,si)=>{const pi=d.parts.findIndex(pt=>pt.strokes.includes(si));const lit=pi>=0&&pi<n,cue=S.hint>=2&&pi===n;return `<path d="${p}" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="${cue?9:7}" stroke="${lit||cue?pc(pi):'var(--faint)'}" ${cue?'stroke-dasharray="3 7"':''}/>`}).join('')}</svg>`;
+ }else $('#glyph').innerHTML=`${it.demo?'<span class="tag">新字根</span>':''}<span class="ch">${esc(it.c)}</span>`;
+ let h='';
+ if(S.hint===0&&!it.demo)h=`<div class="slot next"><span class="l">${n?esc(S.buf.toUpperCase()):'？'}</span></div>`;
+ else for(let i=0;i<L;i++){
+  const filled=i<n,nx=i===n,showR=filled||S.hint>=2,showL=filled||S.hint>=4||(S.hint>=3&&nx);
+  h+=`<div class="slot ${filled?'filled':''} ${nx?(S.slotErr?'bad':'next'):''} ${!showR?'hid':''}" style="${showR?'color:'+pc(i)+';':''}${filled?'border-color:'+pc(i):''}">${filled?'<span class="ok">✓</span>':''}<span class="r">${showR?KEYS[tgt[i]]:'？'}</span><span class="l">${showL?tgt[i].toUpperCase():'&nbsp;'}</span></div>`;
+ }
+ $('#slots').innerHTML=h;
+ if(!S.msg){
+  let c;
+  if(it.demo)c=`新字根「<b>${KEYS[it.key]}</b>」在 <kbd>${it.key.toUpperCase()}</kbd> 鍵。照著按一次，再按 <kbd>空白</kbd> 送出。`;
+  else if(targets(it).includes(S.buf))c=`<span class="okc">拼好了。</span>按 <kbd>空白</kbd> 送出。`;
+  else if(MODE==='bridge')c=`速成只打<b>第一碼與最後一碼</b>。${S.hint>=3?`全碼是 <span class="typed">${esc(mainCodes(it.c)[0].toUpperCase())}</span>`:''}`;
+  else if(S.hint===0)c=`<span class="soft">「${esc(it.c)}」憑記憶打打看。想不起來就按 <kbd>?</kbd>。</span>`;
+  else c=`<span class="soft">${n?'':`「${esc(it.c)}」`}第 ${n+1} 碼${S.hint>=2?`：找「${KEYS[tgt[n]]||''}」這個部件`:'，共 '+L+' 碼'}。</span>`;
+  $('#coach').innerHTML=c;
+ }
+ S.msg=null;
+ const LV=['只看字','碼長','部件','鍵位','完整拆解'];
+ $('#ladder').innerHTML=it.demo?'<li class="sys">新字根示範，不計提示</li>':LV.map((x,i)=>`<li class="${i<=S.auto?'sys':i<=S.hint?'on':''}"><i>${i}</i>${x}${i===S.auto&&i>0?'<span class="mini">（系統給的）</span>':''}</li>`).join('');
+ const nextK=S.hint>=3&&n<L?tgt[n]:null;
+ const learned=new Set(STEPS.slice(0,S.step+1).map(s=>s.k).join('')+(STEPS[S.step].freq?'abcdefghijklmnopqrstuvwyx':''));
+ document.querySelectorAll('.kc').forEach(k=>{const l=k.dataset.k;
+  k.classList.toggle('next',l===nextK);k.classList.toggle('miss',l===S.missK);
+  k.classList.toggle('lock',MODE!=='sent'&&!learned.has(l));
+  k.classList.toggle('fade',keyKnown(l)&&l!==nextK)});
+ $('#space').classList.toggle('ready',targets(it).includes(S.buf));
+ const t=S.times;$('#rhythm').innerHTML=t.map((x,i)=>{const dt=i?x.t-t[i-1].t:300;return `<b class="${x.bad?'x':''}" style="left:${8+i*(84/Math.max(4,t.length))}%;height:${Math.max(8,Math.min(100,dt/12))}%"></b>`}).join('');
+ $('#sOk').textContent=S.ok;$('#sInd').textContent=S.ind;
+ $('#sSpd').textContent=S.active>3000?Math.round(S.ok/(S.active/60000)):'—';
+}
+function flash(k,cls){const el=document.querySelector(`.kc[data-k="${k}"]`);if(!el)return;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),cls==='bad'?220:90)}
+function keyStat(k,ok){const s=M.keys[k]||(M.keys[k]={hit:0,miss:0,streak:0});if(ok)s.hit++;else{s.miss++;s.streak=0}}
+function press(l){
+ const it=S&&S.items[S.i];if(!it)return;
+ const now=performance.now();
+ if(S.lastT&&now-S.lastT<8000)S.active+=now-S.lastT;S.lastT=now;
+ const ts=targets(it),nb=S.buf+l;
+ if(ts.some(x=>x.startsWith(nb))){S.buf=nb;S.slotErr=0;S.missK=null;S.times.push({t:now});flash(l,'hit');keyStat(l,true)}
+ else{
+  S.errs++;S.slotErr++;S.missK=l;S.times.push({t:now,bad:1});flash(l,'bad');
+  const exp=curTarget()[S.buf.length];if(exp)keyStat(exp,false);
+  S.wrong[l]=(S.wrong[l]||0)+1;
+  const full=ts.includes(S.buf);S.msg=1;
+  const more=S.slotErr>=2&&S.hint<4;
+  $('#coach').innerHTML=full?`<span class="bad">已經拼完了。</span>按 <kbd>空白</kbd> 送出，多按的 <kbd>${l.toUpperCase()}</kbd> 不算進去。`:
+   `<span class="bad">你按的是 <kbd>${l.toUpperCase()}</kbd>「${KEYS[l]}」，這一碼不是它。</span>${S.hint>=2&&exp?`要找的部件是「${KEYS[exp]}」。`:''}${more?'再多給你一階提示。':''}`;
+  if(more){S.hint++;S.usedHint=true;S.slotErr=0}
+ }
+ render();
+}
+function submit(){
+ const it=S&&S.items[S.i];if(!it)return;
+ if(!targets(it).includes(S.buf)){if(S.buf){S.msg=1;$('#coach').innerHTML=`還沒打完：這個字共 <b>${curTarget().length}</b> 碼。`;if(S.hint<1)S.hint=1;render()}return}
+ const indep=!S.usedHint&&S.errs===0&&S.auto<=2&&!it.demo;
+ it.res=S.errs?'miss':'ok';S.ok++;if(indep)S.ind++;
+ if(!it.key){const r=M.chars[it.c]||(M.chars[it.c]={ind:0,err:0});r.seen=(r.seen||0)+1;if(indep){r.ind++;for(const l of S.buf){const s=M.keys[l];if(s)s.streak++}}else if(S.errs)r.err++}
+ save();
+ S.i++;while(S.items[S.i]&&S.items[S.i].pun)S.i++;
+ setupItem();
+}
+function finish(){
+ const real=S.items.filter(x=>!x.pun),good=real.filter(x=>x.res==='ok').length;
+ const spd=S.active>3000?Math.round(S.ok/(S.active/60000)):0;if(spd)M.last=spd;
+ const wk=Object.entries(S.wrong).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ const misses=real.filter(x=>x.res==='miss'&&!x.demo).map(x=>x.c);
+ const canNext=good/real.length>=.9&&S.step<STEPS.length-1&&MODE!=='sent';
+ if(canNext&&S.step>=(M.step||0))M.step=S.step+1;
+ save();
+ $('#result').innerHTML=`<h2>${good===real.length?'整回合一次全對。':'這一回合完成了。'}</h2>
+ <div class="rg"><div><span>一次就對</span><div class="big">${Math.round(good/real.length*100)}%</div></div><div><span>獨立答對</span><div class="big">${S.ind} 字</div></div><div><span>速度</span><div class="big">${spd||'—'} <small style="font-size:16px">字／分</small></div></div><div><span>最常誤按</span><div class="big" style="font-size:24px">${wk.length?wk.map(([k])=>`${k.toUpperCase()} ${KEYS[k]}`).join('、'):'沒有'}</div></div></div>
+ ${misses.length?`<p>這些字會排進下次複習：<b style="font:900 22px var(--serif);letter-spacing:.2em">${esc(misses.join(''))}</b></p>`:''}
+ <p class="soft">新字前兩次會帶著提示打，之後才算獨立答對。${canNext?'一次就對達 90%，下一站已解鎖。':MODE==='sent'?'句子練習不影響解鎖。':'一次就對達到 90% 就會解鎖下一站。'}</p>
+ <div class="acts">${canNext?`<button class="btn" id="rNext">下一站「${STEPS[S.step+1].t}」 <kbd>Enter</kbd></button>`:''}<button class="btn ${canNext?'ghost':''}" id="rAgain">再練一次 <kbd>Esc</kbd></button></div>`;
+ $('#result').classList.add('on');$('#pl').classList.add('fin');
+ $('#rAgain').onclick=()=>restart();
+ if($('#rNext'))$('#rNext').onclick=()=>startStep(S.step+1);
+ S.done=true;S.canNext=canNext;
+ $('#coach').innerHTML='';
+}
+{const rows=['qwertyuiop','asdfghjkl','zxcvbnm'];
+ $('#kb').innerHTML=rows.map(r=>`<div class="kr">${[...r].map(k=>`<button class="kc" data-k="${k}" tabindex="-1" aria-label="${k.toUpperCase()} ${KEYS[k]}" style="--gc:var(${gOf(k).c})"><span class="l">${k.toUpperCase()}</span><span class="r">${KEYS[k]}</span>${k!=='z'?'<span class="d"></span>':''}</button>`).join('')}</div>`).join('')+`<button class="space" id="space" tabindex="-1">空白鍵送出</button>`;
+ $('#kb').addEventListener('click',e=>{if(!S||S.done)return;const b=e.target.closest('.kc');if(b&&b.dataset.k!=='z')press(b.dataset.k);if(e.target.closest('#space'))submit()});}
+document.querySelectorAll('.modes button').forEach(b=>b.addEventListener('click',()=>{startStep(S?S.step:0,b.dataset.m);b.blur()}));
+const ime=(s,t)=>{if($('#imeT').textContent!==t){$('#ime').dataset.s=s;$('#imeT').textContent=t}};
+const warn=t=>{const w=$('#warn');if(w.textContent===(t||''))return;w.textContent=t||'';w.classList.toggle('on',!!t)};
+const imeWarn=()=>{ime('warn','中文輸入法開著');warn('偵測到系統的中文輸入法正在組字：請切到英數模式（微軟倉頡按一下 Shift，Mac 按地球鍵）。這次按鍵不算錯。')};
+addEventListener('compositionstart',()=>{if(VIEW==='practice')imeWarn()});
+addEventListener('keydown',e=>{
+ if(e.target.closest&&e.target.closest('input,textarea'))return;
+ if(e.isComposing||e.keyCode===229){if(VIEW==='practice')imeWarn();return}
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if((e.key===' '||e.key==='Enter')&&e.target.closest&&e.target.closest('button,a'))return;
+ if(VIEW==='today'&&e.key==='Enter'&&!e.target.closest('button,a')){e.preventDefault();$('#go').click();return}
+ if(VIEW!=='practice'||!S)return;
+ const caps=e.getModifierState&&e.getModifierState('CapsLock');
+ if(caps){ime('warn','大寫鎖定開著');warn('大寫鎖定（Caps Lock）開著。這裡照樣能判定，但到別的地方打字前記得關掉。')}else{ime('ok','英數模式，可以練習');warn('')}
+ if(S.done){if(e.key==='Enter'&&S.canNext){e.preventDefault();startStep(S.step+1)}else if(e.key==='Escape')restart();return}
+ const k=e.key.toLowerCase();
+ if(/^[a-y]$/.test(k)){e.preventDefault();press(k)}
+ else if(k==='z'){e.preventDefault();S.msg=1;$('#coach').innerHTML='<span class="bad">Z 在五代碼中不使用。</span>這一碼不算錯。';render()}
+ else if(e.key===' '){e.preventDefault();submit()}
+ else if(e.key==='Backspace'){e.preventDefault();S.buf=S.buf.slice(0,-1);S.slotErr=0;render()}
+ else if(e.key==='?'||e.key==='/'){e.preventDefault();if(S.hint<4){S.hint++;S.usedHint=true;render()}}
+ else if(e.key==='Escape')restart();
+});
+function renderMap(){
+ $('#mapk').innerHTML=GROUPS.map(g=>`<div class="grp" style="--gc:var(${g.c})"><h3><i></i>${g.n}</h3><p class="mn">${g.m}</p><ul>${[...g.k].map(k=>{const s=M.keys[k];const p=s?Math.min(100,s.streak/3*100):0;return `<li><b>${KEYS[k]}</b><span>${k.toUpperCase()}</span><em><i style="width:${p}%"></i></em></li>`}).join('')}</ul></div>`).join('');
+}
+function lookup(q){
+ q=q.trim();if(!q){$('#lres').innerHTML='';return}
+ let res=[];
+ if(/[㐀-鿿]/.test(q))res=[...new Set([...q].filter(c=>DICT[c]))].map(c=>[c,DICT[c]]);
+ else{const pat=q.toLowerCase().replace(/[^a-z*]/g,'');if(!pat){$('#lres').innerHTML='';return}
+  const re=new RegExp('^'+pat.replace(/\*/g,'[a-z]*')+'$');
+  res=Object.entries(DICT).filter(([c,v])=>v.some(x=>re.test(x))).sort((a,b)=>(rank[a[0]]??9e4)-(rank[b[0]]??9e4)).slice(0,60)}
+ $('#lres').innerHTML=res.length?res.map(([c,v])=>`<div><b>${esc(c)}</b><span class="c">${mainCodes(c).slice(0,2).map(x=>`<span>${esc(x.toUpperCase())}</span>${[...x].map(l=>KEYS[l]||'').join('')}`).join('')}${rank[c]!==undefined?`<span>台灣字頻第 ${rank[c]+1}</span>`:''}</span></div>`).join(''):'<p class="soft">查不到。試試用 * 代替不確定的碼。</p>';
+}
+$('#lkF').addEventListener('submit',e=>{e.preventDefault();lookup($('#lkI').value)});
+$('#lkI').value='臺灣';lookup('臺灣');
+route();
+}
+</script>
+</body>
+</html>

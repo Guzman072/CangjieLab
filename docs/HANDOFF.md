@@ -64,3 +64,15 @@
 - 未完成：`?` 面板；課程索引標題底線；結果頁「錯題」區塊仍有外框；B 的連對數為假資料。
 
 下一步：等待使用者選定 A、B 或混合。選定後才開始全站實作。
+
+## 2026-12-15 · 新產品概念「倉頡拆字台」（Claude Code，claude/project-thread-hu12ha）
+
+- 分支 `claude/project-thread-hu12ha`，從 `feat/visual-refresh` 03f9a47 建立。應用程式原始碼未改動。
+- 已完成：
+  - 研究報告：`docs/research/research-taiwan-users.md`（台灣使用習慣、微軟倉頡痛點）、`research-interaction.md`（打字練習互動與學習科學）。
+  - 設計評審：`design-critique-current.md`（舊版各風格評分，style-b 14／30）、`design-review-prototype.md`（原型 20／30）、`a11y-review-prototype.md`（WCAG 2.2 AA，28 項）。
+  - 獨立互動原型：`artifacts/concept/index.html`。資料以 `python3 -I scripts/concept-data.py . artifacts/concept/data.js` 由 data/ 產生（data.js 已 gitignore）。
+  - 概念文件與線上原型見專案討論串（Claude Doc「倉頡拆字台產品概念」）。
+- 已依二審修正：獨立答對死結、淺深色對比、部件色與錯誤色衝突、錯鍵紅框、提示階梯分系統／自選、按鈕上 Space/Enter 不攔截、朗讀題目字、示範動畫停止、題數補足、Esc 保留題序。
+- 未做：練習鍵盤事件仍掛在 window（WCAG 2.1.4，正式版需改成練習區焦點）；720px 版面；僅 6 字有逐筆上色；未做使用者訪談。
+- 下一步：等使用者決定是否依概念改正式練習頁。建議順序見概念文件「併入 CangjieLab 的建議」：鍵盤與錯鍵說明 → 五階提示 → 首頁今日任務。每步跑 data:check、npm test、e2e。

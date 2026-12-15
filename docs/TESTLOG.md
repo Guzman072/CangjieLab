@@ -114,3 +114,11 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 |未執行|npm run lint、npm test、Playwright 全套。本輪只改預覽 CSS，未改應用程式原始碼。|
 
 截圖：`artifacts/screenshots/redesign/directions-v2/`（precise-*、warm-* 各 light／dark 的 home、practice-decomposition、result）。
+
+## 2026-12-15 · 概念原型（Claude Code，Linux 雲端容器）
+
+|類別|內容|
+|---|---|
+|實跑|Playwright Chromium（容器內建）1366×650 與 390×844：首頁、練習（正確、錯鍵、Space 送出）、結果、字根地圖、查碼、指南截圖，無 console／page error。自動連打三回合全對：獨立答對 6→12，首頁顯示已會 2／24，第 2 站解鎖。深色模式截圖。|
+|代理評審|設計師代理以 Playwright 實操淺色、深色、720px；無障礙代理以手算對比（±0.05），未實機跑讀屏。|
+|未執行|npm run data:check、npm test、lint、e2e：應用程式原始碼與 data/ 未改。Windows、Safari、實體輸入法、螢幕閱讀器未測。|
