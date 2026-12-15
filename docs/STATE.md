@@ -1,5 +1,13 @@
 # 現況與交接區
 
+## 交接區 · 2026-12-15
+
+Claude Code。同一分支：介面改為使用者選定的「早期教學網」風格（只改 app.css，三主題保留）。詳見 [HANDOFF](HANDOFF.md) 最上方一節。
+
+## 交接區 · 2026-12-13
+
+Claude Code。分支 `claude/project-thread-q140su`：課程對齊倉頡練習簿骨架（343 課），台灣用字，課號格與鍵盤進度圖。詳見 [HANDOFF](HANDOFF.md) 最上方一節。
+
 專案規劃與查核點見 ../PROJECT.md。可接手事項見 HANDOFF.md。
 
 ## 交接區 · 2026-12-06

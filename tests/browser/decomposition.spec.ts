@@ -55,7 +55,6 @@ test('昌 AA：同色對應、第二碼切換、退格、錯誤前綴、異碼�
   await page.keyboard.press('Backspace')
   await page.keyboard.type('aa')
   await expect(page.locator('.code-hint')).toHaveAttribute('data-state', 'complete')
-  // Whole characters still wait for Space.
   await expect(page.locator('.progress-line')).toContainText('0 / 5')
   await page.keyboard.press('Space')
   await expect(page.locator('.practice-feedback')).toContainText('上一題')
@@ -136,7 +135,7 @@ test('練習沿用熟練度規則預設提示，並可用 ? 手動切換彩色�
   await page.goto('/#/practice/divide-above')
   await expect(page.getByRole('button', { name: /開始練習/ })).toBeVisible()
   await page.keyboard.press('Enter')
-  for (let n = 0; n < 6; n++) {
+  for (let n = 0; n < 40; n++) {
     const glyph = (await page.locator('.character-row [aria-current]').innerText()).trim()
     if (glyph === '昌') break
     await page.keyboard.type('zz ')

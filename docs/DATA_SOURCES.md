@@ -57,8 +57,11 @@
 
 ## 教學參照
 
+`data/aux-groups.json` 依維基教科書〈倉頡輸入法/輔助字形〉（CC BY-SA）表格的列序分組，只取各列例字的字元清單，不含圖檔與說明文字；例字經五代碼表篩選，保留碼中含該鍵者，並優先教育部常用字。[來源頁面](https://zh.wikibooks.org/zh-tw/倉頡輸入法/輔助字形)
+
+
 輔形驗收固定採《第五代倉頡輸入法手冊》文化傳信 1999 年版。已實際檢視第 34–41 頁掃描，按鍵及印刷列定位 90 個輔形。每題的觀察指令由本專案撰寫。第 41 頁註明 E 的五代新增形，第 39 頁列有 S 鍵與 T 鍵容易相混的橫豎形。網站只發布鍵位、頁碼與自編部位題，來源掃描留在本機查考。對照表列有逐鍵頁次、示例與合併口徑。[手冊第 34 頁起](https://www.chinesecj.com/5cjbook/index.php?page=34) · [完整逐鍵對照](CURRICULUM.md#五代手冊輔形逐鍵驗收)
 
 - 查閱《第五代倉頡輸入法手冊》、倉頡之友五代取碼說明與維基教科書的字形分組。教材用自行撰寫的部位描述、手繪筆畫與取碼示意。補完碼表只用來核對答案。字根變形的細分數量因手冊或教本採取的歸併方法而異，本平台在 24 鍵下先教辨形與實例。[手冊入口](https://www.chinesecj.com/5cjbook/index.php) · [規則與例字](https://www.chinesecj.com/newlearncj/cj5/cj5.php) · [輔助字形對照](https://zh.wikibooks.org/zh-tw/倉頡輸入法/輔助字形)
-- 倉頡練習簿的公開目錄列有 31 個基礎、133 個輔形、30 個分割及 116 個常用字課程。初課先展示鍵位及字元，系列內設交錯複習與測驗；公開哲理測驗入口提供三種題數。CangjieLab 採相似的學習順序，自行選題、撰寫說明與繪製圖解，按自身教材難度分配題量。[課程目錄](https://www.cangjieworkbook.com/lessons) · [初課入口](https://www.cangjieworkbook.com/lesson/philosophy-sun-moon/intro) · [測驗入口](https://www.cangjieworkbook.com/lesson/philosophy-test/intro)
+- 倉頡練習簿的公開目錄列有 31 個基礎、133 個輔形、30 個分割及 116 個常用字課程。初課先展示鍵位及字元，系列內設交錯複習與測驗；公開哲理測驗入口提供三種題數。2026-12-13 起 CangjieLab 的課程骨架（階段、分組、每課範圍、複習與考試位置）對齊此目錄，題目、說明與圖解仍自行製作；常用字改用台灣字頻，不收粵語口語字。[課程目錄](https://www.cangjieworkbook.com/lessons) · [初課入口](https://www.cangjieworkbook.com/lesson/philosophy-sun-moon/intro) · [測驗入口](https://www.cangjieworkbook.com/lesson/philosophy-test/intro)
 - 參考站把長文獨立分為文言文與現代文章，另設個人進度與收藏。本案依需求改採五個台灣主題及自訂文章。公開介紹頁未載明星數計算門檻，本案採需求書的 70%、85%、95% 正確率。[文章入口](https://www.cangjieworkbook.com/articles) · [功能說明](https://www.cangjieworkbook.com/faq)

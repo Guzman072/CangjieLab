@@ -15,13 +15,11 @@ test('自訂文字只產生可用漢字，帶有標記的標題當純文字顯�
   }
   await page.goto('/#/settings')
   const send = async (events: unknown[]) => {
-    await page
-      .locator('input[type=file]')
-      .setInputFiles({
-        name: 'fixture.json',
-        mimeType: 'application/json',
-        buffer: Buffer.from(JSON.stringify({ format: 'cangjielab', version: 1, events })),
-      })
+    await page.locator('input[type=file]').setInputFiles({
+      name: 'fixture.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ format: 'cangjielab', version: 1, events })),
+    })
   }
   await send([e])
   await expect(page.getByRole('status')).toContainText('匯入完成')
@@ -37,6 +35,7 @@ test('尚未完成的練習會立即收藏錯題，統計只計已完成的課�
   await page.goto('/#/practice/root-1-1')
   await page.getByRole('button', { name: /開始練習/ }).click()
   await page.keyboard.press('z')
+  await page.keyboard.press('Space')
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: '返回教材' }).click()
   await page.goto('/#/bookmarks')

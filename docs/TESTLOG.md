@@ -2,6 +2,13 @@
 
 環境盤點：Windows PowerShell、Node.js 24.22.1、npm 11.19.1、Git 2.43.0.windows.1。工作樹原為空目錄。git ls-remote 回傳成功且無 refs。
 
+## 2026-12-15 · 雲端 Linux 容器（Claude Code）· 早期教學網風格
+
+- 實跑：`npm run lint`、`npm run build`、Playwright 29/29（本機 Chromium，`executablePath` 用暫時設定檔，跑完已刪），含 axe WCAG 2.1 AA 對比。
+- 修正：課程分頁目前項目一度被全域連結色蓋過、對比 1.16，改用 `:where()` 降低權重後通過。
+- 取消單鍵立即作答之後：`npm test` 25/25，lint，build，Playwright 30/30（新增一項單鍵等空白鍵測試）。
+- 未執行：Windows 實機（新細明體字形）、`npm run audit`、`deploy:check`（workers.cloudflare.com 被網路政策擋）。
+
 ## 2026-12-05 · 本機 Windows 驗收
 
 |命令／項目|實際結果|
@@ -115,6 +122,19 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 
 截圖：`artifacts/screenshots/redesign/directions-v2/`（precise-*、warm-* 各 light／dark 的 home、practice-decomposition、result）。
 
+## 2026-12-13 · 課程骨架對齊練習簿（Claude Code，雲端 Linux）
+
+分支 `claude/project-thread-q140su`，基於 `feat/visual-refresh` 03f9a47。Node 22.23.5（低於 .nvmrc 的 24，Windows 未重測）。
+
+|命令|實際結果|
+|---|---|
+|npm run data:check|通過。343 課：31／133／30／149（中級 110＋延伸 39），4,808 字覆蓋，90 個手冊輔形題全數保留。|
+|npm test|25/25 通過。|
+|npm run lint、npx tsc --noEmit|通過。|
+|npm run build|通過。|
+|npx playwright test（Chromium 1243，以 executablePath 指向預裝瀏覽器，本機 Wrangler 4180 埠）|29/29 通過；易變的三項（handbook、decomposition、privacy）連跑三次皆過。|
+|npm run security|通過。|
+|未執行|npm run audit、deploy:check（雲端網路擋 workers.cloudflare.com）、Windows 與實體輸入法實測。|
 ## 2026-12-15 · 概念原型（Claude Code，Linux 雲端容器）
 
 |類別|內容|

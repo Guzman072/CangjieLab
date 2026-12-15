@@ -90,27 +90,17 @@ function AnswerHistory({
 // The code cells sit under the character row. With a reviewed decomposition each cell shares
 // its part colour with the glyph; otherwise the cells only echo the typed letters and the
 // original text hint is shown. Exams pass hint=false, so neither the parts nor codes appear.
-function CodePanel({
-  item,
-  buffer,
-  hint,
-  single,
-}: {
-  item: Item
-  buffer: string
-  hint: boolean
-  single: boolean
-}) {
-  const entry = hint && !single ? decompositionFor(item.glyph, item.codes) : undefined
+function CodePanel({ item, buffer, hint }: { item: Item; buffer: string; hint: boolean }) {
+  const entry = hint ? decompositionFor(item.glyph, item.codes) : undefined
   const state = entry && hintState(entry, buffer, item.codes)
   const typed = buffer.toUpperCase()
-  let status = single ? '按字母鍵即送出' : '目前第 ' + (buffer.length + 1) + ' 碼'
+  let status = '目前第 ' + (buffer.length + 1) + ' 碼'
   if (state?.kind === 'complete') status = '已完成 ' + entry!.parts.length + ' 碼，按空白鍵送出'
   let note: React.ReactNode = null
   if (state?.kind === 'variant')
     note = '這是另一組可接受碼的開頭；彩色提示只標示教學碼 ' + entry!.code.toUpperCase() + '。'
   else if (state?.kind === 'mismatch') note = '「' + typed + '」與本題拆法不符，按 Backspace 修正。'
-  else if (!entry && hint && !single)
+  else if (!entry && hint)
     note = (
       <>
         提示 <b>{item.codes[0].toUpperCase()}</b>
@@ -138,18 +128,16 @@ function CodePanel({
             ))}
           </ol>
         ) : (
-          !single && (
-            <ol className="code-cells plain" aria-hidden="true">
-              {Array.from(typed, (ch, i) => (
-                <li key={i} className="code-cell" data-phase="done">
-                  <b>{ch}</b>
-                </li>
-              ))}
-              <li className="code-cell" data-phase="active">
-                <b>＿</b>
+          <ol className="code-cells plain" aria-hidden="true">
+            {Array.from(typed, (ch, i) => (
+              <li key={i} className="code-cell" data-phase="done">
+                <b>{ch}</b>
               </li>
-            </ol>
-          )
+            ))}
+            <li className="code-cell" data-phase="active">
+              <b>＿</b>
+            </li>
+          </ol>
         )}
         <p className="code-hint" data-state={state?.kind ?? (note ? 'text' : 'none')}>
           {note ?? (entry ? entry.structure + '　·　同色對應字形與取碼格' : '')}
@@ -244,10 +232,6 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
   const keys =
     keysOverride ??
     (prefs.keyboard === 'auto' ? suggested && mode !== 'exam' : prefs.keyboard === 'on')
-  const immediate = (i: Item) =>
-    mode !== 'article' &&
-    (i.id.startsWith('root:') || i.id.startsWith('aux:')) &&
-    i.codes.every((c) => c.length === 1)
   function start() {
     if (!round?.queue.length) return
     since.current = performance.now()
@@ -349,10 +333,6 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
     if (phase !== 'active' || !r) return
     const target = r.queue[r.answers.length]
     if (!target) return
-    if (immediate(target)) {
-      submit(k)
-      return
-    }
     if (r.buffer.length < 12) {
       const next = { ...tick(r), buffer: r.buffer + k }
       update(next)
@@ -619,15 +599,9 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
                           : item.id.startsWith('root:')
                             ? '字根鍵位'
                             : '整字取碼'}
-                      {'　·　' +
-                        (immediate(item) ? '按字母鍵即送出' : '空白鍵送出　·　Backspace 修正')}
+                      {'　·　空白鍵送出　·　Backspace 修正'}
                     </p>
-                    <CodePanel
-                      item={item}
-                      buffer={round.buffer}
-                      hint={hint}
-                      single={immediate(item)}
-                    />
+                    <CodePanel item={item} buffer={round.buffer} hint={hint} />
                   </section>
                 )
               )}
@@ -704,7 +678,7 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
                       ))}
                     </div>
                   ))}
-                  {item && !immediate(item) && (
+                  {item && (
                     <button
                       className="space"
                       onClick={() => {

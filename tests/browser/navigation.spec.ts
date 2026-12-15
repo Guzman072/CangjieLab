@@ -10,34 +10,37 @@ test('首頁依序開啟四階段與鍵盤操作課程', async ({ page }) => {
   await expect(page.getByRole('link', { name: /進入本課/ })).toBeInViewport()
   await expect(page.locator('.stage-row')).toHaveCount(4)
   for (const row of await page.locator('.stage-row').all()) await expect(row).toBeInViewport()
-  await expect(page.locator('.stage-row').first()).toContainText('0 / 13 課')
+  await expect(page.locator('.stage-row').first()).toContainText('0 / 31 課')
   await expect(page.locator('.specimen, .stage-card')).toHaveCount(0)
   await expect(page.getByRole('progressbar')).toHaveAttribute('value', '0')
   await mkdir('artifacts/screenshots', { recursive: true })
   await page.screenshot({ path: 'artifacts/screenshots/home.png', fullPage: true })
   await page.getByRole('link', { name: '自訂文章' }).click()
   await expect(page.getByRole('textbox', { name: /貼上要練習/ })).toBeVisible()
-  await page.getByRole('link', { name: 'CangjieLab 學習首頁' }).click()
+  await page.getByRole('link', { name: '倉頡研習室', exact: true }).click()
   for (const index of [0, 1, 3]) {
     await page.locator('.stage-row').nth(index).click()
-    await expect(page.locator('.course-row').first()).toBeVisible()
+    await expect(page.locator('.course-tile').first()).toBeVisible()
     if (index === 3) {
-      // Intermediate lessons are grouped by frequency band; only the current band is open.
-      await expect(page.locator('details.band')).toHaveCount(32)
-      await expect(page.locator('details.band[open]')).toHaveCount(1)
-      await page.locator('details.band').nth(1).locator('summary').click()
-      await expect(page.locator('details.band').nth(1).locator('.course-row').first()).toBeVisible()
-      await page.screenshot({ path: 'artifacts/screenshots/courses-bands.png' })
+      // Intermediate lessons are grouped per hundred characters; only the current group is open.
+      await expect(page.locator('details.lesson-section-group')).toHaveCount(18)
+      await expect(page.locator('details.lesson-section-group[open]')).toHaveCount(1)
+      await page.locator('details.lesson-section-group').nth(1).locator('summary').click()
+      await expect(
+        page.locator('details.lesson-section-group').nth(1).locator('.course-tile').first(),
+      ).toBeVisible()
+      await page.screenshot({ path: 'artifacts/screenshots/courses-sections.png' })
     }
-    await page.getByRole('link', { name: 'CangjieLab 學習首頁' }).click()
+    await page.getByRole('link', { name: '倉頡研習室', exact: true }).click()
   }
   await page.locator('.stage-row').nth(2).click()
   await expect(page).toHaveURL(/#\/courses\/3$/)
   await expect(page.getByRole('heading', { name: '漢字分割', exact: true })).toBeVisible()
-  await page.locator('.course-row').first().click()
-  // The lesson opens with a few examples; reviewed glyphs are drawn in colour.
-  await expect(page.locator('.lesson-examples li')).toHaveCount(5)
-  await expect(page.locator('.lesson-examples .glyph-figure')).toHaveCount(2)
+  await page.locator('.course-tile').first().click()
+  // The lesson opens with the keyboard map and examples; reviewed glyphs are drawn in colour.
+  await expect(page.locator('.keymap .keycap')).toHaveCount(26)
+  await expect(page.locator('.lesson-examples li')).toHaveCount(7)
+  await expect(page.locator('.lesson-examples .glyph-figure')).toHaveCount(3)
   await expect(page.locator('.figure-source')).toContainText('倉頡取碼規則及方法')
   const illustration = page.locator('.split-diagram img')
   await expect(illustration).toBeVisible()
@@ -147,7 +150,7 @@ test('手機展開導覽後可以查看課程且頁面沒有超寬', async ({ pa
 })
 
 test('停用本機中文字型後仍能以自託管補字呈現罕用字形', async ({ page }) => {
-  await page.goto('/#/lesson/shape-recall-1')
+  await page.goto('/#/lesson/aux-h-1')
   await page.evaluate(() => {
     const webfonts = '"Noto Sans TC Variable", "CangjieLab TC Supplement"'
     document.documentElement.style.setProperty('--serif', webfonts)
@@ -157,8 +160,8 @@ test('停用本機中文字型後仍能以自託管補字呈現罕用字形', as
   await devtools.send('DOM.enable')
   await devtools.send('CSS.enable')
   for (const [route, glyph] of [
-    ['lesson/shape-recall-1', '⺮'],
-    ['lesson/shape-recall-2', '⺗'],
+    ['lesson/aux-h-1', '⺮'],
+    ['lesson/aux-p-3', '⺗'],
     ['dictionary', '甽'],
   ]) {
     await page.evaluate((path) => {
