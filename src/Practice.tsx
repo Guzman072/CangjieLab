@@ -34,6 +34,30 @@ const labels: Record<string, string> = Object.fromEntries(
   ]),
 )
 const modeName = { practice: '練習', exam: '測驗', article: '文章練習' }
+const keyName = (k: string) => k.toUpperCase() + '「' + (labels[k] ?? '五代不用的鍵') + '」'
+// Index of the first typed letter that no accepted code continues with, or -1.
+export function wrongAt(codes: string[], buffer: string) {
+  for (let i = 1; i <= buffer.length; i++)
+    if (!codes.some((code) => code.startsWith(buffer.slice(0, i)))) return i - 1
+  return -1
+}
+// Practice explains a wrong key in words at once; exams pass coach=false and stay silent.
+function keyCoach(item: Item, buffer: string, teach: string, hint: boolean) {
+  const bad = wrongAt(item.codes, buffer)
+  if (bad < 0) return null
+  const good = buffer.slice(0, bad)
+  const code = [teach, ...item.codes].find((c) => c.startsWith(good))
+  const want = code?.[bad]
+  return (
+    '第 ' +
+    (bad + 1) +
+    ' 碼按了 ' +
+    keyName(buffer[bad]) +
+    '，這一碼不是它。' +
+    (hint && want ? '要找的是 ' + keyName(want) + '。' : '') +
+    '按 Backspace 修正。'
+  )
+}
 const formatTime = (ms: number) =>
   Math.floor(ms / 60000) + ' 分 ' + (Math.floor(ms / 1000) % 60) + ' 秒'
 function AnswerHistory({
@@ -90,23 +114,42 @@ function AnswerHistory({
 // The code cells sit under the character row. With a reviewed decomposition each cell shares
 // its part colour with the glyph; otherwise the cells only echo the typed letters and the
 // original text hint is shown. Exams pass hint=false, so neither the parts nor codes appear.
-function CodePanel({ item, buffer, hint }: { item: Item; buffer: string; hint: boolean }) {
+function CodePanel({
+  item,
+  buffer,
+  hint,
+  coach,
+}: {
+  item: Item
+  buffer: string
+  hint: boolean
+  coach: boolean
+}) {
   const entry = hint ? decompositionFor(item.glyph, item.codes) : undefined
   const state = entry && hintState(entry, buffer, item.codes)
   const typed = buffer.toUpperCase()
-  let status = '目前第 ' + (buffer.length + 1) + ' 碼'
+  const bad = coach ? wrongAt(item.codes, buffer) : -1
+  const told = coach
+    ? keyCoach(item, buffer, decompositionFor(item.glyph, item.codes)?.code ?? item.codes[0], hint)
+    : null
+  let status = bad >= 0 ? '第 ' + (bad + 1) + ' 碼不符' : '目前第 ' + (buffer.length + 1) + ' 碼'
   if (state?.kind === 'complete') status = '已完成 ' + entry!.parts.length + ' 碼，按空白鍵送出'
   let note: React.ReactNode = null
   if (state?.kind === 'variant')
     note = '這是另一組可接受碼的開頭；彩色提示只標示教學碼 ' + entry!.code.toUpperCase() + '。'
-  else if (state?.kind === 'mismatch') note = '「' + typed + '」與本題拆法不符，按 Backspace 修正。'
+  else if (state?.kind === 'mismatch')
+    note = told ?? '「' + typed + '」與本題拆法不符，按 Backspace 修正。'
   else if (!entry && hint)
     note = (
       <>
         提示 <b>{item.codes[0].toUpperCase()}</b>
+        {told && '　' + told}
       </>
     )
+  else if (told) note = told
+  const hintState_ = state?.kind ?? (told ? 'mismatch' : note ? 'text' : 'none')
   const phase = (i: number) => {
+    if (state?.kind === 'mismatch' && i === bad) return 'wrong'
     if (!state || state.kind === 'variant' || state.kind === 'mismatch') return 'waiting'
     if (state.kind === 'complete' || i < state.index) return 'done'
     return i === state.index ? 'active' : 'waiting'
@@ -130,7 +173,7 @@ function CodePanel({ item, buffer, hint }: { item: Item; buffer: string; hint: b
         ) : (
           <ol className="code-cells plain" aria-hidden="true">
             {Array.from(typed, (ch, i) => (
-              <li key={i} className="code-cell" data-phase="done">
+              <li key={i} className="code-cell" data-phase={i === bad ? 'wrong' : 'done'}>
                 <b>{ch}</b>
               </li>
             ))}
@@ -139,7 +182,7 @@ function CodePanel({ item, buffer, hint }: { item: Item; buffer: string; hint: b
             </li>
           </ol>
         )}
-        <p className="code-hint" data-state={state?.kind ?? (note ? 'text' : 'none')}>
+        <p className="code-hint" data-state={hintState_}>
           {note ?? (entry ? entry.structure + '　·　同色對應字形與取碼格' : '')}
         </p>
       </div>
@@ -340,7 +383,20 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
     }
   }
   const compose = useRef(false)
+  // The system IME or Caps Lock can swallow or change letters; say so instead of looking broken.
+  const [inputWarn, setInputWarn] = useState<'' | 'ime' | 'caps'>('')
   function keydown(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (!ime && phase === 'active') {
+      const next =
+        e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || compose.current
+          ? 'ime'
+          : e.getModifierState?.('CapsLock') && /^[a-z]$/i.test(e.key)
+            ? 'caps'
+            : /^[a-z]$/i.test(e.key)
+              ? ''
+              : inputWarn
+      if (next !== inputWarn) setInputWarn(next)
+    }
     if (
       e.defaultPrevented ||
       e.nativeEvent.isComposing ||
@@ -396,6 +452,8 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
   const buffer = round?.buffer ?? ''
   const teach = item ? (decompositionFor(item.glyph, item.codes)?.code ?? item.codes[0]) : ''
   const nextKey = hint && teach.startsWith(buffer) ? teach[buffer.length] : undefined
+  const badAt = item && mode !== 'exam' ? wrongAt(item.codes, buffer) : -1
+  const missKey = badAt >= 0 ? buffer[badAt] : undefined
   const startIndex = Math.floor(index / 10) * 10
   return (
     <div
@@ -406,6 +464,7 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
       onKeyDown={keydown}
       onCompositionStart={() => {
         compose.current = true
+        if (!ime && phase === 'active') setInputWarn('ime')
       }}
       onCompositionEnd={() => {
         compose.current = false
@@ -601,7 +660,12 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
                             : '整字取碼'}
                       {'　·　空白鍵送出　·　Backspace 修正'}
                     </p>
-                    <CodePanel item={item} buffer={round.buffer} hint={hint} />
+                    <CodePanel
+                      item={item}
+                      buffer={round.buffer}
+                      hint={hint}
+                      coach={mode !== 'exam'}
+                    />
                   </section>
                 )
               )}
@@ -622,6 +686,13 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
                   </span>
                 ) : (
                   <span className="feedback-none">尚未作答</span>
+                )}
+                {inputWarn && !ime && (
+                  <span className="feedback-wrong input-warning">
+                    {inputWarn === 'ime'
+                      ? '系統中文輸入法正在組字，這次按鍵不算。請切到英數模式（微軟倉頡按一下 Shift）。'
+                      : '大寫鎖定開著；這裡照常判定，到別處打字前記得關掉。'}
+                  </span>
                 )}
                 {ime && latin && (
                   <span className="feedback-wrong">偵測到英文字母，請切換為中文輸入法。</span>
@@ -665,7 +736,7 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
                         <button
                           tabIndex={-1}
                           key={k}
-                          className={nextKey === k ? 'suggested' : ''}
+                          className={nextKey === k ? 'suggested' : missKey === k ? 'missed' : ''}
                           onClick={() => {
                             letter(k)
                             focus()

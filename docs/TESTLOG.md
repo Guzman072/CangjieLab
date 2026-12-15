@@ -142,3 +142,11 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 |實跑|Playwright Chromium（容器內建）1366×650 與 390×844：首頁、練習（正確、錯鍵、Space 送出）、結果、字根地圖、查碼、指南截圖，無 console／page error。自動連打三回合全對：獨立答對 6→12，首頁顯示已會 2／24，第 2 站解鎖。深色模式截圖。|
 |代理評審|設計師代理以 Playwright 實操淺色、深色、720px；無障礙代理以手算對比（±0.05），未實機跑讀屏。|
 |未執行|npm run data:check、npm test、lint、e2e：應用程式原始碼與 data/ 未改。Windows、Safari、實體輸入法、螢幕閱讀器未測。|
+
+## 2026-12-15 · 練習頁錯鍵說明與首頁（Claude Code，Linux 雲端容器，Node 22.23.5，Chromium 1243）
+
+|類別|內容|
+|---|---|
+|實跑|data:check 通過；npm test 25/25；tsc、eslint 通過；npm run build 通過；Playwright 32 項中 31 通過（含新增 2 項：錯鍵說明與測驗隔離、中文輸入法提醒）。|
+|失敗|navigation「文章分類、混合字元與自訂文章中斷後復原」在未改動的基線同樣失敗（找不到「練習已暫停」），與本次變更無關，待查。|
+|備註|容器的 Node 為 22（.nvmrc 要求 24）；Playwright 以暫時設定指定 /opt/pw-browsers 的 Chromium，未提交。Windows、實體輸入法未測。|

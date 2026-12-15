@@ -7,7 +7,7 @@ test('首頁依序開啟四階段與鍵盤操作課程', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: '倉頡課程', level: 1 })).toBeVisible()
   // The first screen holds the continue entry, the four stage rows and their progress.
-  await expect(page.getByRole('link', { name: /進入本課/ })).toBeInViewport()
+  await expect(page.getByRole('link', { name: /開始今天的練習/ })).toBeInViewport()
   await expect(page.locator('.stage-row')).toHaveCount(4)
   for (const row of await page.locator('.stage-row').all()) await expect(row).toBeInViewport()
   await expect(page.locator('.stage-row').first()).toContainText('0 / 31 課')

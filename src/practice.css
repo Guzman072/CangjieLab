@@ -525,3 +525,15 @@
     flex-wrap: wrap;
   }
 }
+
+/* A wrong key: the cell and the keyboard key say where, in the error colour. */
+.code-cell[data-phase='wrong'] {
+  border: 2px solid var(--danger);
+  color: var(--danger);
+}
+.root-keyboard .missed {
+  box-shadow: inset 0 0 0 2px var(--danger);
+}
+.input-warning {
+  font-weight: 600;
+}
