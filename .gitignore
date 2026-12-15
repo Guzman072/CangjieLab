@@ -15,4 +15,3 @@ artifacts/private/
 *.log
 
 .local/
-artifacts/concept/data.js
