@@ -4,24 +4,31 @@
 }
 :root {
   color-scheme: light;
-  --bg: #f4f6f5; --surface: #ffffff; --ink: #1f2a2e; --muted: #56636a;
-  --line: #d3dad8; --soft: #e8eeec; --accent: #236453; --accent-ink: #ffffff;
-  --success: #246347; --danger: #a62d38; --navy: #23404a; --navy-ink: #f2f7f6; --new: #e0892b; --new-ink: #2a1a05;
-  --serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', 'Noto Sans TC Variable', 'CangjieLab TC Supplement', 'Times New Roman', serif;
-  --sans: 'Noto Sans TC Variable', 'CangjieLab TC Supplement', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --bg: #ffffff; --surface: #ffffff; --ink: #111111; --muted: #444444;
+  --line: #999999; --soft: #e8eef7; --accent: #003399; --accent-ink: #ffffff;
+  --success: #007a00; --danger: #cc0000; --navy: #003366; --navy-ink: #ffffff; --new: #ffcc00; --new-ink: #000000;
+  --portal-head: #003366; --portal-head-ink: #ffffff; --portal-stripe: #ff9900; --portal-stripe-ink: #000000;
+  --portal-row: #cce0ff; --portal-alt: #f4f7fb; --portal-hover: #cc0000; --portal-button: #e4e4e4;
+  --portal-board: #ffffee; --portal-tab: #eeeeee;
+  --serif: 'PMingLiU', '新細明體', 'MingLiU', 'Noto Serif TC', 'Songti TC', 'Noto Sans TC Variable', 'CangjieLab TC Supplement', serif;
+  --sans: 'PMingLiU', '新細明體', 'MingLiU', 'Noto Sans TC Variable', 'CangjieLab TC Supplement', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
   --part-1: #1f5c4a; --part-2: #a2402b; --part-3: #2b4a7a; --part-4: #85600f; --part-5: #6b4a8a; --part-omit: #aaa497;
-  font-family: var(--sans); color: var(--ink); background: var(--bg); line-height: 1.65;
+  font-family: var(--sans); color: var(--ink); background: var(--bg); font-size: 15px; line-height: 1.55;
 }
 :root[data-theme="paper"] {
-  --bg: #ede7d5; --surface: #f6f0df; --ink: #373326; --muted: #615d4d; --line: #c8bea4;
-  --soft: #e3ddc9; --accent: #834128; --navy: #3d473e;
+  --bg: #f6f1e3; --surface: #fbf8ef; --ink: #2f2a1f; --muted: #5a5241; --line: #a89c80;
+  --soft: #ece3cc; --accent: #6a3a12; --navy: #4a3b23;
+  --portal-head: #4a3b23; --portal-stripe: #c98a2b; --portal-row: #e8dcc0; --portal-alt: #f3ecda;
+  --portal-hover: #a32a1a; --portal-button: #e6dfcc; --portal-board: #fffbea; --portal-tab: #ece5d2;
   --part-1: #1d5544; --part-2: #983a25; --part-3: #284471; --part-4: #7b590e; --part-5: #634382; --part-omit: #a49a80;
 }
 :root[data-theme="dark"] {
-  color-scheme: dark; --bg: #171c23; --surface: #202731; --ink: #edeede; --muted: #b9bfca;
-  --line: #454d59; --soft: #2a3340; --accent: #ffac8f; --accent-ink: #31221e;
-  --success: #9adbb2; --danger: #ff9da5; --navy: #293848;
+  color-scheme: dark; --bg: #12171e; --surface: #1a212b; --ink: #ececec; --muted: #b8bec8;
+  --line: #56606e; --soft: #243041; --accent: #9cc2ff; --accent-ink: #0b1626;
+  --success: #8fd9a8; --danger: #ff9da5; --navy: #0d1f33;
+  --portal-head: #0d1f33; --portal-stripe: #d98200; --portal-row: #1f3550; --portal-alt: #1d252f;
+  --portal-hover: #ffb0a0; --portal-button: #2b333e; --portal-board: #1f2530; --portal-tab: #262e39;
   --part-1: #7fd1b3; --part-2: #ffa08a; --part-3: #a3bdf2; --part-4: #e3bf6c; --part-5: #cfaef0; --part-omit: #646b77;
 }
 * { box-sizing: border-box }
@@ -258,3 +265,33 @@ progress::-moz-progress-bar { background: var(--accent) }
   .code-list > div { flex-wrap: wrap; gap: 0 8px }
   .focus-main { width: calc(100% - 20px) }
 }
+
+/* 早期台灣教學網站風格：深藍導覽列＋橘色細條、灰框表格、藍色底線連結、直角按鈕。 */
+h1 { font-size: 1.4rem; color: var(--accent); border-left: 6px solid var(--portal-stripe); padding-left: 8px }
+h2 { color: var(--accent) }
+.site-header { background: var(--portal-head); border: 0; border-bottom: 4px solid var(--portal-stripe) }
+.header-inner { min-height: 44px }
+.site-header .brand, .site-header .site-nav a, .site-header .focus-label { color: var(--portal-head-ink) }
+.brand-mark { background: var(--portal-stripe); color: var(--portal-stripe-ink); border-radius: 0 }
+.site-nav a { font-weight: 400; border: 0 }
+.site-nav a[aria-current] { background: var(--portal-stripe); color: var(--portal-stripe-ink) !important; padding: 0 8px }
+main :where(a:not(.button):not(.course-tile)) { color: var(--accent) }
+.lesson-section-group, .lesson-start, .lesson-section, .continue-panel, .stage-index .stage-row { border-radius: 0; border: 1px solid var(--line) }
+.lesson-section-group > summary { background: var(--portal-row); padding: 5px 10px; border-bottom: 1px solid var(--line) }
+.tile-grid { gap: 0; padding: 0; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)) }
+.course-tile { border-radius: 0; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); min-height: 0; padding: 5px 8px }
+.course-tile:nth-child(even) { background: var(--portal-alt) }
+.course-tile strong { color: var(--accent); text-decoration: underline; font-weight: 400 }
+.course-tile:hover strong { color: var(--portal-hover) }
+.tile-number::before { content: '第' } .tile-number::after { content: '課' }
+.button { border-radius: 0; background: var(--portal-button); color: var(--ink); border: 2px outset var(--line); font-weight: 400 }
+.button.secondary { background: var(--portal-tab) }
+.tabs { border: 0; border-bottom: 2px solid var(--portal-head); padding: 0; gap: 2px }
+.tabs a { border: 1px solid var(--line); border-bottom: 0; border-radius: 0; background: var(--portal-tab); color: var(--ink) }
+.tabs [aria-current] { background: var(--portal-head); color: var(--portal-head-ink) }
+.keycap, .root-keyboard button, .code-cell, button { border-radius: 0 }
+.keycap.learned { background: var(--portal-row); border-color: var(--accent) }
+.keycap.new { background: var(--new); color: var(--new-ink); border-color: #cc9900 }
+.practice-area { border: 1px solid var(--line); padding: 10px }
+.character-row { border: 1px solid var(--line); background: var(--portal-board) }
+.character-row .current { background: var(--new); box-shadow: none; color: var(--new-ink) }

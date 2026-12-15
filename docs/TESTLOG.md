@@ -2,6 +2,12 @@
 
 環境盤點：Windows PowerShell、Node.js 24.22.1、npm 11.19.1、Git 2.43.0.windows.1。工作樹原為空目錄。git ls-remote 回傳成功且無 refs。
 
+## 2026-12-15 · 雲端 Linux 容器（Claude Code）· 早期教學網風格
+
+- 實跑：`npm run lint`、`npm run build`、Playwright 29/29（本機 Chromium，`executablePath` 用暫時設定檔，跑完已刪），含 axe WCAG 2.1 AA 對比。
+- 修正：課程分頁目前項目一度被全域連結色蓋過、對比 1.16，改用 `:where()` 降低權重後通過。
+- 未執行：Windows 實機（新細明體字形）、`npm run audit`、`deploy:check`（workers.cloudflare.com 被網路政策擋）。
+
 ## 2026-12-05 · 本機 Windows 驗收
 
 |命令／項目|實際結果|
