@@ -537,3 +537,21 @@
 .input-warning {
   font-weight: 600;
 }
+
+/* Hint ladder: five rungs, the reached ones filled. */
+.hint-level {
+  display: inline-flex;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.hint-level i {
+  font-style: normal;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+}
+.hint-level i[data-on] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}

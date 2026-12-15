@@ -150,3 +150,10 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 |實跑|data:check 通過；npm test 25/25；tsc、eslint 通過；npm run build 通過；Playwright 32 項中 31 通過（含新增 2 項：錯鍵說明與測驗隔離、中文輸入法提醒）。|
 |失敗|navigation「文章分類、混合字元與自訂文章中斷後復原」在未改動的基線同樣失敗（找不到「練習已暫停」），與本次變更無關，待查。|
 |備註|容器的 Node 為 22（.nvmrc 要求 24）；Playwright 以暫時設定指定 /opt/pw-browsers 的 Chromium，未提交。Windows、實體輸入法未測。|
+
+## 2026-12-15 · 五階提示階梯（Claude Code，Linux 雲端容器，Node 22.23.5，Chromium 1243）
+
+|類別|內容|
+|---|---|
+|實跑|tsc、eslint 通過；npm test 27/27（新增提示階層與紀錄驗證 2 項）；build 通過；Playwright 32/32 全數通過（前一輪失敗的文章復原測試本輪通過，未改動相關程式，原因未查明）。截圖已依新介面重產。|
+|未執行|Windows 本機、實體輸入法、螢幕閱讀器。Ubuntu／Windows 以 PR 的 GitHub Actions 為準。|

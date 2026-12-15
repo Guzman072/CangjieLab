@@ -4,7 +4,9 @@ import { dictionary, lessons } from './curriculum'
 import {
   accuracy,
   mastery,
-  hintRecommended,
+  hintLevel,
+  hintLevels,
+  independent,
   makeQueue,
   stars,
   typedAnswer,
@@ -114,21 +116,28 @@ function AnswerHistory({
 // The code cells sit under the character row. With a reviewed decomposition each cell shares
 // its part colour with the glyph; otherwise the cells only echo the typed letters and the
 // original text hint is shown. Exams pass hint=false, so neither the parts nor codes appear.
+// level follows the hint ladder: 1 shows the code length, 2 the parts, 3 the next key and
+// 4 the whole code. Exams always pass level 0.
 function CodePanel({
   item,
   buffer,
-  hint,
+  level,
   coach,
 }: {
   item: Item
   buffer: string
-  hint: boolean
+  level: number
   coach: boolean
 }) {
-  const entry = hint ? decompositionFor(item.glyph, item.codes) : undefined
+  const hint = level >= 3
+  const entry = level >= 2 ? decompositionFor(item.glyph, item.codes) : undefined
   const state = entry && hintState(entry, buffer, item.codes)
   const typed = buffer.toUpperCase()
   const bad = coach ? wrongAt(item.codes, buffer) : -1
+  const teach =
+    [decompositionFor(item.glyph, item.codes)?.code ?? '', ...item.codes].find(
+      (c) => c && c.startsWith(buffer),
+    ) ?? ''
   const told = coach
     ? keyCoach(item, buffer, decompositionFor(item.glyph, item.codes)?.code ?? item.codes[0], hint)
     : null
@@ -139,7 +148,7 @@ function CodePanel({
     note = '這是另一組可接受碼的開頭；彩色提示只標示教學碼 ' + entry!.code.toUpperCase() + '。'
   else if (state?.kind === 'mismatch')
     note = told ?? '「' + typed + '」與本題拆法不符，按 Backspace 修正。'
-  else if (!entry && hint)
+  else if (!entry && level >= 4)
     note = (
       <>
         提示 <b>{item.codes[0].toUpperCase()}</b>
@@ -166,7 +175,12 @@ function CodePanel({
           <ol className="code-cells" aria-label={'取碼格：' + entry.structure}>
             {entry.parts.map((part, i) => (
               <li key={i} className={'code-cell part-' + (i + 1)} data-phase={phase(i)}>
-                <i>{partNumber(i)}</i> {part.label} <b>{part.key.toUpperCase()}</b>
+                <i>{partNumber(i)}</i> {part.label}{' '}
+                <b>
+                  {level >= 4 || phase(i) === 'done' || (level >= 3 && phase(i) === 'active')
+                    ? part.key.toUpperCase()
+                    : '？'}
+                </b>
               </li>
             ))}
           </ol>
@@ -177,9 +191,17 @@ function CodePanel({
                 <b>{ch}</b>
               </li>
             ))}
-            <li className="code-cell" data-phase="active">
-              <b>＿</b>
-            </li>
+            {bad < 0 && level >= 1
+              ? Array.from(teach.slice(buffer.length), (ch, i) => (
+                  <li key={'w' + i} className="code-cell" data-phase={i ? 'waiting' : 'active'}>
+                    <b>{(i === 0 && level >= 3) || level >= 4 ? ch.toUpperCase() : '＿'}</b>
+                  </li>
+                ))
+              : bad < 0 && (
+                  <li className="code-cell" data-phase="active">
+                    <b>＿</b>
+                  </li>
+                )}
           </ol>
         )}
         <p className="code-hint" data-state={hintState_}>
@@ -196,7 +218,9 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
   const [phase, setPhase] = useState<'ready' | 'active' | 'paused' | 'result'>('ready')
   const [events, setEvents] = useState<StudyEvent[]>([])
   const [error, setError] = useState('')
-  const [hintOverride, setHint] = useState<boolean | null>(null)
+  // A rung the learner picks with ? applies to the current question only.
+  const [picked, setPicked] = useState<{ index: number; level: number } | null>(null)
+  const asked = useRef({ index: -1, max: 0, raised: false })
   const [keysOverride, setKeys] = useState<boolean | null>(null)
   const [saved, setSaved] = useState(false)
   const [generation, setGeneration] = useState(0)
@@ -269,9 +293,32 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
   const index = round?.answers.length ?? 0
   const item = round?.queue[index]
   const counts = useMemo(() => mastery(events), [events])
-  const suggested = item ? hintRecommended(lesson.stage, item, counts) : false
-  const hint =
-    mode !== 'exam' && (hintOverride ?? (prefs.hints === 'auto' ? suggested : prefs.hints === 'on'))
+  const auto = item ? hintLevel(lesson.stage, item, counts) : 0
+  const suggested = auto > 0
+  const level =
+    mode === 'exam'
+      ? 0
+      : picked?.index === index
+        ? picked.level
+        : prefs.hints === 'auto'
+          ? auto
+          : prefs.hints === 'on'
+            ? 4
+            : 0
+  useEffect(() => {
+    const seen = asked.current
+    if (seen.index !== index) asked.current = { index, max: level, raised: false }
+    else seen.max = Math.max(seen.max, level)
+  }, [index, level])
+  function climb() {
+    const next = (level + 1) % 5
+    setPicked({ index, level: next })
+    if (next > level) {
+      if (asked.current.index !== index) asked.current = { index, max: next, raised: true }
+      asked.current.raised = true
+      asked.current.max = Math.max(asked.current.max, next)
+    }
+  }
   const keys =
     keysOverride ??
     (prefs.keyboard === 'auto' ? suggested && mode !== 'exam' : prefs.keyboard === 'on')
@@ -348,7 +395,10 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
     if (!r || !input) return
     const target = r.queue[r.answers.length]
     if (!target) return
-    commit(r, [{ item: target, input, correct: target.codes.includes(input) }])
+    const seen = asked.current.index === r.answers.length ? asked.current : null
+    const extra =
+      mode === 'exam' ? {} : { hint: Math.max(seen?.max ?? 0, level), raised: !!seen?.raised }
+    commit(r, [{ item: target, input, correct: target.codes.includes(input), ...extra }])
   }
   function typeCharacters(text: string) {
     const r = latest.current
@@ -425,7 +475,7 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
     } else if (phase === 'active') {
       if (k === '?' && mode !== 'exam') {
         e.preventDefault()
-        setHint(!hint)
+        climb()
       } else if (k === '[') {
         e.preventDefault()
         setKeys(!keys)
@@ -451,7 +501,7 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
   // The suggested key follows the reviewed teaching code and stops at a wrong prefix.
   const buffer = round?.buffer ?? ''
   const teach = item ? (decompositionFor(item.glyph, item.codes)?.code ?? item.codes[0]) : ''
-  const nextKey = hint && teach.startsWith(buffer) ? teach[buffer.length] : undefined
+  const nextKey = level >= 3 && teach.startsWith(buffer) ? teach[buffer.length] : undefined
   const badAt = item && mode !== 'exam' ? wrongAt(item.codes, buffer) : -1
   const missKey = badAt >= 0 ? buffer[badAt] : undefined
   const startIndex = Math.floor(index / 10) * 10
@@ -512,6 +562,14 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
                 {count - mistakes} / {count} 題
               </dd>
             </div>
+            {mode !== 'exam' && !ime && (
+              <div>
+                <dt>獨立答對</dt>
+                <dd title="沒有自己按 ? 加提示，且提示不超過「部件」">
+                  {round.answers.filter(independent).length} / {count} 題
+                </dd>
+              </div>
+            )}
             <div>
               <dt>作答速度</dt>
               <dd title="以作答數除以實際作答時間計算">
@@ -663,7 +721,7 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
                     <CodePanel
                       item={item}
                       buffer={round.buffer}
-                      hint={hint}
+                      level={level}
                       coach={mode !== 'exam'}
                     />
                   </section>
@@ -697,7 +755,7 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
                 {ime && latin && (
                   <span className="feedback-wrong">偵測到英文字母，請切換為中文輸入法。</span>
                 )}
-                {ime && hint && item && (
+                {ime && level >= 3 && item && (
                   <span className="code-hint">
                     本題提示 <b>{item.codes[0].toUpperCase()}</b>
                   </span>
@@ -706,15 +764,25 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
               <div className="practice-tools">
                 {mode !== 'exam' && (
                   <button
-                    aria-pressed={hint}
+                    aria-pressed={level > 0}
+                    aria-describedby="hint-level"
                     onClick={() => {
-                      setHint(!hint)
+                      climb()
                       if (ime) imeField.current?.focus({ preventScroll: true })
                       else focus()
                     }}
                   >
                     提示 <kbd>?</kbd>
                   </button>
+                )}
+                {mode !== 'exam' && !ime && (
+                  <span id="hint-level" className="hint-level" aria-live="polite">
+                    {hintLevels.map((name, i) => (
+                      <i key={name} data-on={i <= level ? 'true' : undefined}>
+                        {name}
+                      </i>
+                    ))}
+                  </span>
                 )}
                 {!ime && (
                   <button

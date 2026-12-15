@@ -2,7 +2,18 @@ import type { Item, Lesson } from './curriculum'
 
 export type Mode = 'practice' | 'exam' | 'article'
 // Letter mode stores the Cangjie code in input. Article IME mode stores the committed character in typed and leaves input empty.
-export type Answer = { item: Item; input: string; correct: boolean; typed?: string }
+// hint is the highest hint level (0-4) shown while answering; raised marks a level the learner asked for.
+export type Answer = {
+  item: Item
+  input: string
+  correct: boolean
+  typed?: string
+  hint?: number
+  raised?: boolean
+}
+export const hintLevels = ['只看字', '碼長', '部件', '鍵位', '完整拆解'] as const
+// Independent: right, with no hint the learner asked for and no more than the parts shown.
+export const independent = (a: Answer) => a.correct && !a.raised && (a.hint ?? 0) <= 2
 export function typedAnswer(item: Item, typed: string): Answer {
   return { item, input: '', correct: typed === item.glyph, typed }
 }
@@ -124,6 +135,13 @@ export function hintRecommended(stage: number, item: Item, counts: ReturnType<ty
   const { right, wrong } = counts.get(item.id) ?? { right: 0, wrong: 0 }
   return (wrong > 0 && right < wrong + 3) || (stage <= 2 && right < 3)
 }
+// The system's starting rung: full decomposition the first time or after more misses than
+// hits, the next key once, then only the parts, and nothing once the item is learnt.
+export function hintLevel(stage: number, item: Item, counts: ReturnType<typeof mastery>) {
+  if (!hintRecommended(stage, item, counts)) return 0
+  const { right, wrong } = counts.get(item.id) ?? { right: 0, wrong: 0 }
+  return right === 0 || wrong > right ? 4 : right === 1 ? 3 : 2
+}
 const record = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === 'object' && !Array.isArray(v)
 const str = (v: unknown, max: number): v is string =>
@@ -183,8 +201,11 @@ export function validEvent(v: unknown): v is StudyEvent {
     p.answers.every(
       (a) =>
         record(a) &&
-        only(a, ['item', 'input', 'correct', 'typed']) &&
+        only(a, ['item', 'input', 'correct', 'typed', 'hint', 'raised']) &&
         validItem(a.item) &&
+        (a.hint === undefined ||
+          (Number.isInteger(a.hint) && Number(a.hint) >= 0 && Number(a.hint) <= 4)) &&
+        (a.raised === undefined || typeof a.raised === 'boolean') &&
         typeof a.input === 'string' &&
         (a.typed === undefined
           ? /^[a-z]{1,12}$/.test(a.input) && a.correct === a.item.codes.includes(a.input)
