@@ -114,3 +114,9 @@
 
 - 依使用者要求「保留正式版本，多餘的暫存、測試都刪掉」，移除已被正式實作取代的檔案：`artifacts/screenshots/redesign/`（風格方向預覽與基準截圖）、`artifacts/concept/`（獨立原型）、`scripts/concept-data.py`。上方紀錄提到的這些路徑可在 c9ae8f7 取回。線上原型仍保留在 Claude 的 Artifact。
 - 保留：所有自動測試、測試產生的驗收截圖、`docs/research/` 研究與評審報告。
+
+
+### 2026-12-15 · 文章復原測試修正
+
+- 已完成：找出 CI 失敗原因（Esc 後立即 reload 中止尚未提交的 IndexedDB 寫入），測試改為等答案寫入後才 reload。詳見 TESTLOG。
+- 下一步：確認 PR 2 的 CI 轉綠；依使用者選擇處理 repo 外暫存檔。

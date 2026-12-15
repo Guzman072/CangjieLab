@@ -157,3 +157,12 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 |---|---|
 |實跑|tsc、eslint 通過；npm test 27/27（新增提示階層與紀錄驗證 2 項）；build 通過；Playwright 32/32 全數通過（前一輪失敗的文章復原測試本輪通過，未改動相關程式，原因未查明）。截圖已依新介面重產。|
 |未執行|Windows 本機、實體輸入法、螢幕閱讀器。Ubuntu／Windows 以 PR 的 GitHub Actions 為準。|
+
+## 2026-12-15 · 文章復原測試時好時壞的原因（Claude Code，Linux 雲端容器，Node 22.23.5，Chromium 1243）
+
+|類別|內容|
+|---|---|
+|原因|PR 2 的 Ubuntu CI 在「文章分類、混合字元與自訂文章中斷後復原」失敗。畫面先更新、答案稍後才寫入 IndexedDB；測試按 Esc 後立刻 reload，未提交的寫入交易被中止，重開後回到第 1 字「明」。基線同樣會發生，與本 PR 的功能變更無關。|
+|修正|測試在 reload 前先確認「練習已暫停」出現，並等 IndexedDB responses 存到 1 筆答案。應用程式未改。|
+|實跑|修正前：全套連跑 3 次有 1 次失敗、單項連跑 12 次 4–5 次失敗。修正後：Playwright 全套 32 項連跑 4 次共 128/128 通過；npm test 27/27；eslint 通過。|
+|未執行|Windows 本機、實體輸入法。Ubuntu 以 PR 的 GitHub Actions 為準。|

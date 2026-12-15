@@ -80,6 +80,27 @@ test('文章分類、混合字元與自訂文章中斷後復原', async ({ page 
   await page.keyboard.type('ab ')
   await expect(page.locator('.character-row [aria-current]')).toHaveText('好')
   await page.keyboard.press('Escape')
+  await expect(page.getByRole('heading', { name: '練習已暫停' })).toBeVisible()
+  // The answer is written to IndexedDB after the screen updates; a reload before the
+  // transaction commits would abort it, so wait for the stored answer like a real pause would.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise<number>((resolve, reject) => {
+            const req = indexedDB.open('cangjielab-public')
+            req.onerror = () => reject(req.error)
+            req.onsuccess = () => {
+              const count = req.result.transaction('responses').objectStore('responses').count()
+              count.onsuccess = () => {
+                req.result.close()
+                resolve(count.result)
+              }
+            }
+          }),
+      ),
+    )
+    .toBe(1)
   await page.reload()
   await expect(page.getByRole('heading', { name: '練習已暫停' })).toBeVisible()
   await page.keyboard.press('Enter')
