@@ -53,13 +53,18 @@ assert.ok(commonFrequency.has('汨') && !commonFrequency.has('汩'))
 assert.equal(Object.keys(dictionary).length, coverage.dictionary)
 assert.equal([...commonFrequency.keys()].filter(g => dictionary[g].length > 1).length, coverage.multipleCodes)
 assert.deepEqual([...commonFrequency].filter(([, count]) => count === null).map(([glyph]) => glyph), coverage.noFrequency)
-assert.deepEqual(new Set(lessons.filter(l => l.stage === 1).flatMap(l => l.items.map(i => i.codes[0]))),
-  new Set('abcdefghijklmnopqrstuvwy'))
-assert.equal(lessons.filter(l => /^shape-[a-y]$/.test(l.id)).length, 24)
+assert.deepEqual(new Set(lessons.filter(l => l.stage === 1).flatMap(l => l.items.filter(i => i.id.startsWith('root:')).map(i => i.codes[0]))),
+  new Set('abcdefghijklmnopqrstuvwxy'))
+// Lesson counts follow the four-stage plan: 31, 133, 30, then 110 core lessons plus extensions.
+const counts = [1, 2, 3].map(stage => lessons.filter(l => l.stage === stage).length)
+assert.deepEqual(counts, [31, 133, 30])
+assert.equal(lessons.filter(l => l.stage === 4 && !l.id.startsWith('extend-')).length, 110)
+assert.equal(lessons.filter(l => /^aux-[a-y]-exam$/.test(l.id)).length, 24)
 // Printed rows, counted in the 1999 manual pp. 34–41. R has no auxiliary row.
 const familyKeys = 'abcdefghijklmnopqrstuvwy'
 const printedCounts = [1,6,3,2,4,5,1,2,3,1,3,3,4,6,7,7,4,0,5,7,4,6,2,4]
-const located = lessons.filter(l => /^shape-locate-[1-4]$/.test(l.id)).flatMap(l => l.items)
+const located = [...new Map(lessons.filter(l => l.stage === 2 && !l.exam).flatMap(l => l.items)
+  .filter(i => i.id.startsWith('aux:handbook:')).map(i => [i.id, i])).values()]
 assert.deepEqual(Object.keys(handbook).sort(), [...familyKeys])
 assert.deepEqual([...familyKeys].map(key => handbook[key].length), printedCounts)
 assert.equal(located.length, 90)

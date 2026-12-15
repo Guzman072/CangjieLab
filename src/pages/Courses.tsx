@@ -4,10 +4,10 @@ import { decompositionFor, decompositionSources, glyphForm } from '../decomposit
 import { GlyphFigure, PartLegend } from '../GlyphFigure'
 import { stars } from '../learning'
 import {
-  frequencyBands,
   lessonNumber,
   lessonUrl,
   numberLabel,
+  sectionsOf,
   stageLessons,
   stageName,
   stages,
@@ -20,6 +20,12 @@ const rootNames: Record<string, string> = Object.fromEntries(
     '日月金木水火土竹戈十大中一弓人心手口尸廿山女田難卜'[i],
   ]),
 )
+
+// Codes beginning with X are compatibility forms; show them only when nothing else exists.
+const shown = (codes: string[]) => {
+  const plain = codes.filter((code) => !code.startsWith('x'))
+  return (plain.length ? plain : codes).map((code) => code.toUpperCase()).join(' / ')
+}
 
 function bestScore(stats: StageStats, id: string) {
   const record = stats[id]
@@ -87,35 +93,43 @@ export function Home({ stats }: { stats: StageStats }) {
   )
 }
 
-function CourseRow({ lesson, stats }: { lesson: Lesson; stats: StageStats }) {
+function CourseTile({ lesson, stats }: { lesson: Lesson; stats: StageStats }) {
+  const record = stats[lesson.id]
   return (
-    <a className="course-row" href={lessonUrl(lesson)}>
-      <span className="row-number">{numberLabel(lessonNumber(lesson))}</span>
+    <a
+      className={'course-tile' + (lesson.exam ? ' exam' : '') + (record ? ' done' : '')}
+      href={lessonUrl(lesson)}
+    >
+      <span className="tile-number">{lessonNumber(lesson)}</span>
       <strong>{lesson.title}</strong>
-      <span className="row-tag">{lesson.exam ? '測驗' : '練習'}</span>
-      <span className="course-state">{bestScore(stats, lesson.id)}</span>
+      <span className="tile-state" aria-label={bestScore(stats, lesson.id)}>
+        {record
+          ? '★'.repeat(stars(record.best)) + '☆'.repeat(3 - stars(record.best))
+          : lesson.exam
+            ? '測驗'
+            : ''}
+      </span>
     </a>
   )
 }
 
-function BandList({ list, stats }: { list: Lesson[]; stats: StageStats }) {
-  const bands = frequencyBands(list)
+function SectionList({ list, stats }: { list: Lesson[]; stats: StageStats }) {
+  const sections = sectionsOf(list)
   const next = list.find((lesson) => !stats[lesson.id])
-  const open = bands.find((b) => next && b.lessons.includes(next))?.band ?? bands[0]?.band
+  const open = sections.find((s) => next && s.lessons.includes(next))?.title ?? sections[0]?.title
   return (
-    <div className="band-list">
-      {bands.map((band) => (
-        <details key={band.band} className="band" open={band.band === open}>
+    <div className="section-list">
+      {sections.map((group) => (
+        <details key={group.title} className="lesson-section-group" open={group.title === open}>
           <summary>
-            <strong>{band.title}</strong>
-            <span>{band.range}</span>
+            <strong>{group.title}</strong>
             <span className="course-state">
-              已練習 {practised(stats, band.lessons)} / {band.lessons.length} 課
+              {practised(stats, group.lessons)} / {group.lessons.length} 課
             </span>
           </summary>
-          <div className="course-list">
-            {band.lessons.map((lesson) => (
-              <CourseRow key={lesson.id} lesson={lesson} stats={stats} />
+          <div className="tile-grid">
+            {group.lessons.map((lesson) => (
+              <CourseTile key={lesson.id} lesson={lesson} stats={stats} />
             ))}
           </div>
         </details>
@@ -159,15 +173,7 @@ export function Courses({ selected, stats }: { selected: number; stats: StageSta
                   已練習 {practised(stats, list)} / {list.length} 課
                 </span>
               </header>
-              {stage.id === 4 ? (
-                <BandList list={list} stats={stats} />
-              ) : (
-                <div className="course-list">
-                  {list.map((lesson) => (
-                    <CourseRow key={lesson.id} lesson={lesson} stats={stats} />
-                  ))}
-                </div>
-              )}
+              <SectionList list={list} stats={stats} />
             </section>
           )
         })}
@@ -180,7 +186,7 @@ export function Courses({ selected, stats }: { selected: number; stats: StageSta
 function lessonKeys(lesson: Lesson, samples: Item[]) {
   if (lesson.exam) return []
   const single = (item: Item) => item.codes.every((code) => code.length === 1)
-  const shape = /^shape-([a-y])$/.exec(lesson.id)
+  const shape = /^aux-([a-y])-\d+$/.exec(lesson.id)
   if (shape) return [shape[1]]
   const keys = [...new Set(samples.filter(single).map((item) => item.codes[0]))]
   if (lesson.stage !== 1) return keys.sort()
@@ -190,6 +196,60 @@ function lessonKeys(lesson: Lesson, samples: Item[]) {
       .flatMap((l) => l.items.filter(single).map((item) => item.codes[0])),
   )
   return keys.filter((key) => !earlier.has(key))
+}
+
+const keyboardRows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
+// Keys taught up to and including this lesson. Stage one adds keys lesson by lesson; later
+// stages assume all 25 keys.
+function learnedKeys(lesson: Lesson) {
+  if (lesson.stage > 1) return new Set('abcdefghijklmnopqrstuvwxy')
+  return new Set(
+    lessons
+      .slice(0, lessons.indexOf(lesson) + 1)
+      .filter((l) => l.stage === 1)
+      .flatMap((l) => l.items.filter((i) => i.id.startsWith('root:')).map((i) => i.codes[0])),
+  )
+}
+
+function KeyboardMap({ lesson, focus }: { lesson: Lesson; focus: string[] }) {
+  const learned = learnedKeys(lesson)
+  return (
+    <div className="keyboard-map">
+      <h2>
+        鍵盤進度 <small>已學 {learned.size} / 25 個字根鍵</small>
+      </h2>
+      <div
+        className="keymap"
+        role="img"
+        aria-label={'已學字根鍵：' + [...learned].map((k) => rootNames[k]).join('')}
+      >
+        {keyboardRows.map((row) => (
+          <div key={row} className="keymap-row">
+            {[...row].map((key) => {
+              const state = focus.includes(key)
+                ? 'new'
+                : learned.has(key)
+                  ? 'learned'
+                  : key === 'z'
+                    ? 'off'
+                    : 'todo'
+              return (
+                <span key={key} className={'keycap ' + state}>
+                  <b>{key.toUpperCase()}</b>
+                  <span>{key === 'z' ? '重' : rootNames[key]}</span>
+                </span>
+              )
+            })}
+          </div>
+        ))}
+      </div>
+      <p className="keymap-legend">
+        <span className="keycap new" aria-hidden="true" /> 本課新鍵
+        <span className="keycap learned" aria-hidden="true" /> 已學
+        <span className="keycap todo" aria-hidden="true" /> 未學
+      </p>
+    </div>
+  )
 }
 
 function Example({ item }: { item: Item }) {
@@ -204,7 +264,7 @@ function Example({ item }: { item: Item }) {
       ) : (
         <span className="sample-glyph">{item.glyph}</span>
       )}
-      <kbd>{item.codes.map((code) => code.toUpperCase()).join(' / ')}</kbd>
+      <kbd>{shown(item.codes)}</kbd>
     </li>
   )
 }
@@ -223,7 +283,7 @@ export function LessonPage({ lesson, stats }: { lesson: Lesson; stats: StageStat
     : lesson.body.filter((line) => !sampleNotes.has(line))
   const next = lessons[lessons.indexOf(lesson) + 1]
   const keys = lessonKeys(lesson, samples)
-  const examples = lesson.exam ? [] : samples.slice(0, 6)
+  const examples = lesson.exam ? [] : samples.slice(0, 8)
   const coloured = examples.some((item) => decompositionFor(item.glyph, item.codes))
   return (
     <>
@@ -240,19 +300,7 @@ export function LessonPage({ lesson, stats }: { lesson: Lesson; stats: StageStat
         <p>{lesson.objective}</p>
       </header>
       <section className="lesson-start" aria-label="本課入口">
-        {keys.length > 0 && (
-          <div className="new-keys">
-            <h2>{lesson.stage === 1 ? '本課新鍵' : '本課鍵位'}</h2>
-            <ul>
-              {keys.map((key) => (
-                <li key={key}>
-                  <kbd>{key.toUpperCase()}</kbd>
-                  <span>{rootNames[key]}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <KeyboardMap lesson={lesson} focus={lesson.stage <= 2 ? keys : []} />
         {examples.length > 0 && (
           <div className="lesson-examples">
             <h2>例字</h2>
@@ -323,7 +371,7 @@ export function LessonPage({ lesson, stats }: { lesson: Lesson; stats: StageStat
               <div key={item.id}>
                 <span className="sample-glyph">{item.glyph}</span>
                 {item.prompt && <small>{item.prompt}</small>}
-                <kbd>{item.codes.map((code) => code.toUpperCase()).join(' / ')}</kbd>
+                <kbd>{shown(item.codes)}</kbd>
                 {item.note && <small>{item.note}</small>}
               </div>
             ))}

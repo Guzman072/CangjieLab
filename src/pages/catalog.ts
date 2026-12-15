@@ -1,4 +1,4 @@
-import { bandSize, commonFrequency, lessons, type Lesson } from '../curriculum'
+import { lessons, type Lesson } from '../curriculum'
 
 export const stages = [
   {
@@ -6,56 +6,45 @@ export const stages = [
     name: '基礎字根',
     glyph: '日',
     caption: '主字根',
-    description: '認識主字根與鍵位，從單鍵開始練習。',
+    description: '學習 24 個倉頡字根與難字鍵的鍵位。',
   },
   {
     id: 2,
     name: '輔助字形',
     glyph: '氵',
     caption: '水的輔形',
-    description: '辨認常見變形及所在鍵。',
+    description: '逐鍵認識字根的各種變形。',
   },
   {
     id: 3,
     name: '漢字分割',
     glyph: '明',
     caption: '日與月',
-    description: '學習字首、字身、取碼順序與省略。',
+    description: '學習取碼原則，學會拆解任何字。',
   },
   {
     id: 4,
-    name: '中級常用字',
+    name: '中級練習',
     glyph: '學',
     caption: '常用國字',
-    description: '依字頻頻段練習台灣常用字。',
+    description: '依台灣字頻，每十字一課練習常用字。',
   },
 ]
 
-// Stage four lessons are generated per frequency band; the id carries the band number.
-export function frequencyBands(list: Lesson[]) {
-  const groups = new Map<number, Lesson[]>()
+// Lessons keep the section heading they were created under, in course order.
+export function sectionsOf(list: Lesson[]) {
+  const groups = new Map<string, Lesson[]>()
   for (const lesson of list) {
-    const band = Number(/^common-(?:exam-)?(\d+)/.exec(lesson.id)?.[1] ?? 0)
-    groups.set(band, [...(groups.get(band) ?? []), lesson])
+    const key = lesson.section ?? ''
+    groups.set(key, [...(groups.get(key) ?? []), lesson])
   }
-  return [...groups].map(([band, members]) => ({
-    band,
-    title: band ? '第 ' + band + ' 頻段' : '綜合測驗',
-    range: band
-      ? '常用字第 ' +
-        ((band - 1) * bandSize + 1) +
-        '～' +
-        Math.min(band * bandSize, commonFrequency.size) +
-        ' 位'
-      : '各頻段等距取樣',
-    lessons: members,
-  }))
+  return [...groups].map(([title, members]) => ({ title, lessons: members }))
 }
 
 export type StageStats = Record<string, { best: number; attempts: number }>
 export const stageLessons = (stage: number) => lessons.filter((lesson) => lesson.stage === stage)
-export const lessonNumber = (lesson: Lesson) =>
-  stageLessons(lesson.stage).findIndex((item) => item.id === lesson.id) + 1
+// Lessons are numbered through the whole course, so stage two starts after stage one.
+export const lessonNumber = (lesson: Lesson) => lessons.indexOf(lesson) + 1
 export const lessonUrl = (lesson: Lesson, action = 'lesson') =>
   '#/' + action + '/' + encodeURIComponent(lesson.id)
 export const numberLabel = (number: number) => String(number).padStart(2, '0')
