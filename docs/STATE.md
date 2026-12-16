@@ -17,3 +17,7 @@ Claude Code → Codex / Claude Code。develop 的產品基線為 6681055：介�
 ## 交接區 · 2026-12-06（視覺改版方向預覽 v2）
 
 Claude Code → 使用者選擇。分支 `feat/visual-refresh`，未 commit、未 push。應用程式原始碼未改，只有預覽 CSS 與截圖。方向 A「精準」與 B「溫暖遊戲感」已在首頁、練習（分割課的昌）、結果頁完成 1366×650 預覽。部位色對三種表面全數 ≥ 4.5:1。等待選定方向後再全站實作。詳見 [HANDOFF](HANDOFF.md) 與 [TESTLOG](TESTLOG.md)。
+
+## 交接區 · 2026-12-15（產品概念「倉頡拆字台」）
+
+Claude Code → 使用者決定。分支 `claude/project-thread-hu12ha`，概念原型與研究、評審報告已本機 commit，未 push。應用程式原始碼未改。詳見 [HANDOFF](HANDOFF.md) 最後一節。

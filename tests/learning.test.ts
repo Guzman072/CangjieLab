@@ -7,6 +7,8 @@ import {
   getCards,
   getLessonStats,
   hintRecommended,
+  hintLevel,
+  independent,
   validEvent,
   typedAnswer,
   makeQueue,
@@ -107,4 +109,30 @@ test('文章中文輸入法作答只記錄送出的字，並與正誤一致', ()
   assert.equal(validEvent(session('article', [{ ...answer, correct: false }])), false)
   assert.equal(validEvent(session('article', [{ ...answer, typed: '明天' }])), false)
   assert.equal(validEvent(session('article', [{ ...answer, typed: '' }])), false)
+})
+
+test('提示階梯依熟練度逐步降低，獨立答對只計自己沒加提示且不超過部件', () => {
+  const none = mastery([])
+  assert.equal(hintLevel(1, root, none), 4)
+  assert.equal(hintLevel(1, root, mastery([run(1, true)])), 3)
+  assert.equal(hintLevel(1, root, mastery([run(1, true), run(2, true)])), 2)
+  assert.equal(hintLevel(1, root, mastery([run(1, true), run(2, true), run(3, true)])), 0)
+  assert.equal(hintLevel(3, later, none), 0)
+  assert.equal(hintLevel(3, later, mastery([run(1, false, later)])), 4)
+  assert.equal(independent({ item: root, input: 'a', correct: true }), true)
+  assert.equal(independent({ item: root, input: 'a', correct: true, hint: 2 }), true)
+  assert.equal(independent({ item: root, input: 'a', correct: true, hint: 3 }), false)
+  assert.equal(independent({ item: root, input: 'a', correct: true, hint: 1, raised: true }), false)
+  assert.equal(independent({ item: root, input: 'b', correct: false }), false)
+})
+test('學習紀錄接受提示階層欄位並拒絕越界值', () => {
+  const base = run(9, true)
+  const withHint = (a: object) => ({
+    ...base,
+    payload: { ...base.payload, answers: [{ ...base.payload.answers[0], ...a }] },
+  })
+  assert.equal(validEvent(withHint({ hint: 4, raised: true })), true)
+  assert.equal(validEvent(withHint({ hint: 5 })), false)
+  assert.equal(validEvent(withHint({ hint: 1.5 })), false)
+  assert.equal(validEvent(withHint({ raised: 'yes' })), false)
 })

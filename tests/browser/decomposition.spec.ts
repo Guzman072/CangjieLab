@@ -142,11 +142,23 @@ test('練習沿用熟練度規則預設提示，並可用 ? 手動切換彩色�
   }
   await expect(page.locator('.character-row [aria-current]')).toHaveText('昌')
   await expect(page.locator('.glyph-figure')).toHaveCount(0)
-  await page.keyboard.press('?')
-  await expect(page.locator('.code-panel .glyph-figure')).toBeVisible()
-  await expect(page.getByRole('button', { name: /提示/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('.hint-level [data-on]')).toHaveCount(1)
+  // ? climbs one rung at a time: code length, then the coloured parts without their keys.
   await page.keyboard.press('?')
   await expect(page.locator('.glyph-figure')).toHaveCount(0)
+  await expect(page.locator('.code-cells.plain .code-cell')).toHaveCount(2)
+  await page.keyboard.press('?')
+  await expect(page.locator('.code-panel .glyph-figure')).toBeVisible()
+  await expect(page.locator('.code-cell')).toHaveText([/①\s*日\s*？/, /②\s*日\s*？/])
+  await expect(page.getByRole('button', { name: /提示/ })).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('?')
+  await expect(page.locator('.root-keyboard .suggested')).toHaveCount(0)
+  await expect(page.locator('.code-cell')).toHaveText([/①\s*日\s*A/, /②\s*日\s*？/])
+  await page.keyboard.press('?')
+  await expect(page.locator('.code-cell')).toHaveText([/①\s*日\s*A/, /②\s*日\s*A/])
+  await page.keyboard.press('?')
+  await expect(page.locator('.glyph-figure')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /提示/ })).toHaveAttribute('aria-pressed', 'false')
 })
 
 for (const [width, height] of [

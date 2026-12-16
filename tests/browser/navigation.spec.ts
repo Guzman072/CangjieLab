@@ -7,7 +7,7 @@ test('首頁依序開啟四階段與鍵盤操作課程', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: '倉頡課程', level: 1 })).toBeVisible()
   // The first screen holds the continue entry, the four stage rows and their progress.
-  await expect(page.getByRole('link', { name: /進入本課/ })).toBeInViewport()
+  await expect(page.getByRole('link', { name: /開始今天的練習/ })).toBeInViewport()
   await expect(page.locator('.stage-row')).toHaveCount(4)
   for (const row of await page.locator('.stage-row').all()) await expect(row).toBeInViewport()
   await expect(page.locator('.stage-row').first()).toContainText('0 / 31 課')
@@ -80,6 +80,27 @@ test('文章分類、混合字元與自訂文章中斷後復原', async ({ page 
   await page.keyboard.type('ab ')
   await expect(page.locator('.character-row [aria-current]')).toHaveText('好')
   await page.keyboard.press('Escape')
+  await expect(page.getByRole('heading', { name: '練習已暫停' })).toBeVisible()
+  // The answer is written to IndexedDB after the screen updates; a reload before the
+  // transaction commits would abort it, so wait for the stored answer like a real pause would.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise<number>((resolve, reject) => {
+            const req = indexedDB.open('cangjielab-public')
+            req.onerror = () => reject(req.error)
+            req.onsuccess = () => {
+              const count = req.result.transaction('responses').objectStore('responses').count()
+              count.onsuccess = () => {
+                req.result.close()
+                resolve(count.result)
+              }
+            }
+          }),
+      ),
+    )
+    .toBe(1)
   await page.reload()
   await expect(page.getByRole('heading', { name: '練習已暫停' })).toBeVisible()
   await page.keyboard.press('Enter')

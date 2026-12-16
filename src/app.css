@@ -295,3 +295,10 @@ main :where(a:not(.button):not(.course-tile)) { color: var(--accent) }
 .practice-area { border: 1px solid var(--line); padding: 10px }
 .character-row { border: 1px solid var(--line); background: var(--portal-board) }
 .character-row .current { background: var(--new); box-shadow: none; color: var(--new-ink) }
+
+/* Home: one-line mental model and a primary start button that does not look disabled. */
+.model-example { font-size: 1.05rem; margin-top: 6px }
+.model-example .model-glyph { font-family: var(--serif); font-size: 1.6rem; font-weight: 700 }
+.model-example .part-1 { color: var(--part-1); font-weight: 700 }
+.model-example .part-2 { color: var(--part-2); font-weight: 700 }
+.continue-panel .button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700 }

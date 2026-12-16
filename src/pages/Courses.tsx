@@ -37,29 +37,41 @@ const practised = (stats: StageStats, list: Lesson[]) => list.filter((l) => stat
 export function Home({ stats }: { stats: StageStats }) {
   const next = lessons.find((lesson) => !stats[lesson.id]) || lessons[0]
   const completed = practised(stats, lessons)
+  const stageList = next ? stageLessons(next.stage) : []
   return (
     <>
       <header className="page-heading">
         <h1>倉頡課程</h1>
-        <p>第五代倉頡，依四個階段循序學習；也可自由選課。</p>
+        <p>
+          倉頡把每個字拆成幾個部件，每個部件對應一個英文字母鍵。先記住 24
+          個字根鍵，常用字就能自己拼出來。
+        </p>
+        <p className="model-example" aria-label="例：明由日和月組成，打 A B">
+          <span className="model-glyph">明</span> ＝ <span className="part-1">日 A</span> ＋{' '}
+          <span className="part-2">月 B</span>
+        </p>
       </header>
       {next && (
         <section className="continue-panel" aria-labelledby="continue-title">
           <div className="continue-copy">
             <p className="meta">
-              {completed ? '繼續學習' : '從這裡開始'} · {stageName(next.stage)} · 第{' '}
-              {numberLabel(lessonNumber(next))} 課
+              {completed ? '今天繼續' : '今天從這裡開始'} · {stageName(next.stage)} · 第{' '}
+              {numberLabel(lessonNumber(next))} 課 · 約 5 分鐘
             </p>
             <h2 id="continue-title">{next.title}</h2>
             <p>{next.objective}</p>
           </div>
-          <a className="button" href={lessonUrl(next)}>
-            進入本課 <span aria-hidden="true">→</span>
+          <a className="button primary" href={lessonUrl(next)}>
+            開始今天的練習
           </a>
           <div className="overall-progress">
-            <progress max={lessons.length || 1} value={completed} aria-label="已練習課程比例" />
+            <progress
+              max={stageList.length || 1}
+              value={practised(stats, stageList)}
+              aria-label="本階段已練習課程比例"
+            />
             <span>
-              已練習 {completed} / {lessons.length} 課
+              {stageName(next.stage)}：已練習 {practised(stats, stageList)} / {stageList.length} 課
             </span>
           </div>
         </section>

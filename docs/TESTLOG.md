@@ -135,3 +135,34 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 |npx playwright test（Chromium 1243，以 executablePath 指向預裝瀏覽器，本機 Wrangler 4180 埠）|29/29 通過；易變的三項（handbook、decomposition、privacy）連跑三次皆過。|
 |npm run security|通過。|
 |未執行|npm run audit、deploy:check（雲端網路擋 workers.cloudflare.com）、Windows 與實體輸入法實測。|
+## 2026-12-15 · 概念原型（Claude Code，Linux 雲端容器）
+
+|類別|內容|
+|---|---|
+|實跑|Playwright Chromium（容器內建）1366×650 與 390×844：首頁、練習（正確、錯鍵、Space 送出）、結果、字根地圖、查碼、指南截圖，無 console／page error。自動連打三回合全對：獨立答對 6→12，首頁顯示已會 2／24，第 2 站解鎖。深色模式截圖。|
+|代理評審|設計師代理以 Playwright 實操淺色、深色、720px；無障礙代理以手算對比（±0.05），未實機跑讀屏。|
+|未執行|npm run data:check、npm test、lint、e2e：應用程式原始碼與 data/ 未改。Windows、Safari、實體輸入法、螢幕閱讀器未測。|
+
+## 2026-12-15 · 練習頁錯鍵說明與首頁（Claude Code，Linux 雲端容器，Node 22.23.5，Chromium 1243）
+
+|類別|內容|
+|---|---|
+|實跑|data:check 通過；npm test 25/25；tsc、eslint 通過；npm run build 通過；Playwright 32 項中 31 通過（含新增 2 項：錯鍵說明與測驗隔離、中文輸入法提醒）。|
+|失敗|navigation「文章分類、混合字元與自訂文章中斷後復原」在未改動的基線同樣失敗（找不到「練習已暫停」），與本次變更無關，待查。|
+|備註|容器的 Node 為 22（.nvmrc 要求 24）；Playwright 以暫時設定指定 /opt/pw-browsers 的 Chromium，未提交。Windows、實體輸入法未測。|
+
+## 2026-12-15 · 五階提示階梯（Claude Code，Linux 雲端容器，Node 22.23.5，Chromium 1243）
+
+|類別|內容|
+|---|---|
+|實跑|tsc、eslint 通過；npm test 27/27（新增提示階層與紀錄驗證 2 項）；build 通過；Playwright 32/32 全數通過（前一輪失敗的文章復原測試本輪通過，未改動相關程式，原因未查明）。截圖已依新介面重產。|
+|未執行|Windows 本機、實體輸入法、螢幕閱讀器。Ubuntu／Windows 以 PR 的 GitHub Actions 為準。|
+
+## 2026-12-15 · 文章復原測試時好時壞的原因（Claude Code，Linux 雲端容器，Node 22.23.5，Chromium 1243）
+
+|類別|內容|
+|---|---|
+|原因|PR 2 的 Ubuntu CI 在「文章分類、混合字元與自訂文章中斷後復原」失敗。畫面先更新、答案稍後才寫入 IndexedDB；測試按 Esc 後立刻 reload，未提交的寫入交易被中止，重開後回到第 1 字「明」。基線同樣會發生，與本 PR 的功能變更無關。|
+|修正|測試在 reload 前先確認「練習已暫停」出現，並等 IndexedDB responses 存到 1 筆答案。應用程式未改。|
+|實跑|修正前：全套連跑 3 次有 1 次失敗、單項連跑 12 次 4–5 次失敗。修正後：Playwright 全套 32 項連跑 4 次共 128/128 通過；npm test 27/27；eslint 通過。|
+|未執行|Windows 本機、實體輸入法。Ubuntu 以 PR 的 GitHub Actions 為準。|
