@@ -41,6 +41,7 @@ export function GlyphFigure({
         ))}
         {entry.parts.map((part, i) => (
           <g key={i} className={'part part-' + (i + 1)} data-part={i + 1} data-phase={phase(i)}>
+            <title>{part.label + ' ' + part.key.toUpperCase()}</title>
             {part.strokes.map((s) => (
               <path key={s} d={entry.strokes[s]} />
             ))}
@@ -55,8 +56,13 @@ export function PartLegend({ entry }: { entry: Decomposition }) {
   return (
     <span className="part-legend">
       {entry.parts.map((part, i) => (
-        <span key={i} className={'part-chip part-' + (i + 1)}>
-          {circled[i]} {part.label} <b>{part.key.toUpperCase()}</b>
+        <span
+          key={i}
+          className={'part-chip part-' + (i + 1)}
+          tabIndex={0}
+          data-tip={part.label + ' ' + part.key.toUpperCase()}
+        >
+          {part.label}
         </span>
       ))}
       {entry.omitted.length > 0 && <span className="part-chip part-omit">灰色：省略</span>}

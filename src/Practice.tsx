@@ -167,10 +167,9 @@ function CodePanel({
     <div className={'code-panel' + (entry ? ' has-figure' : '')}>
       {entry && <GlyphFigure entry={entry} state={state} />}
       <div className="answer-bar">
-        <div className="code-status">
-          <small>輸入碼</small> <output>{typed || '＿'}</output>
-          <small>{status}</small>
-        </div>
+        <output className="sr-only">
+          {'輸入碼 ' + (typed || '尚未輸入') + '，' + status}
+        </output>
         {entry ? (
           <ol className="code-cells" aria-label={'取碼格：' + entry.structure}>
             {entry.parts.map((part, i) => (
@@ -321,7 +320,9 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
   }
   const keys =
     keysOverride ??
-    (prefs.keyboard === 'auto' ? suggested && mode !== 'exam' : prefs.keyboard === 'on')
+    (prefs.keyboard === 'auto'
+      ? mode !== 'exam' && (lesson.stage <= 2 || suggested)
+      : prefs.keyboard === 'on')
   function start() {
     if (!round?.queue.length) return
     since.current = performance.now()

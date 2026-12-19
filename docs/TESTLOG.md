@@ -166,3 +166,11 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 |修正|測試在 reload 前先確認「練習已暫停」出現，並等 IndexedDB responses 存到 1 筆答案。應用程式未改。|
 |實跑|修正前：全套連跑 3 次有 1 次失敗、單項連跑 12 次 4–5 次失敗。修正後：Playwright 全套 32 項連跑 4 次共 128/128 通過；npm test 27/27；eslint 通過。|
 |未執行|Windows 本機、實體輸入法。Ubuntu 以 PR 的 GitHub Actions 為準。|
+
+## 2026-12-19 · 簡化練習頁提示與加大鍵盤（Claude Code，Linux 雲端容器，Chromium 1243，分支 claude/project-thread-60jzzh）
+
+|類別|內容|
+|---|---|
+|變更|字碼提示預設改為關閉（`hints: off`）；移除「輸入碼／目前第 N 碼」顯示（改為螢幕閱讀器專用）；初階（stage ≤ 2）或需加強的題目自動顯示鍵盤；鍵盤依容器寬度與視窗高度加大且不超出；介紹頁彩色字根只在滑鼠移上或鍵盤聚焦時顯示中文與英文碼。|
+|實跑|tsc、eslint、npm test 通過；Playwright 32/32 通過（測試改用 localStorage 開啟 auto 提示來驗證提示階梯）。1366×650、1280×600、390×800 截圖目視確認鍵盤完整在視窗內。|
+|未執行|Windows 本機、Ubuntu CI、實體輸入法。截圖 artifacts 未重產。|

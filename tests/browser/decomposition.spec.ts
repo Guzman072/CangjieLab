@@ -3,6 +3,8 @@ import { mkdir } from 'node:fs/promises'
 
 // Article practice runs on a fixed order, so it gives deterministic coloured-hint checks.
 async function article(page: Page, text: string) {
+  // Hints are off by default; these checks cover the automatic hint ladder.
+  await page.addInitScript(() => localStorage.setItem('cangjielab-settings', '{"hints":"auto"}'))
   await page.goto('/#/articles/custom')
   await page.getByRole('textbox', { name: /貼上要練習/ }).fill(text)
   await page.getByRole('button', { name: '開始文章練習' }).click()
@@ -40,7 +42,7 @@ test('昌 AA：同色對應、第二碼切換、退格、錯誤前綴、異碼�
   await expect(part(page, 1)).toHaveAttribute('data-phase', 'done')
   await expect(part(page, 2)).toHaveAttribute('data-phase', 'active')
   await expect(cell(page, 2)).toHaveAttribute('data-phase', 'active')
-  await expect(page.locator('.code-status')).toContainText('目前第 2 碼')
+  await expect(page.locator('.code-panel output')).toContainText('目前第 2 碼')
   await page.screenshot({ path: 'artifacts/screenshots/decomposition-chang-second.png' })
   await page.keyboard.press('Backspace')
   await expect(part(page, 1)).toHaveAttribute('data-phase', 'active')

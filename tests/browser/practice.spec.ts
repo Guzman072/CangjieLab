@@ -57,12 +57,13 @@ test('單鍵字根也要按空白鍵才送出', async ({ page }) => {
   const before = await page.locator('.character-row .current').innerText()
   await page.keyboard.press('z')
   await expect(page.locator('.progress-line')).toContainText('0 /')
-  await expect(page.locator('.code-status output')).toHaveText('Z')
+  await expect(page.locator('.code-panel output')).toContainText('輸入碼 Z')
   await expect(page.locator('.character-row .current')).toHaveText(before)
   await page.keyboard.press('Space')
   await expect(page.locator('.progress-line')).toContainText('1 /')
 })
 test('多碼可修正並以空白送出，接受字典異碼', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('cangjielab-settings', '{"hints":"auto"}'))
   await begin(page, '/#/practice/aux-a-2')
   // Glyphs without a reviewed decomposition keep the original text hint.
   await expect(page.locator('.glyph-figure')).toHaveCount(0)
