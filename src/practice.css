@@ -630,3 +630,90 @@
 .root-keyboard .backspace {
   font-size: 1.2rem;
 }
+
+/* 倉頡練習簿外觀：灰底鍵盤板、白色圓角鍵、藍色強調、圓角字格。 */
+.practice-area .root-keyboard {
+  background: color-mix(in srgb, var(--ink) 14%, var(--surface));
+  border-radius: 14px;
+  padding: 12px 10px;
+  border: 2px solid color-mix(in srgb, var(--ink) 30%, var(--surface));
+  gap: 6px;
+  box-sizing: border-box;
+}
+.practice-area .root-keyboard > div {
+  gap: 6px;
+}
+.practice-area .root-keyboard button {
+  border-radius: 8px;
+  background: var(--surface);
+  border: 2px solid color-mix(in srgb, var(--ink) 45%, var(--surface));
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 35%, var(--surface));
+  color: var(--ink);
+  width: min(calc((100cqw - 20px - 4px - 54px) / 10), 100px);
+  font-size: min(clamp(1.2rem, 4.2vh, 2rem), 5.8cqw);
+}
+.practice-area .root-keyboard button small {
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+.practice-area .root-keyboard .suggested,
+.practice-area .root-keyboard .missed {
+  background: #1f5fae;
+  border-color: #1f5fae;
+  color: #fff;
+}
+.practice-area .root-keyboard .suggested small,
+.practice-area .root-keyboard .missed small {
+  color: #fff;
+}
+.practice-area .root-keyboard .missed {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+.practice-area .root-keyboard button:active {
+  background: #1f5fae;
+  color: #fff;
+}
+.practice-area .root-keyboard .space {
+  width: 55%;
+  background: #1f5fae;
+  border-color: #1f5fae;
+  color: #fff;
+}
+.practice-area .character-row {
+  border: 0;
+  background: transparent;
+}
+.practice-area .character-row > span {
+  border-radius: 10px;
+  border-width: 2px;
+}
+.practice-area .character-row .current {
+  background: transparent;
+  color: var(--ink);
+  border-color: transparent;
+  box-shadow: inset 0 -4px #1f5fae;
+  border-radius: 0;
+}
+.practice-area .code-cell {
+  border-radius: 8px;
+}
+.practice-area .root-keyboard .space {
+  font-size: 1rem;
+  height: clamp(28px, 5vh, 44px);
+}
+.practice-area .root-keyboard {
+  padding: 8px 10px;
+  gap: 5px;
+}
+.practice-area .root-keyboard > div {
+  gap: 5px;
+}
+@media (max-height: 700px) {
+  .practice-area .root-keyboard button {
+    height: clamp(36px, 6.4vh, 46px);
+    font-size: 1.2rem;
+    padding-top: 3px;
+  }
+}
