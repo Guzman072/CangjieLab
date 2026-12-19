@@ -1,3 +1,11 @@
+# 交接 · 2026-12-19（Claude Code，修正錯誤倉頡字碼）
+
+- 分支 `claude/project-thread-n9r90v`。使用者回報「賺」顯示 BCCMC / BCHHC / BCTXC，正確只有 BCTXC。
+- 原因：上游 Cangjie5_TC.txt 另列「兼」的替代部件拼法（cmxc、hhtc 等）造成的多餘字碼，轉換時全部保留。核心字有 438 個含不被 Rime 碼表認可的字碼（的、沒、真、開、所、機、差、幾⋯）。
+- 修正：`scripts/data-convert.py` 只保留 Rime 碼表也列出的字碼（兩者無交集時退回上游），重生 `data/dictionary.json`、`coverage.json`（核心多碼 656→258）及指紋。「毋」的輔形例字由 Wj 改為 Wjh（Rime 與上游皆有此碼）。
+- 本容器無法連 language.moe.gov.tw，無法完整重跑 data:rebuild；dictionary.json 以相同過濾邏輯對現有檔案套用。完整重跑待有網路時確認輸出一致。
+- 下一步：使用者再測，如仍有錯字碼請提供字；Rime 單碼與教材不同時（如「的」Rime 另有 x）需查教材來源。
+
 # 交接 · 2026-12-15（Claude Code，介面改為早期教學網風格）
 
 - 使用者在四種風格比較（練習簿、早期教學網、習字帖、黑板）中選定 B「早期教學網」。只改 `src/app.css`：主題色票改寫，並在檔尾加一段元件規則。

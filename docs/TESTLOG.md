@@ -166,3 +166,11 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 |修正|測試在 reload 前先確認「練習已暫停」出現，並等 IndexedDB responses 存到 1 筆答案。應用程式未改。|
 |實跑|修正前：全套連跑 3 次有 1 次失敗、單項連跑 12 次 4–5 次失敗。修正後：Playwright 全套 32 項連跑 4 次共 128/128 通過；npm test 27/27；eslint 通過。|
 |未執行|Windows 本機、實體輸入法。Ubuntu 以 PR 的 GitHub Actions 為準。|
+
+## 2026-12-19 · 修正多餘倉頡字碼（Claude Code，Linux 雲端容器，Node 22.23.5）
+
+|類別|內容|
+|---|---|
+|實跑|`npm run data:check` 通過；`npm test` 27/27；`npx tsc --noEmit` 無錯誤。賺=bctxc、兼=txc、的=hapi。|
+|模擬|dictionary.json 由現有檔案套用與 data-convert.py 相同的過濾，非完整重建。|
+|未執行|data:rebuild（MOE 網域被容器網路擋下）、Playwright e2e、lint、build。|
