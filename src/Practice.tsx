@@ -167,9 +167,7 @@ function CodePanel({
     <div className={'code-panel' + (entry ? ' has-figure' : '')}>
       {entry && <GlyphFigure entry={entry} state={state} />}
       <div className="answer-bar">
-        <output className="sr-only">
-          {'輸入碼 ' + (typed || '尚未輸入') + '，' + status}
-        </output>
+        <output className="sr-only">{'輸入碼 ' + (typed || '尚未輸入') + '，' + status}</output>
         {entry ? (
           <ol className="code-cells" aria-label={'取碼格：' + entry.structure}>
             {entry.parts.map((part, i) => (
@@ -187,7 +185,7 @@ function CodePanel({
           <ol className="code-cells plain" aria-hidden="true">
             {Array.from(typed, (ch, i) => (
               <li key={i} className="code-cell" data-phase={i === bad ? 'wrong' : 'done'}>
-                <b>{ch}</b>
+                <b>{labels[ch] ?? '＊'}</b>
               </li>
             ))}
             {bad < 0 && level >= 1
@@ -432,6 +430,13 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
       update(next)
       save(next)
     }
+  }
+  function backspace() {
+    const r = latest.current
+    if (phase !== 'active' || !r) return
+    const next = { ...tick(r), buffer: r.buffer.slice(0, -1) }
+    update(next)
+    save(next)
   }
   const compose = useRef(false)
   // The system IME or Caps Lock can swallow or change letters; say so instead of looking broken.
@@ -816,6 +821,19 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
                           {mode === 'exam' ? '' : (labels[k] ?? '＊')}
                         </button>
                       ))}
+                      {row === 'zxcvbnm' && (
+                        <button
+                          tabIndex={-1}
+                          className="backspace"
+                          aria-label="退格"
+                          onClick={() => {
+                            backspace()
+                            focus()
+                          }}
+                        >
+                          ⌫
+                        </button>
+                      )}
                     </div>
                   ))}
                   {item && (

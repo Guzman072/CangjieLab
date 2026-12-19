@@ -77,13 +77,11 @@ test('私人專區在瀏覽器本機審查與加密保存，完成同意後同�
       },
     },
   ]
-  await page
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: 'conversations.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(raw)),
-    })
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'conversations.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(raw)),
+  })
   await page.getByRole('button', { name: '分析並預覽' }).click()
   const review = page.getByRole('group', { name: /逐項審查/ })
   await expect(review).not.toContainText('秋葉')
