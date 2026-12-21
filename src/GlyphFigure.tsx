@@ -1,5 +1,12 @@
 import type { Decomposition, HintState } from './decomposition'
 
+export const rootNames: Record<string, string> = Object.fromEntries(
+  Array.from('abcdefghijklmnopqrstuvwxy', (key, i) => [
+    key,
+    '日月金木水火土竹戈十大中一弓人心手口尸廿山女田難卜'[i],
+  ]),
+)
+
 const circled = '①②③④⑤'
 
 // Each coloured part uses the same --part-N colour in the glyph and in its code cell.
@@ -41,7 +48,6 @@ export function GlyphFigure({
         ))}
         {entry.parts.map((part, i) => (
           <g key={i} className={'part part-' + (i + 1)} data-part={i + 1} data-phase={phase(i)}>
-            <title>{part.label + ' ' + part.key.toUpperCase()}</title>
             {part.strokes.map((s) => (
               <path key={s} d={entry.strokes[s]} />
             ))}
@@ -52,20 +58,18 @@ export function GlyphFigure({
   )
 }
 
-export function PartLegend({ entry }: { entry: Decomposition }) {
+// The bubble a coloured example opens on hover or focus: the roots, then their letters.
+export function PartTip({ entry }: { entry: Decomposition }) {
+  const row = (text: (part: Decomposition['parts'][number]) => string) =>
+    entry.parts.map((part, i) => (
+      <span key={i} className={'part-' + (i + 1)}>
+        {text(part)}
+      </span>
+    ))
   return (
-    <span className="part-legend">
-      {entry.parts.map((part, i) => (
-        <span
-          key={i}
-          className={'part-chip part-' + (i + 1)}
-          tabIndex={0}
-          data-tip={part.label + ' ' + part.key.toUpperCase()}
-        >
-          {part.label}
-        </span>
-      ))}
-      {entry.omitted.length > 0 && <span className="part-chip part-omit">灰色：省略</span>}
+    <span className="part-tip">
+      <span className="part-tip-roots">{row((part) => rootNames[part.key] ?? part.label)}</span>
+      <span className="part-tip-keys">{row((part) => part.key.toUpperCase())}</span>
     </span>
   )
 }

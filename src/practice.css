@@ -267,16 +267,6 @@
 .code-hint[data-state='variant'] {
   color: var(--accent);
 }
-.part-legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.2rem 0.6rem;
-  font-size: 0.85rem;
-}
-.part-legend b {
-  font-family: var(--mono);
-}
 .ime-input {
   width: 7em;
   font: 600 1.4rem/1.3 var(--serif);
@@ -568,31 +558,39 @@
   color: var(--accent-ink);
   border-color: var(--accent);
 }
-/* Intro page: coloured parts show their Chinese label and key code only on hover or focus. */
-.part-chip {
+/* Lesson page: a coloured example shows its roots and letters only on hover or focus. */
+.lesson-examples .has-figure {
   position: relative;
+  align-content: center;
   cursor: help;
-  font-weight: 700;
 }
-.part-chip::after {
-  content: attr(data-tip);
+.part-tip {
   position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
   left: 50%;
-  bottom: 100%;
   transform: translateX(-50%);
-  padding: 2px 8px;
-  white-space: nowrap;
-  font: 600 0.8rem var(--sans);
-  color: var(--ink);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 14px;
   background: var(--surface);
   border: 1px solid var(--line);
-  opacity: 0;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
+  white-space: nowrap;
+  visibility: hidden;
   pointer-events: none;
-  z-index: 2;
 }
-.part-chip:hover::after,
-.part-chip:focus-visible::after {
-  opacity: 1;
+.has-figure:hover .part-tip,
+.has-figure:focus .part-tip {
+  visibility: visible;
+}
+.part-tip-roots {
+  font-size: 1.35rem;
+}
+.part-tip-keys {
+  font: 700 1rem var(--mono);
 }
 .sr-only {
   position: absolute;
@@ -649,7 +647,7 @@
   border: 2px solid color-mix(in srgb, var(--ink) 45%, var(--surface));
   box-shadow: 0 3px 0 color-mix(in srgb, var(--ink) 35%, var(--surface));
   color: var(--ink);
-  width: min(calc((100cqw - 20px - 4px - 54px) / 10), 100px);
+  width: min(calc((100cqw - 45px) / 10), 100px);
   font-size: min(clamp(1.2rem, 4.2vh, 2rem), 5.8cqw);
 }
 .practice-area .root-keyboard button small {

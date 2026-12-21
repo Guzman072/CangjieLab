@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { lessons, type Item, type Lesson } from '../curriculum'
 import { decompositionFor, decompositionSources, glyphForm } from '../decomposition'
-import { GlyphFigure, PartLegend } from '../GlyphFigure'
+import { GlyphFigure, PartTip, rootNames } from '../GlyphFigure'
 import { stars } from '../learning'
 import {
   lessonNumber,
@@ -13,13 +13,6 @@ import {
   stages,
   type StageStats,
 } from './catalog'
-
-const rootNames: Record<string, string> = Object.fromEntries(
-  Array.from('abcdefghijklmnopqrstuvwxy', (key, i) => [
-    key,
-    '日月金木水火土竹戈十大中一弓人心手口尸廿山女田難卜'[i],
-  ]),
-)
 
 // Codes beginning with X are compatibility forms; show them only when nothing else exists.
 const shown = (codes: string[]) => {
@@ -266,16 +259,16 @@ function KeyboardMap({ lesson, focus }: { lesson: Lesson; focus: string[] }) {
 
 function Example({ item }: { item: Item }) {
   const entry = decompositionFor(item.glyph, item.codes)
+  if (entry)
+    return (
+      <li className="has-figure" tabIndex={0}>
+        <GlyphFigure entry={entry} size="small" />
+        <PartTip entry={entry} />
+      </li>
+    )
   return (
-    <li className={entry ? 'has-figure' : undefined}>
-      {entry ? (
-        <>
-          <GlyphFigure entry={entry} size="small" />
-          <PartLegend entry={entry} />
-        </>
-      ) : (
-        <span className="sample-glyph">{item.glyph}</span>
-      )}
+    <li>
+      <span className="sample-glyph">{item.glyph}</span>
       <kbd>{shown(item.codes)}</kbd>
     </li>
   )
@@ -354,7 +347,8 @@ export function LessonPage({ lesson, stats }: { lesson: Lesson; stats: StageStat
         </div>
         {coloured && (
           <p className="figure-source">
-            彩色拆字：{glyphForm.name}，同色表示同一個取碼部位，灰色為省略部分。規則出處：
+            彩色拆字：{glyphForm.name}
+            ，同色表示同一個取碼部位，灰色為省略部分；滑鼠移到彩色字上會顯示字根與字母。規則出處：
             <a href={decompositionSources['cj5-rules'].url} target="_blank" rel="noreferrer">
               倉頡之友〈倉頡取碼規則及方法〉
             </a>

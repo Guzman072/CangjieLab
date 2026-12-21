@@ -41,6 +41,13 @@ test('首頁依序開啟四階段與鍵盤操作課程', async ({ page }) => {
   await expect(page.locator('.keymap .keycap')).toHaveCount(26)
   await expect(page.locator('.lesson-examples li')).toHaveCount(7)
   await expect(page.locator('.lesson-examples .glyph-figure')).toHaveCount(3)
+  // Roots and letters of a coloured example stay hidden until it is hovered.
+  const coloured = page.locator('.lesson-examples .has-figure').first()
+  await expect(coloured.locator('kbd')).toHaveCount(0)
+  await expect(coloured.locator('.part-tip')).toBeHidden()
+  await coloured.hover()
+  await expect(coloured.locator('.part-tip')).toBeVisible()
+  await expect(coloured.locator('.part-tip-keys')).toHaveText(/^[A-Y]+$/)
   await expect(page.locator('.figure-source')).toContainText('倉頡取碼規則及方法')
   const illustration = page.locator('.split-diagram img')
   await expect(illustration).toBeVisible()

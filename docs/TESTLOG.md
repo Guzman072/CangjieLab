@@ -174,3 +174,11 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 |變更|字碼提示預設改為關閉（`hints: off`）；移除「輸入碼／目前第 N 碼」顯示（改為螢幕閱讀器專用）；初階（stage ≤ 2）或需加強的題目自動顯示鍵盤；鍵盤依容器寬度與視窗高度加大且不超出；介紹頁彩色字根只在滑鼠移上或鍵盤聚焦時顯示中文與英文碼。|
 |實跑|tsc、eslint、npm test 通過；Playwright 32/32 通過（測試改用 localStorage 開啟 auto 提示來驗證提示階梯）。1366×650、1280×600、390×800 截圖目視確認鍵盤完整在視窗內。|
 |未執行|Windows 本機、Ubuntu CI、實體輸入法。截圖 artifacts 未重產。|
+
+## 2026-12-21 · 練習簿外觀與彩色例字氣泡（Claude Code，Linux 雲端容器，Chromium 1243，分支 claude/project-thread-60jzzh）
+
+|類別|內容|
+|---|---|
+|實跑|build（含 tsc）、eslint、npm test 27/27、data:check、security、npm audit 通過；Playwright 32/32（課程頁新增氣泡隱藏與顯示的檢查）。1920×1080、1366×650、1280×600、390×800 量測鍵盤皆在視窗內。|
+|過程失敗|淺藍底白字的空白鍵未通過對比檢查，改用 #1f5fae；加大鍵盤曾讓 1280×600 超出畫面，縮小按鍵高度後通過。|
+|未執行|deploy:check 的 wrangler dry run、Windows 本機、實體輸入法、GitHub Actions。|
