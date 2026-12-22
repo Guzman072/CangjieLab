@@ -202,7 +202,7 @@ function CodePanel({
           </ol>
         )}
         <p className="code-hint" data-state={hintState_}>
-          {note ?? (entry ? entry.structure + '　·　同色對應字形與取碼格' : '')}
+          {note ?? (entry ? entry.structure + '，同色對應字形與取碼格' : '')}
         </p>
       </div>
     </div>
@@ -528,7 +528,6 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
     >
       <header className="practice-heading">
         <div>
-          <small>{modeName[mode]}</small>
           <h1>{lesson.title}</h1>
         </div>
         {phase === 'active' ? (
@@ -622,7 +621,7 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
               {index} / {count} 題
             </span>
             <progress aria-label="本次完成題數" max={count || 1} value={index} />
-            <span>{index ? Math.round(accuracy(round.answers)) + '%' : '待作答'}</span>
+            {index > 0 && <span>正確率 {Math.round(accuracy(round.answers))}%</span>}
           </div>
           {phase !== 'active' ? (
             <section className="practice-intro">
@@ -631,7 +630,7 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
               <p>
                 {ime
                   ? '以系統的中文輸入法逐字送出，標點、數字與空白會略過。'
-                  : '字根單鍵即判。漢字輸入字碼後按空白鍵送出。'}
+                  : '每題輸入字碼後，按空白鍵送出。'}
               </p>
               {mode === 'article' && (
                 <fieldset className="input-mode">
@@ -708,7 +707,7 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
                       }}
                     />
                   </label>
-                  <span>以系統倉頡輸入法逐字送出　·　標點略過　·　Esc 暫停</span>
+                  <span>以系統倉頡輸入法逐字送出，標點略過</span>
                 </div>
               ) : (
                 item && (
@@ -722,7 +721,7 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
                           : item.id.startsWith('root:')
                             ? '字根鍵位'
                             : '整字取碼'}
-                      {'　·　空白鍵送出　·　Backspace 修正'}
+                      {!keys && '，按空白鍵送出，Backspace 修正'}
                     </p>
                     <CodePanel
                       item={item}
@@ -831,7 +830,9 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
                             focus()
                           }}
                         >
-                          ⌫
+                          <svg viewBox="0 0 28 20" aria-hidden="true">
+                            <path d="M9 2h17v16H9L2 10zM13 6.5l7 7M20 6.5l-7 7" />
+                          </svg>
                         </button>
                       )}
                     </div>

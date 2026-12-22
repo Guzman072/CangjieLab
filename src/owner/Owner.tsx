@@ -104,7 +104,7 @@ function StudyHistory({ events }: { events: StudyEvent[] }) {
           <ul>
             {[...courses].slice(0, limit).map(([id, title]) => (
               <li key={id}>
-                {title} · {stats[id].attempts} 次 · 最佳 {Math.round(stats[id].best)}%
+                {title}：{stats[id].attempts} 次，最佳 {Math.round(stats[id].best)}%
               </li>
             ))}
           </ul>
@@ -118,8 +118,8 @@ function StudyHistory({ events }: { events: StudyEvent[] }) {
           <ul>
             {mistakes.slice(0, limit).map((c) => (
               <li key={c.item.id}>
-                {c.item.glyph} · {c.item.codes.join(' / ')} · 錯 {c.errors} 次
-                {c.manual ? ' · 已收藏' : ''}
+                {c.item.glyph}　{c.item.codes.join(' / ')}　錯 {c.errors} 次
+                {c.manual ? '，已收藏' : ''}
               </li>
             ))}
           </ul>
@@ -133,7 +133,8 @@ function StudyHistory({ events }: { events: StudyEvent[] }) {
           <ul>
             {sessions.slice(0, limit).map((e) => (
               <li key={e.id}>
-                {new Date(e.at).toLocaleDateString('zh-TW')} · {e.payload.title} ·{' '}
+                {new Date(e.at).toLocaleDateString('zh-TW')}　{e.payload.title}
+                {'　'}
                 {Math.round(accuracy(e.payload.answers))}%
               </li>
             ))}
@@ -395,7 +396,7 @@ function Desk({
                             setSelected(next)
                           }}
                         />
-                        {e.type} · {e.text}（{e.count} 次）
+                        {e.type}：{e.text}（{e.count} 次）
                       </label>
                     ))}
                   </div>
@@ -428,8 +429,9 @@ function Desk({
                 <ul>
                   {visible.map(({ record, share: shared }) => (
                     <li key={record.id}>
-                      {new Date(record.at).toLocaleDateString('zh-TW')} ·{' '}
-                      {record.payload.entries.length} 項 · {shared ? '可同步' : '僅本機'}{' '}
+                      {new Date(record.at).toLocaleDateString('zh-TW')}
+                      {'　'}
+                      {record.payload.entries.length} 項，{shared ? '可同步' : '僅本機'}{' '}
                       {deleting === record.id ? (
                         <>
                           <button onClick={() => void act(() => remove(record.id))}>

@@ -33,7 +33,7 @@ export default function Dictionary({ events }: { events: StudyEvent[] }) {
   return <>
     <header className="page-heading"><h1>字典查碼</h1><p>輸入漢字查看第五代倉頡碼，或用完整英文字碼反查漢字。</p></header>
     <section className="lookup"><label htmlFor="lookup">漢字或倉頡碼</label><input id="lookup" type="search" maxLength={100} autoComplete="off" value={query} onChange={event => change(event.target.value)} placeholder="例如：明、學、AB" />
-      {!query && <div className="examples"><span>試著查詢</span>{['明', '學', '水', 'AB'].map(value => <button key={value} onClick={() => change(value)}>{value}</button>)}</div>}
+      {!query && <div className="examples"><span>範例：</span>{['明', '學', '水', 'AB'].map(value => <button key={value} onClick={() => change(value)}>{value}</button>)}</div>}
     </section>
     <p className="reading-note" role="status">{notice || (query.trim() ? '找到 ' + found.length + ' 個字' : '共收錄 ' + all.length.toLocaleString('zh-TW') + ' 個字形')}</p>
     {found.length > 0 && <div className="dictionary-results">{found.slice(0,limit).map(([glyph, codes]) => {

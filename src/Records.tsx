@@ -141,9 +141,11 @@ export default function Records({ page, onReview }: Props) {
           <section>
             <h2>備份與還原</h2>
             <p>備份包含此瀏覽器的課程紀錄、文章逐字作答與收藏。匯入時會合併紀錄。</p>
-            <button onClick={() => void backup()}>下載學習備份</button>　
+            <p>
+              <button onClick={() => void backup()}>下載學習備份</button>
+            </p>
             <label>
-              匯入 JSON　
+              匯入備份檔（JSON）：
               <input
                 type="file"
                 accept=".json,application/json"
@@ -159,20 +161,29 @@ export default function Records({ page, onReview }: Props) {
         <p>讀取中…</p>
       ) : page === 'stats' ? (
         <>
-          <div className="stat-strip">
+          <dl className="stat-strip">
             <div>
-              <strong>{sessions.length}</strong>次練習
+              <dt>練習次數</dt>
+              <dd>
+                <strong>{sessions.length}</strong> 次
+              </dd>
             </div>
             <div>
-              <strong>{Math.round(accuracy(answers))}%</strong>整體正確率
+              <dt>整體正確率</dt>
+              <dd>
+                {answers.length ? <strong>{Math.round(accuracy(answers))}%</strong> : '尚無紀錄'}
+              </dd>
             </div>
             <div>
-              <strong>
-                {Math.round(sessions.reduce((sum, e) => sum + e.payload.elapsedMs, 0) / 60000)}
-              </strong>
-              分鐘
+              <dt>練習時間</dt>
+              <dd>
+                <strong>
+                  {Math.round(sessions.reduce((sum, e) => sum + e.payload.elapsedMs, 0) / 60000)}
+                </strong>{' '}
+                分鐘
+              </dd>
             </div>
-          </div>
+          </dl>
           <h2>階段進度</h2>
           {[1, 2, 3, 4].map((s, i) => {
             const group = lessons.filter((l) => l.stage === s),
@@ -197,12 +208,13 @@ export default function Records({ page, onReview }: Props) {
                   <div>
                     <b>{e.payload.title}</b>
                     <small>
-                      {localTime(e.at)} · {t(e.payload.mode)} ·{' '}
+                      {localTime(e.at)}　{t(e.payload.mode)}
+                      {'　'}
                       {Math.round(e.payload.elapsedMs / 1000)} 秒
                     </small>
                   </div>
                   <span>
-                    {Math.round(accuracy(e.payload.answers))}%　
+                    {Math.round(accuracy(e.payload.answers))}%{'　'}
                     {'★'.repeat(stars(accuracy(e.payload.answers)))}
                     {'☆'.repeat(3 - stars(accuracy(e.payload.answers)))}
                   </span>
@@ -257,7 +269,7 @@ export default function Records({ page, onReview }: Props) {
                       </b>
                       {c.item.prompt && <small>{c.item.prompt}</small>}
                       <small>
-                        累計錯 {c.errors} 次 · 已連續答對 {c.streak} 次
+                        累計錯 {c.errors} 次，已連續答對 {c.streak} 次
                       </small>
                     </div>
                     <button

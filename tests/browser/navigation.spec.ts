@@ -7,19 +7,18 @@ test('首頁依序開啟四階段與鍵盤操作課程', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: '倉頡課程', level: 1 })).toBeVisible()
   // The first screen holds the continue entry, the four stage rows and their progress.
-  await expect(page.getByRole('link', { name: /開始今天的練習/ })).toBeInViewport()
+  await expect(page.getByRole('link', { name: '開始第 1 課' })).toBeInViewport()
   await expect(page.locator('.stage-row')).toHaveCount(4)
   for (const row of await page.locator('.stage-row').all()) await expect(row).toBeInViewport()
   await expect(page.locator('.stage-row').first()).toContainText('0 / 31 課')
   await expect(page.locator('.specimen, .stage-card')).toHaveCount(0)
-  await expect(page.getByRole('progressbar')).toHaveAttribute('value', '0')
   await mkdir('artifacts/screenshots', { recursive: true })
   await page.screenshot({ path: 'artifacts/screenshots/home.png', fullPage: true })
   await page.getByRole('link', { name: '自訂文章' }).click()
   await expect(page.getByRole('textbox', { name: /貼上要練習/ })).toBeVisible()
   await page.getByRole('link', { name: '倉頡研習室', exact: true }).click()
   for (const index of [0, 1, 3]) {
-    await page.locator('.stage-row').nth(index).click()
+    await page.locator('.stage-row').nth(index).getByRole('link').click()
     await expect(page.locator('.course-tile').first()).toBeVisible()
     if (index === 3) {
       // Intermediate lessons are grouped per hundred characters; only the current group is open.
@@ -33,7 +32,7 @@ test('首頁依序開啟四階段與鍵盤操作課程', async ({ page }) => {
     }
     await page.getByRole('link', { name: '倉頡研習室', exact: true }).click()
   }
-  await page.locator('.stage-row').nth(2).click()
+  await page.locator('.stage-row').nth(2).getByRole('link').click()
   await expect(page).toHaveURL(/#\/courses\/3$/)
   await expect(page.getByRole('heading', { name: '漢字分割', exact: true })).toBeVisible()
   await page.locator('.course-tile').first().click()
@@ -72,7 +71,7 @@ test('文章分類、混合字元與自訂文章中斷後復原', async ({ page 
     await page.getByRole('button', { name: category, exact: true }).click()
     await expect(page.locator('.article-index button')).toHaveCount(2)
     await page.locator('.article-index button').last().click()
-    await expect(page.locator('.reading-pane .meta')).toHaveText(category)
+    await expect(page.locator('.reading-category')).toHaveText(category)
   }
   await page.getByRole('button', { name: '自訂文章', exact: true }).click()
   const draft = page.getByRole('textbox', { name: /貼上要練習/ })

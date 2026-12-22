@@ -6,7 +6,6 @@ import { stars } from '../learning'
 import {
   lessonNumber,
   lessonUrl,
-  numberLabel,
   sectionsOf,
   stageLessons,
   stageName,
@@ -23,72 +22,64 @@ const shown = (codes: string[]) => {
 function bestScore(stats: StageStats, id: string) {
   const record = stats[id]
   if (!record) return '尚未練習'
-  return stars(record.best) + ' 星 · ' + Math.floor(record.best * 10) / 10 + '%'
+  return stars(record.best) + ' 星（' + Math.floor(record.best * 10) / 10 + '%）'
 }
 const practised = (stats: StageStats, list: Lesson[]) => list.filter((l) => stats[l.id]).length
 
 export function Home({ stats }: { stats: StageStats }) {
   const next = lessons.find((lesson) => !stats[lesson.id]) || lessons[0]
   const completed = practised(stats, lessons)
-  const stageList = next ? stageLessons(next.stage) : []
   return (
     <>
       <header className="page-heading">
         <h1>倉頡課程</h1>
-        <p>
-          倉頡把每個字拆成幾個部件，每個部件對應一個英文字母鍵。先記住 24
-          個字根鍵，常用字就能自己拼出來。
-        </p>
+        <p>倉頡把每個字拆成幾個部件，每個部件對應一個英文字母鍵。先記住 24 個字根鍵，再學拆字。</p>
         <p className="model-example" aria-label="例：明由日和月組成，打 A B">
-          <span className="model-glyph">明</span> ＝ <span className="part-1">日 A</span> ＋{' '}
+          例：<span className="model-glyph">明</span> ＝ <span className="part-1">日 A</span> ＋{' '}
           <span className="part-2">月 B</span>
         </p>
       </header>
       {next && (
         <section className="continue-panel" aria-labelledby="continue-title">
-          <div className="continue-copy">
-            <p className="meta">
-              {completed ? '今天繼續' : '今天從這裡開始'} · {stageName(next.stage)} · 第{' '}
-              {numberLabel(lessonNumber(next))} 課 · 約 5 分鐘
-            </p>
-            <h2 id="continue-title">{next.title}</h2>
-            <p>{next.objective}</p>
-          </div>
+          <h2 id="continue-title">
+            {completed ? '接下來' : '第一次使用'}：第 {lessonNumber(next)} 課　{next.title}
+          </h2>
+          <p>{next.objective}</p>
           <a className="button primary" href={lessonUrl(next)}>
-            開始今天的練習
+            {completed ? '繼續' : '開始'}第 {lessonNumber(next)} 課
           </a>
-          <div className="overall-progress">
-            <progress
-              max={stageList.length || 1}
-              value={practised(stats, stageList)}
-              aria-label="本階段已練習課程比例"
-            />
-            <span>
-              {stageName(next.stage)}：已練習 {practised(stats, stageList)} / {stageList.length} 課
-            </span>
-          </div>
         </section>
       )}
       <section className="course-index" aria-labelledby="index-title">
         <h2 id="index-title">課程索引</h2>
-        <ol className="stage-index">
-          {stages.map((stage) => {
-            const list = stageLessons(stage.id)
-            return (
-              <li key={stage.id}>
-                <a className="stage-row" href={'#/courses/' + stage.id}>
-                  <strong>{stage.name}</strong>
-                  <span className="stage-summary">{stage.description}</span>
-                  <span className="stage-done">
+        <table className="stage-index">
+          <thead>
+            <tr>
+              <th scope="col">階段</th>
+              <th scope="col">內容</th>
+              <th scope="col">已練習</th>
+            </tr>
+          </thead>
+          <tbody>
+            {stages.map((stage) => {
+              const list = stageLessons(stage.id)
+              return (
+                <tr key={stage.id} className="stage-row">
+                  <th scope="row">
+                    <a href={'#/courses/' + stage.id}>{stage.name}</a>
+                  </th>
+                  <td>{stage.description}</td>
+                  <td className="stage-done">
                     {practised(stats, list)} / {list.length} 課
-                  </span>
-                </a>
-              </li>
-            )
-          })}
-        </ol>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
       </section>
       <nav className="quick-links" aria-label="自主練習">
+        <span>其他練習：</span>
         <a href="#/articles">文章練習</a>
         <a href="#/articles/custom">自訂文章</a>
         <a href="#/bookmarks">錯題複習</a>
@@ -149,7 +140,6 @@ export function Courses({ selected, stats }: { selected: number; stats: StageSta
     <>
       <header className="page-heading">
         <h1>課程總覽</h1>
-        <p>依階段學習，或自由選擇想加強的課程。</p>
       </header>
       <nav className="tabs" aria-label="篩選課程階段">
         <a href="#/courses" aria-current={!selected ? 'page' : undefined}>
@@ -171,7 +161,6 @@ export function Courses({ selected, stats }: { selected: number; stats: StageSta
           return (
             <section key={stage.id} className="course-group" aria-labelledby={'stage-' + stage.id}>
               <header className="group-head">
-                <small className="meta">階段 {numberLabel(stage.id)}</small>
                 <h2 id={'stage-' + stage.id}>{stage.name}</h2>
                 <p>{stage.description}</p>
                 <span className="course-state">
@@ -294,13 +283,12 @@ export function LessonPage({ lesson, stats }: { lesson: Lesson; stats: StageStat
     <>
       <nav className="crumb" aria-label="階層導覽">
         <a href="#/courses">課程總覽</a>
-        <span>/</span>
+        <span aria-hidden="true">&gt;</span>
         <a href={'#/courses/' + lesson.stage}>{stageName(lesson.stage)}</a>
+        <span aria-hidden="true">&gt;</span>
+        <span>第 {lessonNumber(lesson)} 課</span>
       </nav>
       <header className="page-heading">
-        <span className="meta">
-          {stageName(lesson.stage)} · 第 {numberLabel(lessonNumber(lesson))} 課
-        </span>
         <h1>{lesson.title}</h1>
         <p>{lesson.objective}</p>
       </header>
@@ -319,10 +307,10 @@ export function LessonPage({ lesson, stats }: { lesson: Lesson; stats: StageStat
         <div className="lesson-go">
           <a
             ref={primary}
-            className="button"
+            className="button primary"
             href={lessonUrl(lesson, lesson.exam ? 'exam' : 'practice')}
           >
-            {lesson.exam ? '開始測驗' : '開始練習'} <span aria-hidden="true">→</span>
+            {lesson.exam ? '開始測驗' : '開始練習'}
           </a>
           <a
             className="button secondary"
@@ -331,10 +319,6 @@ export function LessonPage({ lesson, stats }: { lesson: Lesson; stats: StageStat
             {lesson.exam ? '先行練習' : '進入測驗'}
           </a>
           <dl>
-            <div>
-              <dt>類型</dt>
-              <dd>{lesson.exam ? '階段測驗' : '課程練習'}</dd>
-            </div>
             <div>
               <dt>教材項目</dt>
               <dd>{samples.length} 項</dd>
@@ -384,11 +368,7 @@ export function LessonPage({ lesson, stats }: { lesson: Lesson; stats: StageStat
           </div>
         </section>
       )}
-      {next && (
-        <a className="text-link" href={lessonUrl(next)}>
-          下一課 · {next.title} →
-        </a>
-      )}
+      {next && <a href={lessonUrl(next)}>下一課：{next.title}</a>}
     </>
   )
 }

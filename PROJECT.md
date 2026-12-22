@@ -54,6 +54,10 @@
 
 產品提交為 develop 的 6681055。拆字尚待使用者或教師複核；推送、OAuth、Notion、Cloudflare 留待獨立工作節點。
 
+## 2026-12-22 去除 AI 味
+
+依 impeccable 審查清單修正全站版面與文案，規則見 docs/DESIGN.md「避免的樣式」，驗收見 docs/TESTLOG.md。
+
 ## 2026-12-21 練習頁對齊倉頡練習簿
 
 提示預設關閉，初階顯示加大的灰底圓角鍵盤，課程頁彩色例字移上才顯示字根與字母。驗收見 docs/TESTLOG.md。

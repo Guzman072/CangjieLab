@@ -1,5 +1,9 @@
 # 現況與交接區
 
+## 交接區 · 2026-12-22
+
+Claude Code。分支 `claude/project-thread-8httwb`（接在 PR 3 之後）：依 impeccable 審查清單去除 AI 味。詳見 [HANDOFF](HANDOFF.md) 最後一節。
+
 ## 交接區 · 2026-12-21
 
 Claude Code。分支 `claude/project-thread-60jzzh`：練習頁與鍵盤對齊倉頡練習簿，提示預設關閉。詳見 [HANDOFF](HANDOFF.md) 最後一節。

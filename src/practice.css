@@ -5,7 +5,7 @@
   color: var(--ink);
   font-family: var(--sans);
   width: 100%;
-  padding: clamp(12px, 2.5vh, 28px) clamp(12px, 3vw, 40px);
+  padding: clamp(8px, 2vh, 20px) clamp(0px, 1vw, 12px);
   box-sizing: border-box;
 }
 .practice-area:focus {
@@ -31,30 +31,21 @@
 }
 .practice-area h1,
 .records h1 {
-  margin: 0.12em 0;
-  font: 600 clamp(1.45rem, 3vw, 2.4rem)/1.22 var(--serif);
+  margin: 0;
+  font-size: 1.45rem;
 }
 .practice-heading small,
 .answer-bar small,
 .record-list small {
   color: var(--muted);
 }
-.practice-area button,
-.records button {
-  font: inherit;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  padding: 0.36em 0.85em;
-  cursor: pointer;
-  border-radius: 4px;
-}
 .practice-area .practice-primary,
 .records .practice-primary {
   background: var(--accent);
   color: var(--accent-ink);
-  padding: 0.65em 1.2em;
   border-color: var(--accent);
+  font-weight: 700;
+  padding: 0.4em 1.2em;
 }
 .practice-area kbd {
   font: 0.78em var(--mono);
@@ -74,9 +65,8 @@
 .character-row {
   display: flex;
   gap: clamp(2px, 1vw, 12px);
-  border-block: 1px solid var(--line);
   padding: clamp(8px, 2vh, 20px) 0;
-  justify-content: flex-start;
+  justify-content: center;
 }
 .character-row > span {
   position: relative;
@@ -120,16 +110,13 @@
   justify-content: flex-start;
   flex-wrap: wrap;
   gap: 0.3rem 0.8rem;
-  border-top: 1px dashed var(--line);
-  padding-top: 0.35rem;
   font-size: 0.95rem;
 }
 .feedback-label {
-  font-size: 0.76rem;
   color: var(--muted);
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  padding: 0 0.5em;
+}
+.feedback-label::after {
+  content: '：';
 }
 .feedback-none {
   color: var(--muted);
@@ -158,6 +145,9 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 0.3rem;
+}
+.code-panel:not(.has-figure) .answer-bar {
+  align-items: center;
 }
 .code-status {
   display: flex;
@@ -221,7 +211,6 @@
   min-height: 2.1em;
   padding: 0.15em 0.7em;
   border: 1px solid var(--line);
-  border-radius: 3px;
   background: var(--surface);
   font: 600 1.05rem/1.2 var(--sans);
 }
@@ -273,7 +262,6 @@
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 4px;
   padding: 0.15em 0.4em;
 }
 .ime-input:focus-visible {
@@ -348,35 +336,38 @@
   font-size: 0.95rem;
   height: clamp(30px, 5.5vh, 48px);
 }
-.practice-intro,
-.practice-results {
-  padding: clamp(15px, 3vw, 35px) 0;
+.practice-intro > * + *,
+.practice-results > * + * {
+  margin-top: 0.7rem;
 }
-.result-numbers {
+/* Results and totals share one ruled table row: label above, value below. */
+.result-numbers,
+.stat-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem 2.4rem;
-  align-items: flex-end;
   margin: 0.8rem 0 1.1rem;
-  padding-bottom: 0.9rem;
+  padding: 0 0 1px 1px;
+}
+.result-numbers > div,
+.stat-strip > div {
+  flex: 1 1 7em;
+  margin: 0 0 -1px -1px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.result-numbers dt,
+.stat-strip dt {
+  background: var(--portal-row);
   border-bottom: 1px solid var(--line);
+  padding: 3px 10px;
 }
-.result-numbers dt {
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-.result-numbers dd {
+.result-numbers dd,
+.stat-strip dd {
   margin: 0;
-  font-size: 1.15rem;
-}
-.result-numbers strong,
-.stat-strip strong {
-  font: 600 2.6rem var(--serif);
+  padding: 6px 10px;
 }
 .result-numbers .result-stars {
   color: var(--accent);
-  font-size: 1.9rem;
-  letter-spacing: 0.08em;
 }
 .result-body {
   display: grid;
@@ -415,8 +406,7 @@
   font-size: 0.9rem;
 }
 .records h2 {
-  font: 600 1.4rem var(--serif);
-  margin: 1.5rem 0 0.8rem;
+  margin: 1.4rem 0 0.5rem;
 }
 .records fieldset {
   display: flex;
@@ -430,19 +420,17 @@
   accent-color: var(--accent);
   margin-right: 0.45rem;
 }
-.stat-strip {
-  display: flex;
-  gap: clamp(1.8rem, 8vw, 7rem);
-  margin: 1.5rem 0;
-  padding: 1.2rem 0;
-  border-block: 1px solid var(--line);
-}
-.stat-strip strong,
 .record-list small {
   display: block;
 }
 .stage-stat {
-  margin: 0.75rem 0;
+  display: grid;
+  grid-template-columns: 5em minmax(0, 1fr) 7em;
+  margin: 0.4rem 0;
+}
+.stage-stat span {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
 }
 .record-list {
   list-style: none;
@@ -459,13 +447,22 @@
   margin: 1.2rem 0;
   flex-wrap: wrap;
 }
+.records p + button,
+.records p + p,
+.records p + label {
+  margin-top: 0.6rem;
+}
+.records p + label {
+  display: block;
+}
+.records {
+  max-width: none;
+  padding: 0;
+}
 @media (max-height: 660px) and (min-width: 800px) {
   .practice-area {
     padding-top: 9px;
     padding-bottom: 6px;
-  }
-  .practice-heading h1 {
-    font-size: 1.55rem;
   }
   .character-row {
     padding: 7px 0;
@@ -518,6 +515,15 @@
   .root-keyboard > div {
     gap: 2px;
   }
+  .practice-tools {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+  .hint-level {
+    order: 1;
+    flex-basis: 100%;
+  }
   .root-keyboard .space {
     width: 45%;
   }
@@ -541,7 +547,7 @@
   font-weight: 600;
 }
 
-/* Hint ladder: five rungs, the reached ones filled. */
+/* Hint ladder: five rungs in a line, the reached ones in bold. */
 .hint-level {
   display: inline-flex;
   gap: 4px;
@@ -550,13 +556,19 @@
 }
 .hint-level i {
   font-style: normal;
-  padding: 2px 6px;
-  border: 1px solid var(--line);
+}
+.hint-level i {
+  white-space: nowrap;
+}
+.hint-level i + i::before {
+  content: '＞';
+  margin-right: 4px;
+  font-weight: 400;
+  color: var(--muted);
 }
 .hint-level i[data-on] {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
+  color: var(--ink);
+  font-weight: 700;
 }
 /* Lesson page: a coloured example shows its roots and letters only on hover or focus. */
 .lesson-examples .has-figure {
@@ -625,8 +637,11 @@
   box-shadow: inset 0 -3px var(--accent);
   background: var(--soft);
 }
-.root-keyboard .backspace {
-  font-size: 1.2rem;
+.root-keyboard .backspace svg {
+  width: 1.3em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
 }
 
 /* 倉頡練習簿外觀：灰底鍵盤板、白色圓角鍵、藍色強調、圓角字格。 */
@@ -657,8 +672,8 @@
 }
 .practice-area .root-keyboard .suggested,
 .practice-area .root-keyboard .missed {
-  background: #1f5fae;
-  border-color: #1f5fae;
+  background: var(--key-blue);
+  border-color: var(--key-blue);
   color: #fff;
 }
 .practice-area .root-keyboard .suggested small,
@@ -670,13 +685,13 @@
   border-color: var(--danger);
 }
 .practice-area .root-keyboard button:active {
-  background: #1f5fae;
+  background: var(--key-blue);
   color: #fff;
 }
 .practice-area .root-keyboard .space {
   width: 55%;
-  background: #1f5fae;
-  border-color: #1f5fae;
+  background: var(--key-blue);
+  border-color: var(--key-blue);
   color: #fff;
 }
 .practice-area .character-row {
@@ -691,7 +706,7 @@
   background: transparent;
   color: var(--ink);
   border-color: transparent;
-  box-shadow: inset 0 -4px #1f5fae;
+  box-shadow: inset 0 -4px var(--accent);
   border-radius: 0;
 }
 .practice-area .code-cell {
@@ -710,8 +725,8 @@
 }
 @media (max-height: 700px) {
   .practice-area .root-keyboard button {
-    height: clamp(36px, 6.4vh, 46px);
-    font-size: 1.2rem;
+    height: clamp(36px, 7.8vh, 54px);
+    font-size: 1.45rem;
     padding-top: 3px;
   }
 }
