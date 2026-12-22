@@ -197,3 +197,10 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 |---|---|
 |實跑|合併後 build、eslint、npm test 27/27、data:check（核心多碼 258）、security、Playwright 32/32 通過。合併前 1ff880e 的 GitHub Actions 在 Ubuntu 與 Windows 皆通過。|
 |未執行|data:rebuild 完整重建（MOE 網域未開放）、實體輸入法。|
+
+## 2026-12-22 · 輸入格字根顯示修正（Claude Code，Linux 雲端容器，Chromium 1243）
+
+|類別|內容|
+|---|---|
+|原因|輸入格以大寫字母查字根對照表（小寫鍵），一律顯示「＊」。先前測試只檢查螢幕閱讀器文字，未涵蓋。|
+|實跑|修正並補測試後 build、eslint、npm test 27/27、Playwright 32/32 通過。線上預覽以 `vite build --base ./` 重建，在本機子路徑檢查課程、練習、查碼三頁。|

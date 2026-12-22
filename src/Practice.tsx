@@ -185,7 +185,7 @@ function CodePanel({
           <ol className="code-cells plain" aria-hidden="true">
             {Array.from(typed, (ch, i) => (
               <li key={i} className="code-cell" data-phase={i === bad ? 'wrong' : 'done'}>
-                <b>{labels[ch] ?? '＊'}</b>
+                <b>{labels[ch.toLowerCase()] ?? '＊'}</b>
               </li>
             ))}
             {bad < 0 && level >= 1

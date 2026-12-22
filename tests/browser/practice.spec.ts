@@ -58,6 +58,12 @@ test('單鍵字根也要按空白鍵才送出', async ({ page }) => {
   await page.keyboard.press('z')
   await expect(page.locator('.progress-line')).toContainText('0 /')
   await expect(page.locator('.code-panel output')).toContainText('輸入碼 Z')
+  // The cell shows the root of the typed key, not its letter.
+  await page.keyboard.press('Backspace')
+  await page.keyboard.press('a')
+  await expect(page.locator('.code-cell').first()).toHaveText('日')
+  await page.keyboard.press('Backspace')
+  await page.keyboard.press('z')
   await expect(page.locator('.character-row .current')).toHaveText(before)
   await page.keyboard.press('Space')
   await expect(page.locator('.progress-line')).toContainText('1 /')
