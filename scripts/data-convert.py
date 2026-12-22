@@ -101,6 +101,12 @@ def main():
         fields = line.split("\t")
         if len(fields) >= 2 and len(fields[0]) == 1:
             secondary[fields[0]].add(fields[1])
+    # The upstream table also lists alternate-component spellings (e.g. 賺 BCCMC / BCHHC beside BCTXC).
+    # Keep only spellings the independent Rime table confirms; fall back to upstream if none match.
+    for glyph in codes:
+        confirmed = [code for code in codes[glyph] if code in secondary[glyph]]
+        if confirmed:
+            codes[glyph] = confirmed
     unmatched = [g for g in core if not secondary[g].intersection(codes[g])]
     handbook = json.loads((DATA / "handbook-forms.json").read_text("utf-8"))
     for key, rows in handbook.items():

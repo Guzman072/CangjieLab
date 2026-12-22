@@ -182,3 +182,18 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 |實跑|build（含 tsc）、eslint、npm test 27/27、data:check、security、npm audit 通過；Playwright 32/32（課程頁新增氣泡隱藏與顯示的檢查）。1920×1080、1366×650、1280×600、390×800 量測鍵盤皆在視窗內。|
 |過程失敗|淺藍底白字的空白鍵未通過對比檢查，改用 #1f5fae；加大鍵盤曾讓 1280×600 超出畫面，縮小按鍵高度後通過。|
 |未執行|deploy:check 的 wrangler dry run、Windows 本機、實體輸入法、GitHub Actions。|
+
+## 2026-12-19 · 修正多餘倉頡字碼（Claude Code，Linux 雲端容器，Node 22.23.5）
+
+|類別|內容|
+|---|---|
+|實跑|`npm run data:check` 通過；`npm test` 27/27；`npx tsc --noEmit` 無錯誤。賺=bctxc、兼=txc、的=hapi。|
+|模擬|dictionary.json 由現有檔案套用與 data-convert.py 相同的過濾，非完整重建。|
+|未執行|data:rebuild（MOE 網域被容器網路擋下）、Playwright e2e、lint、build。|
+
+## 2026-12-22 · 合併練習頁與字碼修正（Claude Code，Linux 雲端容器，Chromium 1243）
+
+|類別|內容|
+|---|---|
+|實跑|合併後 build、eslint、npm test 27/27、data:check（核心多碼 258）、security、Playwright 32/32 通過。合併前 1ff880e 的 GitHub Actions 在 Ubuntu 與 Windows 皆通過。|
+|未執行|data:rebuild 完整重建（MOE 網域未開放）、實體輸入法。|
