@@ -12,6 +12,12 @@ import { labels, lessonUrl } from './pages/catalog'
 
 const Owner = lazy(() => import('./owner/Owner'))
 const publicLinks = ['home', 'courses', 'articles', 'dictionary', 'bookmarks', 'stats'] as const
+const focusNames: Record<string, string> = {
+  practice: '練習',
+  exam: '測驗',
+  article: '文章練習',
+  review: '錯題複習',
+}
 const href = (name: string) => '#/' + (name === 'home' ? '' : name)
 const currentRoute = () => location.hash.replace(/^#\/?/, '').split('?')[0]
 function decode(value = '') {
@@ -117,7 +123,7 @@ export default function App() {
     window.scrollTo(0, 0)
     if (!focus) main.current?.focus({ preventScroll: true })
     const title = lesson?.title || labels[active as keyof typeof labels] || '學習首頁'
-    document.title = title + ' · CangjieLab'
+    document.title = title + ' - 倉頡研習室'
   }, [route, focus, lesson, active])
 
   function startAdHoc(value: Lesson, path: 'article' | 'review') {
@@ -197,7 +203,7 @@ export default function App() {
           className="button"
           href={page === 'article' ? '#/articles' : page === 'review' ? '#/bookmarks' : '#/courses'}
         >
-          返回選單 →
+          返回選單
         </a>
       </section>
     )
@@ -217,7 +223,7 @@ export default function App() {
         <div className="header-inner">
           <Brand />
           {focus ? (
-            <span className="focus-label">專注練習</span>
+            <span className="focus-label">{focusNames[page]}</span>
           ) : (
             <>
               <button
@@ -227,7 +233,7 @@ export default function App() {
                 aria-controls="site-nav"
                 onClick={() => setMenu(!menu)}
               >
-                {menu ? '收合選單' : '開啟選單'} <span aria-hidden="true">☰</span>
+                {menu ? '收合選單' : '開啟選單'}
               </button>
               <nav
                 id="site-nav"
@@ -270,23 +276,18 @@ export default function App() {
           ((page === 'articles' && !exercise.id.startsWith('review-')) ||
             (page === 'bookmarks' && exercise.id.startsWith('review-'))) && (
             <p className="resume-exercise">
-              <a
-                className="text-link"
-                href={lessonUrl(exercise, page === 'articles' ? 'article' : 'review')}
-              >
-                返回本分頁的練習 · {exercise.title} →
+              <a href={lessonUrl(exercise, page === 'articles' ? 'article' : 'review')}>
+                返回本分頁的練習：{exercise.title}
               </a>
             </p>
           )}
       </main>
       {!focus && (
         <footer className="site-footer">
-          <span>
-            CangjieLab <span aria-hidden="true">/</span> 第五代倉頡學習室
-          </span>
+          <span>倉頡研習室（第五代倉頡）</span>
           <nav aria-label="頁尾">
             <a href="/NOTICES.txt">資料與授權</a>
-            <a href="#/settings">本機資料與設定 →</a>
+            <a href="#/settings">本機資料與設定</a>
           </nav>
         </footer>
       )}

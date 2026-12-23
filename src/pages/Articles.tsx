@@ -128,14 +128,13 @@ export default function Articles({
                 aria-pressed={article?.id === item.id}
                 onClick={() => setSelected(item.id)}
               >
+                <span>{item.title}</span>
                 <small>{item.category}</small>
-                <strong>{item.title}</strong>
               </button>
             ))}
           </section>
         )}
         <section className="reading-pane">
-          <small className="meta">{isCustom ? '本機文字' : article?.category}</small>
           <h2>{title}</h2>
           {isCustom ? (
             <>
@@ -152,17 +151,22 @@ export default function Articles({
             <p className="prose">{content}</p>
           )}
           <p className="reading-note">
+            {!isCustom && (
+              <>
+                分類：<span className="reading-category">{article?.category}</span>。
+              </>
+            )}
             可練習 {lesson.items.length} 字，略過 {skipped} 個標點、外文或未收錄字元。
           </p>
           <button
             type="button"
-            className="button"
+            className="button primary"
             disabled={!lesson.items.length}
             onClick={() =>
               onStart(isCustom ? { ...lesson, id: 'custom-' + crypto.randomUUID() } : lesson)
             }
           >
-            開始文章練習 <span aria-hidden="true">→</span>
+            開始文章練習
           </button>
         </section>
       </div>

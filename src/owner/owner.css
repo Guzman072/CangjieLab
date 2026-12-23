@@ -1,7 +1,5 @@
 .owner-page {
   max-width: 58rem;
-  margin-inline: auto;
-  padding: 1.5rem;
 }
 .owner-page section {
   border-top: 1px solid var(--line);

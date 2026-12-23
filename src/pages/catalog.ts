@@ -20,7 +20,7 @@ export const stages = [
     name: '漢字分割',
     glyph: '明',
     caption: '日與月',
-    description: '學習取碼原則，學會拆解任何字。',
+    description: '學習取碼原則與拆字順序。',
   },
   {
     id: 4,
@@ -47,7 +47,6 @@ export const stageLessons = (stage: number) => lessons.filter((lesson) => lesson
 export const lessonNumber = (lesson: Lesson) => lessons.indexOf(lesson) + 1
 export const lessonUrl = (lesson: Lesson, action = 'lesson') =>
   '#/' + action + '/' + encodeURIComponent(lesson.id)
-export const numberLabel = (number: number) => String(number).padStart(2, '0')
 export const stageName = (stage: number) => stages.find((item) => item.id === stage)?.name ?? '練習'
 
 export const ui = {

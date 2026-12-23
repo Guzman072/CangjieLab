@@ -204,3 +204,12 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 |---|---|
 |原因|輸入格以大寫字母查字根對照表（小寫鍵），一律顯示「＊」。先前測試只檢查螢幕閱讀器文字，未涵蓋。|
 |實跑|修正並補測試後 build、eslint、npm test 27/27、Playwright 32/32 通過。線上預覽以 `vite build --base ./` 重建，在本機子路徑檢查課程、練習、查碼三頁。|
+
+## 2026-12-22 · 去除 AI 味（Claude Code，Linux 雲端容器，Node 22.24）
+
+|類別|內容|
+|---|---|
+|檢查|impeccable detect 掃描 src 與七個頁面（1366×768）為 0 項；問題由技能審查清單配合逐頁截圖人工找出。|
+|實跑|build、eslint、npm test 27/27、data:check、security、Playwright 32/32 通過（含 axe 與四種視窗尺寸；以暫時設定檔指定容器內 Chromium，跑完已刪）。驗收截圖已重產。|
+|測試調整|首頁入口文字、階段表連結、文章分類位置與私人專區分隔符號隨介面更新；首頁不再有進度條，移除該項斷言。|
+|未執行|Windows 實機新細明體、`npm run audit`、`deploy:check`。|
