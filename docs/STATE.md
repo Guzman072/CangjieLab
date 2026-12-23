@@ -1,5 +1,9 @@
 # 現況與交接區
 
+## 交接區 · 2026-12-23
+
+Claude Code。分支 `claude/project-thread-8httwb`：重寫 10 篇練習短文。PR 3、PR 4 已合併。詳見 [HANDOFF](HANDOFF.md) 最後一節。
+
 ## 交接區 · 2026-12-22
 
 Claude Code。分支 `claude/project-thread-8httwb`（接在 PR 3 之後）：依 impeccable 審查清單去除 AI 味。詳見 [HANDOFF](HANDOFF.md) 最後一節。

@@ -54,6 +54,10 @@
 
 產品提交為 develop 的 6681055。拆字尚待使用者或教師複核；推送、OAuth、Notion、Cloudflare 留待獨立工作節點。
 
+## 2026-12-23 重寫練習短文
+
+文章練習的 10 篇短文全部改寫，題號與分類不變，驗收見 docs/TESTLOG.md。
+
 ## 2026-12-22 去除 AI 味
 
 依 impeccable 審查清單修正全站版面與文案，規則見 docs/DESIGN.md「避免的樣式」，驗收見 docs/TESTLOG.md。
