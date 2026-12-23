@@ -166,3 +166,41 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 |修正|測試在 reload 前先確認「練習已暫停」出現，並等 IndexedDB responses 存到 1 筆答案。應用程式未改。|
 |實跑|修正前：全套連跑 3 次有 1 次失敗、單項連跑 12 次 4–5 次失敗。修正後：Playwright 全套 32 項連跑 4 次共 128/128 通過；npm test 27/27；eslint 通過。|
 |未執行|Windows 本機、實體輸入法。Ubuntu 以 PR 的 GitHub Actions 為準。|
+
+## 2026-12-19 · 簡化練習頁提示與加大鍵盤（Claude Code，Linux 雲端容器，Chromium 1243，分支 claude/project-thread-60jzzh）
+
+|類別|內容|
+|---|---|
+|變更|字碼提示預設改為關閉（`hints: off`）；移除「輸入碼／目前第 N 碼」顯示（改為螢幕閱讀器專用）；初階（stage ≤ 2）或需加強的題目自動顯示鍵盤；鍵盤依容器寬度與視窗高度加大且不超出；介紹頁彩色字根只在滑鼠移上或鍵盤聚焦時顯示中文與英文碼。|
+|實跑|tsc、eslint、npm test 通過；Playwright 32/32 通過（測試改用 localStorage 開啟 auto 提示來驗證提示階梯）。1366×650、1280×600、390×800 截圖目視確認鍵盤完整在視窗內。|
+|未執行|Windows 本機、Ubuntu CI、實體輸入法。截圖 artifacts 未重產。|
+
+## 2026-12-21 · 練習簿外觀與彩色例字氣泡（Claude Code，Linux 雲端容器，Chromium 1243，分支 claude/project-thread-60jzzh）
+
+|類別|內容|
+|---|---|
+|實跑|build（含 tsc）、eslint、npm test 27/27、data:check、security、npm audit 通過；Playwright 32/32（課程頁新增氣泡隱藏與顯示的檢查）。1920×1080、1366×650、1280×600、390×800 量測鍵盤皆在視窗內。|
+|過程失敗|淺藍底白字的空白鍵未通過對比檢查，改用 #1f5fae；加大鍵盤曾讓 1280×600 超出畫面，縮小按鍵高度後通過。|
+|未執行|deploy:check 的 wrangler dry run、Windows 本機、實體輸入法、GitHub Actions。|
+
+## 2026-12-19 · 修正多餘倉頡字碼（Claude Code，Linux 雲端容器，Node 22.23.5）
+
+|類別|內容|
+|---|---|
+|實跑|`npm run data:check` 通過；`npm test` 27/27；`npx tsc --noEmit` 無錯誤。賺=bctxc、兼=txc、的=hapi。|
+|模擬|dictionary.json 由現有檔案套用與 data-convert.py 相同的過濾，非完整重建。|
+|未執行|data:rebuild（MOE 網域被容器網路擋下）、Playwright e2e、lint、build。|
+
+## 2026-12-22 · 合併練習頁與字碼修正（Claude Code，Linux 雲端容器，Chromium 1243）
+
+|類別|內容|
+|---|---|
+|實跑|合併後 build、eslint、npm test 27/27、data:check（核心多碼 258）、security、Playwright 32/32 通過。合併前 1ff880e 的 GitHub Actions 在 Ubuntu 與 Windows 皆通過。|
+|未執行|data:rebuild 完整重建（MOE 網域未開放）、實體輸入法。|
+
+## 2026-12-22 · 輸入格字根顯示修正（Claude Code，Linux 雲端容器，Chromium 1243）
+
+|類別|內容|
+|---|---|
+|原因|輸入格以大寫字母查字根對照表（小寫鍵），一律顯示「＊」。先前測試只檢查螢幕閱讀器文字，未涵蓋。|
+|實跑|修正並補測試後 build、eslint、npm test 27/27、Playwright 32/32 通過。線上預覽以 `vite build --base ./` 重建，在本機子路徑檢查課程、練習、查碼三頁。|

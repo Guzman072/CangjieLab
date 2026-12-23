@@ -105,7 +105,7 @@ export type Preferences = {
 }
 const defaults: Preferences = {
   theme: 'light',
-  hints: 'auto',
+  hints: 'off',
   keyboard: 'auto',
   articleInput: 'code',
 }

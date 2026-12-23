@@ -316,7 +316,7 @@ const shapes: Shape[] = [
   [
     'w',
     '田形有外框囗、橫倒或壓扁的方框、母字外側的輪廓。先看框內有無別的部件，再處理內部。',
-    '國:Wirm 黑:Wgf 母:Wyi 毋:Wj',
+    '國:Wirm 黑:Wgf 母:Wyi 毋:Wjh',
   ],
   [
     'y',

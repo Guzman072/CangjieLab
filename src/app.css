@@ -160,7 +160,6 @@ progress::-moz-progress-bar { background: var(--accent) }
 .lesson-examples li { display: grid; justify-items: center; align-content: start; gap: 3px; min-width: 78px; border: 1px solid var(--line); background: var(--bg); padding: 6px 10px; border-radius: 3px }
 .lesson-examples kbd { color: var(--accent); font-weight: 700 }
 .lesson-examples .sample-glyph { line-height: 1.25 }
-.lesson-examples .part-legend { font-size: .78rem; max-width: 170px }
 .figure-source { grid-column: 1 / -1; color: var(--muted); font-size: .8rem }
 .figure-source a { color: var(--accent) }
 .copy-grid { position: relative; display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; border: 1px solid color-mix(in srgb,currentColor 37%,transparent); font: 500 47px/1 var(--serif); isolation: isolate }

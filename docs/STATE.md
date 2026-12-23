@@ -1,5 +1,9 @@
 # 現況與交接區
 
+## 交接區 · 2026-12-21
+
+Claude Code。分支 `claude/project-thread-60jzzh`：練習頁與鍵盤對齊倉頡練習簿，提示預設關閉。詳見 [HANDOFF](HANDOFF.md) 最後一節。
+
 ## 交接區 · 2026-12-15
 
 Claude Code。同一分支：介面改為使用者選定的「早期教學網」風格（只改 app.css，三主題保留）。詳見 [HANDOFF](HANDOFF.md) 最上方一節。
