@@ -178,3 +178,11 @@
 - 拆法資料移到 `src/splits.ts`：每個例字為 `[字, 部件, 各部件的碼, 註解]`，彩色拆字可直接讀取。改動後先跑 `scripts/lesson-audit.mjs`，再請審查代理複審。
 - 未驗證：真人教師、教育部字形圖檔。
 - 下一步：合併 PR 7；彩色拆字依 `src/splits.ts` 擴充。
+
+## 2026-12-25 · 彩色拆字擴充至 924 字（Claude Code，claude/project-thread-bvvtom）
+
+- 已完成：部件庫、拆分式與 `src/compose.ts`；漢字分割 30 課例字全部著色，字頻前 1,000 字涵蓋 878 字。分支已合入 PR 7 與練習簿樣式（PR 6）。
+- 新增字：在 `data/decomposition-splits.json` 加一行拆分式，缺部件時先補 `data/decomposition-parts.json`，再跑 `npm run data:check` 與 `npm test`，並看過圖面。
+- 沒有做：前 1,000 字中 122 字沒有把握，維持文字提示；沒有部署正式站，也沒有更新線上預覽。
+- 未驗證：真人教師複核、Windows 實機。
+- 下一步：先合併 PR 7，再合併本分支。
