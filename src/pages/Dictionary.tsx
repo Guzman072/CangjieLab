@@ -31,15 +31,15 @@ export default function Dictionary({ events }: { events: StudyEvent[] }) {
     finally { setPending(false) }
   }
   return <>
-    <header className="page-heading"><h1>字典查碼</h1><p>輸入漢字查看第五代倉頡碼，或用完整英文字碼反查漢字。</p></header>
-    <section className="lookup"><label htmlFor="lookup">漢字或倉頡碼</label><input id="lookup" type="search" maxLength={100} autoComplete="off" value={query} onChange={event => change(event.target.value)} placeholder="例如：明、學、AB" />
-      {!query && <div className="examples"><span>範例：</span>{['明', '學', '水', 'AB'].map(value => <button key={value} onClick={() => change(value)}>{value}</button>)}</div>}
+    <header className="page-heading"><h1>查字碼</h1><p>打中文字可以查字碼，打完整字碼可以反查是哪個字。</p></header>
+    <section className="lookup"><label htmlFor="lookup">漢字或倉頡碼</label><input id="lookup" type="search" maxLength={100} autoComplete="off" value={query} onChange={event => change(event.target.value)} />
+      {!query && <div className="examples"><span>例如</span>{['明', '學', '水', 'AB'].map(value => <button key={value} onClick={() => change(value)}>{value}</button>)}</div>}
     </section>
-    <p className="reading-note" role="status">{notice || (query.trim() ? '找到 ' + found.length + ' 個字' : '共收錄 ' + all.length.toLocaleString('zh-TW') + ' 個字形')}</p>
+    <p className="reading-note" role="status">{notice || (query.trim() ? '找到 ' + found.length + ' 個字' : '收錄 ' + all.length.toLocaleString('zh-TW') + ' 個字')}</p>
     {found.length > 0 && <div className="dictionary-results">{found.slice(0,limit).map(([glyph, codes]) => {
       const saved = cards.get('char:' + glyph)?.manual ?? false
       return <article key={glyph} className="dictionary-row"><h2 className="copy-grid">{glyph}</h2><div className="code-list">{codes.map(code => <div key={code}><kbd>{code.toUpperCase()}</kbd><span>{rootNames(code)}</span></div>)}</div>
-        <button type="button" className="button secondary" disabled={pending} aria-pressed={saved} onClick={() => void bookmark(glyph, !saved)}>{saved ? '取消收藏' : '收藏字形'}</button></article>
+        <button type="button" className="button secondary" disabled={pending} aria-pressed={saved} onClick={() => void bookmark(glyph, !saved)}>{saved ? '取消收藏' : '收藏'}</button></article>
     })}{found.length > limit && <button className="button secondary" onClick={() => setLimit(limit + pageSize)}>顯示更多結果</button>}</div>}
   </>
 }

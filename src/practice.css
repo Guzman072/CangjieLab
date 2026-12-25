@@ -3,10 +3,13 @@
   max-width: 1060px;
   margin: 0 auto;
   color: var(--ink);
-  font-family: var(--sans);
   width: 100%;
   padding: clamp(8px, 2vh, 20px) clamp(0px, 1vw, 12px);
   box-sizing: border-box;
+}
+/* The practice screen keeps the blue of its keyboard as its single accent. */
+.practice-area {
+  --accent: var(--practice-accent);
 }
 .practice-area:focus {
   outline: none;
@@ -17,8 +20,7 @@
 .practice-feedback,
 .record-list li,
 .stage-stat,
-.practice-tools,
-.record-tabs {
+.practice-tools {
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -32,7 +34,10 @@
 .practice-area h1,
 .records h1 {
   margin: 0;
-  font-size: 1.45rem;
+  font-size: 1.3rem;
+}
+.records h1 {
+  font-size: 1.5rem;
 }
 .practice-heading small,
 .answer-bar small,
@@ -41,11 +46,7 @@
 }
 .practice-area .practice-primary,
 .records .practice-primary {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
-  font-weight: 700;
-  padding: 0.4em 1.2em;
+  padding: 0.35em 1.3em;
 }
 .practice-area kbd {
   font: 0.78em var(--mono);
@@ -56,8 +57,7 @@
   margin: 1rem 0;
   font-size: 0.93em;
 }
-.progress-line progress,
-.stage-stat progress {
+.progress-line progress {
   accent-color: var(--accent);
   flex: 1;
   height: 0.45rem;
@@ -281,21 +281,22 @@
   margin-right: 0.5rem;
   color: var(--muted);
 }
-.input-mode [aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--soft);
+.input-mode button {
+  border: 0;
+  background: none;
+  padding: 0 0.4rem;
+}
+.input-mode [aria-pressed='true'],
+.practice-tools [aria-pressed='true'] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
 }
 .practice-tools {
   margin: 0.3rem 0;
   justify-content: flex-end;
   font-size: 0.88rem;
-}
-.practice-tools [aria-pressed='true'],
-.record-tabs [aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--soft);
 }
 .root-keyboard {
   container-type: inline-size;
@@ -340,46 +341,31 @@
 .practice-results > * + * {
   margin-top: 0.7rem;
 }
-/* Results and totals share one ruled table row: label above, value below. */
+/* Results and totals read as one ruled line, like the score line on a test paper. */
 .result-numbers,
 .stat-strip {
   display: flex;
   flex-wrap: wrap;
-  margin: 0.8rem 0 1.1rem;
-  padding: 0 0 1px 1px;
+  gap: 0.2rem 2.2rem;
+  margin: 0.8rem 0 1.4rem;
+  padding: 0.5rem 0;
+  border: solid var(--ink);
+  border-width: 1px 0;
 }
 .result-numbers > div,
 .stat-strip > div {
-  flex: 1 1 7em;
-  margin: 0 0 -1px -1px;
-  border: 1px solid var(--line);
-  background: var(--surface);
+  display: flex;
+  gap: 0.6em;
 }
 .result-numbers dt,
 .stat-strip dt {
-  background: var(--portal-row);
-  border-bottom: 1px solid var(--line);
-  padding: 3px 10px;
-}
-.result-numbers dd,
-.stat-strip dd {
-  margin: 0;
-  padding: 6px 10px;
-}
-.result-numbers .result-stars {
-  color: var(--accent);
+  color: var(--muted);
 }
 .result-body {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr);
-  gap: 1.2rem;
+  gap: 1.2rem 3.5rem;
   align-items: start;
-}
-.result-body .answer-history,
-.result-next {
-  border: 1px solid var(--line);
-  background: var(--surface);
-  padding: 0.7rem 1rem;
 }
 .result-body .answer-history {
   max-height: min(48vh, 440px);
@@ -412,9 +398,14 @@
   display: flex;
   gap: 1.2rem;
   flex-wrap: wrap;
-  padding: 0.8rem;
-  border: 1px solid var(--line);
-  margin-bottom: 0.8rem;
+  padding: 0.6rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 0;
+}
+.records fieldset legend {
+  float: left;
+  width: 8em;
 }
 .records input[type='radio'] {
   accent-color: var(--accent);
@@ -424,9 +415,10 @@
   display: block;
 }
 .stage-stat {
-  display: grid;
-  grid-template-columns: 5em minmax(0, 1fr) 7em;
-  margin: 0.4rem 0;
+  justify-content: space-between;
+  max-width: 30em;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid var(--line);
 }
 .stage-stat span {
   text-align: end;
@@ -441,11 +433,30 @@
   border-bottom: 1px solid var(--line);
 }
 .record-list small {
-  margin-top: 0.3rem;
+  margin-top: 0.1rem;
 }
-.record-tabs {
-  margin: 1.2rem 0;
-  flex-wrap: wrap;
+/* Wrong answers and bookmarks: characters in copybook squares, two or three to a row. */
+.card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 0 36px;
+  margin-top: 1.2rem;
+}
+.card-list li {
+  border-bottom: 0;
+  border-top: 1px solid var(--line);
+  padding: 0.6rem 0;
+}
+.card-list li > div {
+  flex: 1;
+}
+.card-list .copy-grid {
+  flex: none;
+  font-size: 34px;
+}
+.card-list b {
+  font-family: var(--mono);
+  letter-spacing: 0.06em;
 }
 .records p + button,
 .records p + p,
@@ -455,12 +466,18 @@
 .records p + label {
   display: block;
 }
+.records .record-tabs {
+  margin: 0.8rem 0 1.2rem;
+}
 .records {
   max-width: none;
   padding: 0;
 }
 @media (max-height: 660px) and (min-width: 800px) {
   .practice-area {
+    /* Fallback faces are taller than the web fonts, so leave room at 600px. */
+    font-size: 15px;
+    line-height: 1.5;
     padding-top: 9px;
     padding-bottom: 6px;
   }
@@ -526,6 +543,14 @@
   }
   .root-keyboard .space {
     width: 45%;
+  }
+  .records fieldset legend {
+    float: none;
+    width: 100%;
+    padding: 0;
+  }
+  .records fieldset {
+    gap: 0.2rem 1.2rem;
   }
   .records input[type='file'] {
     max-width: 100%;

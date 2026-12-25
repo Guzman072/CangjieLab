@@ -222,6 +222,19 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 |實跑|build、eslint、npm test 27/27、data:check、security、Playwright 32/32 通過。|
 |未執行|Windows 實機、`npm run audit`、`deploy:check`。|
 
+## 2026-12-25 · 練習簿樣式（Claude Code，Linux 雲端容器，Node 22.24）
+
+|類別|內容|
+|---|---|
+|實跑|build、eslint、npm test 27/27、data:check、security 通過。Playwright 全套 32 項中 31 項通過；失敗的私人專區測試是文案比對，更新後單獨重跑通過（含 axe 與四種視窗尺寸；以暫時設定檔指定容器內 Chromium）。驗收截圖已重產。|
+|人工檢視|1366×768 逐頁截圖，首頁另看 390×844、深色與護眼。|
+|測試調整|首頁、課程清單、導覽與按鈕名稱的斷言隨介面更新。|
+|未執行|Windows 實機、`npm run audit`、`deploy:check`。|
+
+GitHub Actions 首跑時，Windows 的 1280×600 易混淆字形測驗高出 3px（603 > 600）。矮視窗的練習區改為 15px、行高 1.5 後，鍵盤底邊由 597px 降到 577px，Playwright 32/32 通過。
+
+逐頁補齊後重跑：build、eslint、npm test 27/27、data:check、security、Playwright 32/32 通過。以有錯題與紀錄的狀態檢視 20 個桌面畫面與 8 個 390×844 畫面。
+
 ## 2026-12-25 · 雲端 Linux 容器（Claude Code）· 教師審查代理
 
 - 實跑：`node scripts/lesson-audit.mjs divide- --rime <專案外的 Rime 碼表>`，30 課、114 題次，兩份碼表的碼差 0，部件標籤待查 6 處。

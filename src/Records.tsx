@@ -135,12 +135,12 @@ export default function Records({ page, onReview }: Props) {
               </fieldset>
             ))}
             <p className="setting-note">
-              中文輸入法模式只用於文章練習：以系統的倉頡輸入法逐字送出，標點與空白會略過。
+              「中文輸入法」只用在短文練習：用電腦裡的倉頡輸入法打字，標點和空白不用打。
             </p>
           </section>
           <section>
             <h2>備份與還原</h2>
-            <p>備份包含此瀏覽器的課程紀錄、文章逐字作答與收藏。匯入時會合併紀錄。</p>
+            <p>紀錄只存在這個瀏覽器。備份檔包含課程、短文作答和收藏，匯入時會和現有紀錄合併。</p>
             <p>
               <button onClick={() => void backup()}>下載學習備份</button>
             </p>
@@ -184,23 +184,22 @@ export default function Records({ page, onReview }: Props) {
               </dd>
             </div>
           </dl>
-          <h2>階段進度</h2>
+          <h2>各單元</h2>
           {[1, 2, 3, 4].map((s, i) => {
             const group = lessons.filter((l) => l.stage === s),
               n = group.filter((l) => stats[l.id]).length
             return (
               <div className="stage-stat" key={s}>
                 <b>{['基礎字根', '輔助字形', '漢字分割', '中級練習'][i]}</b>
-                <progress aria-label="階段完成課數" value={n} max={group.length || 1} />
                 <span>
-                  {n} / {group.length} 課
+                  {n ? '練過 ' + n + ' 課，' : ''}共 {group.length} 課
                 </span>
               </div>
             )
           })}
-          <h2>練習歷史</h2>
+          <h2>每次練習</h2>
           {!sessions.length ? (
-            <p>完成第一課後，這裡會顯示正確率、星級與練習時間。</p>
+            <p>還沒有紀錄。練完一課就會記在這裡。</p>
           ) : (
             <ul className="record-list">
               {sessions.slice(0, limit).map((e) => (
@@ -238,11 +237,11 @@ export default function Records({ page, onReview }: Props) {
                   setLimit(30)
                 }}
               >
-                {['待加強', '手動收藏', '歷史錯題'][i]}
+                {['待加強', '手動收藏', '錯過的題'][i]}
               </button>
             ))}
           </div>
-          <p>同一題在三次不同練習都答對後，會移出待加強清單。</p>
+          <p>答錯的題會列在「待加強」，之後三次練習都答對就會移出。</p>
           {selected.length > 0 ? (
             <>
               <button
@@ -252,7 +251,7 @@ export default function Records({ page, onReview }: Props) {
                     id: 'review-' + filter,
                     stage: 0,
                     title: '收藏複習',
-                    objective: '複習這一組收藏與錯題。',
+                    objective: '把答錯和收藏的字再打一次。',
                     body: [],
                     items: selected.slice(0, 30).map((c) => c.item),
                   })
@@ -260,26 +259,27 @@ export default function Records({ page, onReview }: Props) {
               >
                 練習這 {Math.min(selected.length, 30)} 題
               </button>
-              <ul className="record-list">
+              <ul className="record-list card-list">
                 {selected.slice(0, limit).map((c) => (
                   <li key={c.item.id}>
+                    <span className="copy-grid">{c.item.glyph}</span>
                     <div>
-                      <b>
-                        {c.item.glyph}　{c.item.codes.join(' / ').toUpperCase()}
-                      </b>
+                      <b>{c.item.codes.join(' / ').toUpperCase()}</b>
                       {c.item.prompt && <small>{c.item.prompt}</small>}
                       <small>
-                        累計錯 {c.errors} 次，已連續答對 {c.streak} 次
+                        {c.errors > 0 ? '累計錯 ' + c.errors + ' 次' : '還沒錯過'}
+                        {c.streak > 0 && '，連續答對 ' + c.streak + ' 次'}
                       </small>
                     </div>
                     <button
+                      className="text-button"
                       onClick={() =>
                         void setBookmark(c.item, !c.manual).catch(() =>
                           setMessage('無法更新收藏。'),
                         )
                       }
                     >
-                      {c.manual ? '取消手動收藏' : '加入手動收藏'}
+                      {c.manual ? '取消收藏' : '收藏'}
                     </button>
                   </li>
                 ))}
@@ -289,7 +289,7 @@ export default function Records({ page, onReview }: Props) {
               )}
             </>
           ) : (
-            <p>目前沒有符合的題目。</p>
+            <p>這裡還沒有題目。</p>
           )}
         </>
       )}

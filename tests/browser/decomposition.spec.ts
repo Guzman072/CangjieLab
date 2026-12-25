@@ -7,7 +7,7 @@ async function article(page: Page, text: string) {
   await page.addInitScript(() => localStorage.setItem('cangjielab-settings', '{"hints":"auto"}'))
   await page.goto('/#/articles/custom')
   await page.getByRole('textbox', { name: /貼上要練習/ }).fill(text)
-  await page.getByRole('button', { name: '開始文章練習' }).click()
+  await page.getByRole('button', { name: '開始練習' }).click()
   await expect(page.getByRole('heading', { name: '準備開始' })).toBeVisible()
   await page.keyboard.press('Enter')
   await expect(page.locator('.character-row [aria-current]')).toHaveText(text[0])

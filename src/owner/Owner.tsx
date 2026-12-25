@@ -321,7 +321,7 @@ function Desk({
                   if (e.target.checked) void synchronize()
                 }}
               />
-              同意在這部裝置自動同步
+              在這台裝置自動同步
             </label>
           </>
         ) : (
@@ -338,7 +338,7 @@ function Desk({
             <h2>匯入對話語料</h2>
             <p>
               選取 ChatGPT 匯出壓縮檔內的對話
-              JSON。在這部裝置分析本人訊息，預覽後逐項選擇要保存的字、詞、句或段落。
+              JSON。檔案只在這台裝置上處理，挑出你自己寫的字句，由你一項一項決定要留下哪些。
             </p>
             <label>
               對話 JSON（可多選）或單一私人備份{' '}
@@ -374,7 +374,7 @@ function Desk({
                     ))}
                   </div>
                 </fieldset>
-                <button onClick={preview}>分析並預覽</button>{' '}
+                <button onClick={preview}>挑出字句</button>{' '}
                 <button onClick={discard}>清除匯入預覽</button>
               </>
             )}
@@ -382,7 +382,7 @@ function Desk({
               <>
                 <fieldset>
                   <legend>逐項審查（已選 {selected.size}）</legend>
-                  <p>自動篩選可能遺漏人名或私人表達。請檢查每一項。</p>
+                  <p>自動篩選不一定抓得到人名或私事，請每一項都看過。</p>
                   <div className="owner-scroll">
                     {review.map((e, i) => (
                       <label key={i}>
@@ -422,9 +422,9 @@ function Desk({
             ) : (
               <>
                 <p>
-                  每輪優先抽取五個私人項目、三個常錯字及兩個台灣常用字。某一類數量不足時，以其餘字詞補足。
+                  每輪十題：自己的題庫五題、常錯字三題、常用字兩題，不夠的用其他字補。
                 </p>
-                <button onClick={() => void act(practice)}>開始個人化練習</button>{' '}
+                <button onClick={() => void act(practice)}>練習我的題庫</button>{' '}
                 <button onClick={backup}>匯出私人題庫（明文 JSON）</button>
                 <ul>
                   {visible.map(({ record, share: shared }) => (
@@ -520,13 +520,13 @@ export default function Owner() {
       ) : (
         <section>
           <h2>網站擁有者登入</h2>
-          <p>以指定的 Google 帳號使用個人語料和 Notion 同步。公開課程的進度會儲存在目前瀏覽器。</p>
+          <p>這裡只有網站擁有者用得到，登入後可以整理自己的題庫，並和 Notion 同步。一般練習不用登入，紀錄存在這個瀏覽器。</p>
           {!state ? (
             <p>正在確認登入狀態…</p>
           ) : state.configured && !error ? (
             <a href="/api/auth/login">使用 Google 登入</a>
           ) : !error ? (
-            <p>此網站尚未設定擁有者登入。</p>
+            <p>這個網站還沒有設定登入。</p>
           ) : null}
         </section>
       )}
