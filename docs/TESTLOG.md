@@ -230,3 +230,5 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 |人工檢視|1366×768 逐頁截圖，首頁另看 390×844、深色與護眼。|
 |測試調整|首頁、課程清單、導覽與按鈕名稱的斷言隨介面更新。|
 |未執行|Windows 實機、`npm run audit`、`deploy:check`。|
+
+GitHub Actions 首跑時，Windows 的 1280×600 易混淆字形測驗高出 3px（603 > 600）。矮視窗的練習區改為 15px、行高 1.5 後，鍵盤底邊由 597px 降到 577px，Playwright 32/32 通過。

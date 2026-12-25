@@ -450,6 +450,9 @@
 }
 @media (max-height: 660px) and (min-width: 800px) {
   .practice-area {
+    /* Fallback faces are taller than the web fonts, so leave room at 600px. */
+    font-size: 15px;
+    line-height: 1.5;
     padding-top: 9px;
     padding-bottom: 6px;
   }
