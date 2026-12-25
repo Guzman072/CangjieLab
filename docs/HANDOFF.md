@@ -150,3 +150,11 @@
 - 已完成：10 篇的標題與內文全部改寫，題號與分類不變，既有草稿與紀錄照常讀取；未完成的舊草稿會先接續舊文。文筆規則記於 DESIGN.md「避免的樣式」。
 - 歷史兩篇改寫史實，來源見 DATA_SOURCES.md。
 - 下一步：使用者看線上預覽確認文字，並決定是否合併。
+
+## 2026-12-25 · 倉頡教師審查代理與 30 課審查（Claude Code，claude/project-thread-yeh3p5）
+
+- 已完成：審查代理 `.claude/agents/cangjie-teacher-reviewer.md`、碼差檢查 `scripts/lesson-audit.mjs`，以及漢字分割 30 課的 [審查報告](audits/2026-12-25-decomposition.md)。通過 9 課、需修改 6 課、不通過 15 課；114 題次的全碼都正確，錯在部件標籤與原則說明。
+- 教材內容（`src/curriculum.ts`）沒有改動，使用者只要求標出問題。
+- 用法：在 Claude Code 請 `cangjie-teacher-reviewer` 審查指定課號；Codex 可直接讀該檔照做。Rime 碼表為 GPL，只放在專案外或 `.cache/`。
+- 未驗證：教育部標準字體圖檔、倉頡練習簿鎖住的課、真人教師複核。
+- 下一步：使用者同意後，依報告先改 15 課不通過的內容，再改 6 課，改完重跑審查。

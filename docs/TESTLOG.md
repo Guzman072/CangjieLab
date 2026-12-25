@@ -221,3 +221,10 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 |字碼|10 篇共 704 個漢字逐一比對 `data/dictionary.json`，全部有碼。|
 |實跑|build、eslint、npm test 27/27、data:check、security、Playwright 32/32 通過。|
 |未執行|Windows 實機、`npm run audit`、`deploy:check`。|
+
+## 2026-12-25 · 雲端 Linux 容器（Claude Code）· 教師審查代理
+
+- 實跑：`node scripts/lesson-audit.mjs divide- --rime <專案外的 Rime 碼表>`，30 課、114 題次，兩份碼表的碼差 0，部件標籤待查 6 處。
+- 審查代理讀完 30 課，結果見 `docs/audits/2026-12-25-decomposition.md`。新代理檔當次尚未載入為可選代理，改由一般子代理讀取同一份定義執行。
+- `data:check`、Node 27/27、lint 通過。
+- 未執行：Playwright、build、security（沒有改動網站程式；security 需先有 dist）。

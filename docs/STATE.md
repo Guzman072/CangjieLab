@@ -1,5 +1,9 @@
 # 現況與交接區
 
+## 交接區 · 2026-12-25
+
+Claude Code。分支 `claude/project-thread-yeh3p5`：新增倉頡教師審查代理，並審完漢字分割 30 課（15 課不通過，教材尚未修改）。詳見 [HANDOFF](HANDOFF.md) 最後一節。
+
 ## 交接區 · 2026-12-23
 
 Claude Code。分支 `claude/project-thread-8httwb`：重寫 10 篇練習短文。PR 3、PR 4 已合併。詳見 [HANDOFF](HANDOFF.md) 最後一節。
