@@ -158,3 +158,10 @@
 - 用法：在 Claude Code 請 `cangjie-teacher-reviewer` 審查指定課號；Codex 可直接讀該檔照做。Rime 碼表為 GPL，只放在專案外或 `.cache/`。
 - 未驗證：教育部標準字體圖檔、倉頡練習簿鎖住的課、真人教師複核。
 - 下一步：使用者同意後，依報告先改 15 課不通過的內容，再改 6 課，改完重跑審查。
+
+## 2026-12-25 · 漢字分割 30 課依審查修正（Claude Code，claude/project-thread-yeh3p5）
+
+- 使用者同意修正並重審。30 課已全部通過審查代理，經過見 [複審結果](audits/2026-12-25-decomposition-recheck.md)。上一節「教材沒有改動」為修正前的狀態。
+- 拆法資料移到 `src/splits.ts`：每個例字為 `[字, 部件, 各部件的碼, 註解]`，彩色拆字可直接讀取。改動後先跑 `scripts/lesson-audit.mjs`，再請審查代理複審。
+- 未驗證：真人教師、教育部字形圖檔。
+- 下一步：合併 PR 7；彩色拆字依 `src/splits.ts` 擴充。

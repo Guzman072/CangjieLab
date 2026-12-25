@@ -637,7 +637,7 @@ const illustratedExample: Record<string, string> = {
   inside: '需',
   'extend-tl': '原',
 }
-for (const { heading, lessons: plan, exam: examTitle } of splitPlan) {
+for (const { heading, lessons: plan, exam: examTitle, examGoal } of splitPlan) {
   section = heading
   const sectionItems: Item[] = []
   for (const { slug, title, goal, principle, examples } of plan) {
@@ -670,12 +670,12 @@ for (const { heading, lessons: plan, exam: examTitle } of splitPlan) {
     lesson.diagram = diagrams[slug] ?? partDiagram(example ?? examples[0])
     sectionItems.push(...items)
   }
-  if (examTitle)
+  if (examTitle && examGoal)
     add(
       'divide-exam-' + plan[0].slug,
       3,
       examTitle,
-      '自行判斷分割方式與取碼上限。',
+      examGoal,
       ['範圍：本組各課的例字。每字輸入全碼後按空白鍵，測驗不顯示答案。'],
       [...new Map(sectionItems.map((item) => [item.id, item])).values()],
       true,

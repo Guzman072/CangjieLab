@@ -9,12 +9,18 @@ export type SplitLesson = {
   principle: string
   examples: SplitExample[]
 }
-export type SplitSection = { heading: string; lessons: SplitLesson[]; exam?: string }
+export type SplitSection = {
+  heading: string
+  lessons: SplitLesson[]
+  exam?: string
+  examGoal?: string
+}
 
 export const splitPlan: SplitSection[] = [
   {
     heading: '組合字：字首與字身',
     exam: '組合字測驗（字首與字身）',
+    examGoal: '先找出字首，再打字身。字首最多兩碼，字身最多三碼。',
     lessons: [
       {
         slug: 'left',
@@ -162,6 +168,7 @@ export const splitPlan: SplitSection[] = [
   {
     heading: '組合字：次字首與次字身',
     exam: '次字首與次字身測驗',
+    examGoal: '打完字首，再把字身切成兩塊。兩塊合起來最多三碼。',
     lessons: [
       {
         slug: 'divided-lr',
@@ -215,6 +222,8 @@ export const splitPlan: SplitSection[] = [
   {
     heading: '整體字',
     exam: '整體字測驗',
+    examGoal:
+      '先看字切不切得開。切不開的當整體字，最多四碼；上面有蓋、和下面不相連的，仍要分開取。',
     lessons: [
       {
         slug: 'whole',
@@ -281,8 +290,13 @@ export const splitPlan: SplitSection[] = [
           '共、其、典字底的八接著上面的長橫，不能切成上下兩塊，要當整體字取碼。八在字底取金 C，放在最後打。',
         examples: [
           ['共', '廿 八', 't c', '長橫併在廿裡，不另外取一。'],
-          ['其', '廿 一 一 八', 't m m c'],
-          ['典', '廿形 冂 八', 't b c', '中間兩豎穿出框的上方，位置最高，先取廿 T，再取框 B。'],
+          ['其', '廿 一 一 八', 't m m c', '廿的下面還有兩橫，各取一個一 M。'],
+          [
+            '典',
+            '廿形 冂 八',
+            't b c',
+            '典像共加上一個框，長橫同樣併在廿形裡，不另外取一。兩豎穿出框的上方，位置最高，所以先取廿形 T，再取冂 B，最後取八 C。',
+          ],
         ],
       },
       {
@@ -351,14 +365,14 @@ export const splitPlan: SplitSection[] = [
         title: '繁碼優先',
         goal: '兩種拆法碼數一樣時，選前面字根較大的。',
         principle:
-          '兩種拆法碼數相同時，讓前面的字根包含較多筆畫。青可以拆成手、一、月，也可以拆成十、土、月，都是三碼；手包含的筆畫比十多，所以取 QMB。',
+          '兩種拆法碼數相同時，前面先取涵蓋範圍較大的字根。青可以拆成手、一、月，也可以拆成十、土、月，都是三碼；手形包住兩橫一豎，十只有一橫一豎，所以取 QMB。',
         examples: [
           ['青', '手形 一 月', 'q m b'],
           [
             '夫',
             '手形 人形',
             'q o',
-            '不取土、人 GO；手形會穿過第二橫，土形停在第二橫，所以手包含的筆畫較多。',
+            '不取土、人 GO。手形和土形都有兩橫一豎，但手形的豎會穿過第二橫，土形的豎停在第二橫；手形涵蓋的範圍較大，所以先取手 Q。',
           ],
           ['生', '撇 手形 一', 'h q m', '不取撇、十、土 HJG；第二碼的手比十大。'],
         ],
