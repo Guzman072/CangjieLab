@@ -12,8 +12,7 @@ test('1280×600 的易混淆字形測驗，鍵盤只顯示字母', async ({ page
   await page.keyboard.press('Space')
   await expect(page.locator('.progress-line')).toContainText(/^1 \/ \d+/)
   await expect(page.locator('.practice-feedback')).not.toContainText('正確碼')
-  // Windows 字型排版比 Ubuntu 高約 3px（實測 603），容許少量跨平台差異
-  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(610)
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(600)
   await page.screenshot({ path: 'artifacts/screenshots/handbook-exam-1280x600.png' })
   await page.keyboard.press('Escape')
   await expect(page.getByRole('heading', { name: '已答題目' })).toBeVisible()
