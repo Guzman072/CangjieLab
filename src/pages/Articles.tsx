@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { character, dictionary, type Lesson } from '../curriculum'
 
-const articles = [
+export const articles = [
   {
     id: 'market',
     category: '台灣日常生活',
@@ -71,7 +71,7 @@ export function articleLesson(id: string, title: string, text: string): Lesson {
     const codes = dictionary[glyph]
     return codes?.length ? [character(glyph)] : []
   })
-  return { id, title, stage: 0, objective: '依原文順序逐字取碼。', body: [text], items }
+  return { id, title, stage: 0, objective: '照原文一個字一個字打。', body: [text], items }
 }
 
 export function findPublicArticle(id: string) {
@@ -102,10 +102,10 @@ export default function Articles({
   return (
     <>
       <header className="page-heading">
-        <h1>文章練習</h1>
-        <p>以倉頡碼逐字輸入短文。也可以帶一段自己的文字來練習。</p>
+        <h1>短文練習</h1>
+        <p>看著短文，一個字一個字打碼。想練別的內容，選「自訂文章」貼上來。</p>
       </header>
-      <div className="tabs" aria-label="文章分類">
+      <div className="tabs" aria-label="短文分類">
         {categories.map((name) => (
           <button
             type="button"
@@ -120,7 +120,7 @@ export default function Articles({
       <div className="article-layout">
         {!isCustom && (
           <section className="article-index">
-            <h2>選擇短文</h2>
+            <h2>篇目</h2>
             {shown.map((item) => (
               <button
                 type="button"
@@ -144,7 +144,7 @@ export default function Articles({
                 maxLength={5000}
                 value={custom}
                 onChange={(event) => setCustom(event.target.value)}
-                placeholder="在這裡貼上你的文章…"
+               
               />
             </>
           ) : (
@@ -156,7 +156,7 @@ export default function Articles({
                 分類：<span className="reading-category">{article?.category}</span>。
               </>
             )}
-            可練習 {lesson.items.length} 字，略過 {skipped} 個標點、外文或未收錄字元。
+            可練習 {lesson.items.length} 字，略過 {skipped} 個標點、外文或查不到的字。
           </p>
           <button
             type="button"
@@ -166,7 +166,7 @@ export default function Articles({
               onStart(isCustom ? { ...lesson, id: 'custom-' + crypto.randomUUID() } : lesson)
             }
           >
-            開始文章練習
+            開始練習
           </button>
         </section>
       </div>

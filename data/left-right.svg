@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 126" role="img" aria-labelledby="title desc">
   <title id="title">明字的左右分割</title><desc id="desc">日形取 A，右側月形取 B，合成 AB。</desc>
-  <rect width="600" height="126" fill="#f6f2e8"/>
+  <rect width="600" height="126" fill="#ffffff"/>
   <g fill="none" stroke-linecap="square" stroke-linejoin="round" stroke-width="4">
     <path stroke="#244640" d="M38 31H65V86H38ZM38 57H65"/>
     <path stroke="#9c4b32" d="M83 28H111V90L100 88M83 28V61Q82 81 74 92M84 49H109M83 69H109"/>

@@ -5,13 +5,14 @@ test('首頁依序開啟四階段與鍵盤操作課程', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: '倉頡課程', level: 1 })).toBeVisible()
-  // The first screen holds the continue entry, the four stage rows and their progress.
-  await expect(page.getByRole('link', { name: '開始第 1 課' })).toBeInViewport()
+  // The first screen holds the next lesson with its characters and the table of contents.
+  await expect(page.getByRole('heading', { name: /第 1 課/, level: 1 })).toBeVisible()
+  await expect(page.locator('.char-sheet li').first()).toHaveText('日A')
+  await expect(page.getByRole('link', { name: '上第 1 課' })).toBeInViewport()
   await expect(page.locator('.stage-row')).toHaveCount(4)
   for (const row of await page.locator('.stage-row').all()) await expect(row).toBeInViewport()
-  await expect(page.locator('.stage-row').first()).toContainText('0 / 31 課')
-  await expect(page.locator('.specimen, .stage-card')).toHaveCount(0)
+  await expect(page.locator('.stage-row').first()).toContainText('第 1–31 課')
+  await expect(page.locator('.specimen, .stage-card, .continue-panel')).toHaveCount(0)
   await mkdir('artifacts/screenshots', { recursive: true })
   await page.screenshot({ path: 'artifacts/screenshots/home.png', fullPage: true })
   await page.getByRole('link', { name: '自訂文章' }).click()
@@ -19,14 +20,14 @@ test('首頁依序開啟四階段與鍵盤操作課程', async ({ page }) => {
   await page.getByRole('link', { name: '倉頡研習室', exact: true }).click()
   for (const index of [0, 1, 3]) {
     await page.locator('.stage-row').nth(index).getByRole('link').click()
-    await expect(page.locator('.course-tile').first()).toBeVisible()
+    await expect(page.locator('.lesson-line').first()).toBeVisible()
     if (index === 3) {
       // Intermediate lessons are grouped per hundred characters; only the current group is open.
       await expect(page.locator('details.lesson-section-group')).toHaveCount(18)
       await expect(page.locator('details.lesson-section-group[open]')).toHaveCount(1)
       await page.locator('details.lesson-section-group').nth(1).locator('summary').click()
       await expect(
-        page.locator('details.lesson-section-group').nth(1).locator('.course-tile').first(),
+        page.locator('details.lesson-section-group').nth(1).locator('.lesson-line').first(),
       ).toBeVisible()
       await page.screenshot({ path: 'artifacts/screenshots/courses-sections.png' })
     }
@@ -34,8 +35,8 @@ test('首頁依序開啟四階段與鍵盤操作課程', async ({ page }) => {
   }
   await page.locator('.stage-row').nth(2).getByRole('link').click()
   await expect(page).toHaveURL(/#\/courses\/3$/)
-  await expect(page.getByRole('heading', { name: '漢字分割', exact: true })).toBeVisible()
-  await page.locator('.course-tile').first().click()
+  await expect(page.getByRole('heading', { name: /漢字分割/, level: 2 })).toBeVisible()
+  await page.locator('.lesson-line').first().click()
   // The lesson opens with the keyboard map and examples; reviewed glyphs are drawn in colour.
   await expect(page.locator('.keymap .keycap')).toHaveCount(26)
   await expect(page.locator('.lesson-examples li')).toHaveCount(7)
@@ -76,10 +77,10 @@ test('文章分類、混合字元與自訂文章中斷後復原', async ({ page 
   await page.getByRole('button', { name: '自訂文章', exact: true }).click()
   const draft = page.getByRole('textbox', { name: /貼上要練習/ })
   await draft.fill('Hi，123！')
-  await expect(page.getByRole('button', { name: '開始文章練習' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: '開始練習' })).toBeDisabled()
   await draft.fill('明 A1，好。')
-  await expect(page.getByText('可練習 2 字，略過 5 個標點、外文或未收錄字元。')).toBeVisible()
-  await page.getByRole('button', { name: '開始文章練習' }).click()
+  await expect(page.getByText('可練習 2 字，略過 5 個標點、外文或查不到的字。')).toBeVisible()
+  await page.getByRole('button', { name: '開始練習' }).click()
   await expect(page.getByRole('heading', { name: '準備開始' })).toBeVisible()
   await page.keyboard.press('Enter')
   await expect(page.locator('.character-row [aria-current]')).toHaveText('明')
@@ -123,11 +124,11 @@ test('查漢字、反查及重新開啟後取消手動收藏', async ({ page }) 
   const field = page.getByRole('searchbox')
   await field.fill('明')
   await expect(page.locator('.dictionary-row').first()).toContainText('AB')
-  await page.getByRole('button', { name: '收藏字形' }).click()
+  await page.getByRole('button', { name: '收藏', exact: true }).click()
   await expect(page.getByRole('button', { name: '取消收藏' })).toBeVisible()
   await page
     .getByRole('navigation', { name: '主要導覽' })
-    .getByRole('link', { name: '收藏' })
+    .getByRole('link', { name: '錯題與收藏' })
     .click()
   await page.getByRole('button', { name: '手動收藏', exact: true }).click()
   await page.getByRole('button', { name: '練習這 1 題' }).click()
@@ -141,7 +142,7 @@ test('查漢字、反查及重新開啟後取消手動收藏', async ({ page }) 
   await expect(page).toHaveURL(/#\/bookmarks$/)
   await page
     .getByRole('navigation', { name: '主要導覽' })
-    .getByRole('link', { name: '字典查碼' })
+    .getByRole('link', { name: '查字碼' })
     .click()
   await field.fill('ab')
   const result = page
@@ -149,7 +150,7 @@ test('查漢字、反查及重新開啟後取消手動收藏', async ({ page }) 
     .filter({ has: page.getByRole('heading', { name: '明', exact: true }) })
   await expect(result).toContainText('日 月')
   await result.getByRole('button', { name: '取消收藏' }).click()
-  await expect(result.getByRole('button', { name: '收藏字形' })).toBeVisible()
+  await expect(result.getByRole('button', { name: '收藏', exact: true })).toBeVisible()
   await field.fill('0000')
   await expect(page.getByRole('status')).toHaveText('找到 0 個字')
 })
@@ -160,9 +161,9 @@ test('手機展開導覽後可以查看課程且頁面沒有超寬', async ({ pa
   await page.getByRole('button', { name: '開啟選單' }).click()
   await page
     .getByRole('navigation', { name: '主要導覽' })
-    .getByRole('link', { name: '課程總覽' })
+    .getByRole('link', { name: '課程目錄' })
     .click()
-  await expect(page.getByRole('heading', { name: '課程總覽' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '課程目錄' })).toBeVisible()
   await expect(page.getByRole('button', { name: '開啟選單' })).toHaveAttribute(
     'aria-expanded',
     'false',
@@ -232,13 +233,13 @@ test('文章可改用中文輸入法逐字送出，組字中不判定並保存�
   await page.goto('/#/articles')
   await page.getByRole('button', { name: '自訂文章', exact: true }).click()
   await page.getByRole('textbox', { name: /貼上要練習/ }).fill('明天，好人。')
-  await page.getByRole('button', { name: '開始文章練習' }).click()
+  await page.getByRole('button', { name: '開始練習' }).click()
   await page.getByRole('button', { name: '中文輸入法' }).click()
   await expect(page.getByRole('button', { name: '中文輸入法' })).toHaveAttribute(
     'aria-pressed',
     'true',
   )
-  await expect(page.getByText('以系統的中文輸入法逐字送出')).toBeVisible()
+  await expect(page.getByText('用電腦裡的中文輸入法打字')).toBeVisible()
   await page.keyboard.press('Enter')
   const field = page.getByRole('textbox', { name: '以中文輸入法輸入目前的字' })
   await expect(field).toBeFocused()

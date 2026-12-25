@@ -5,8 +5,8 @@ test('長篇自訂文章的連續輸入在本機即時更新', async ({ page, br
   await page.goto('/#/articles')
   await page.getByRole('button', { name: '自訂文章', exact: true }).click()
   await page.getByRole('textbox').fill('明'.repeat(5000))
-  await page.getByRole('button', { name: /開始文章練習/ }).click()
-  await page.getByRole('button', { name: /開始文章練習/ }).click()
+  await page.getByRole('button', { name: /開始練習/ }).click()
+  await page.getByRole('button', { name: /開始短文練習/ }).click()
   await expect(page.locator('.character-row')).toBeVisible()
   await page.evaluate(() => {
     const el = document.querySelector('.practice-area')!

@@ -15,7 +15,7 @@ const publicLinks = ['home', 'courses', 'articles', 'dictionary', 'bookmarks', '
 const focusNames: Record<string, string> = {
   practice: '練習',
   exam: '測驗',
-  article: '文章練習',
+  article: '短文練習',
   review: '錯題複習',
 }
 const href = (name: string) => '#/' + (name === 'home' ? '' : name)
@@ -54,10 +54,7 @@ function recoverExercise(): Lesson | undefined {
 function Brand() {
   return (
     <a className="brand" href="#/">
-      <span className="brand-mark" aria-hidden="true">
-        倉
-      </span>
-      <span>倉頡研習室</span>
+      倉頡研習室
     </a>
   )
 }
@@ -122,7 +119,7 @@ export default function App() {
   useLayoutEffect(() => {
     window.scrollTo(0, 0)
     if (!focus) main.current?.focus({ preventScroll: true })
-    const title = lesson?.title || labels[active as keyof typeof labels] || '學習首頁'
+    const title = lesson?.title || labels[active as keyof typeof labels] || '首頁'
     document.title = title + ' - 倉頡研習室'
   }, [route, focus, lesson, active])
 
@@ -198,12 +195,12 @@ export default function App() {
     content = (
       <section className="page-heading">
         <h1>{running ? '請重新選擇練習' : '找不到這個頁面'}</h1>
-        <p>{running ? '本次練習的題目已關閉。' : '請由課程目錄選擇要開啟的內容。'}</p>
+        <p>{running ? '這次的題目已經關閉。' : '網址可能打錯了，請從課程目錄重新選。'}</p>
         <a
           className="button"
           href={page === 'article' ? '#/articles' : page === 'review' ? '#/bookmarks' : '#/courses'}
         >
-          返回選單
+          {page === 'article' ? '回短文練習' : page === 'review' ? '回錯題與收藏' : '回課程目錄'}
         </a>
       </section>
     )
@@ -284,10 +281,10 @@ export default function App() {
       </main>
       {!focus && (
         <footer className="site-footer">
-          <span>倉頡研習室（第五代倉頡）</span>
+          <span>倉頡研習室　第五代倉頡，台灣用字</span>
           <nav aria-label="頁尾">
             <a href="/NOTICES.txt">資料與授權</a>
-            <a href="#/settings">本機資料與設定</a>
+            <a href="#/settings">備份與設定</a>
           </nav>
         </footer>
       )}
