@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 126" role="img" aria-labelledby="title desc">
   <title id="title">困字的內外分割</title><desc id="desc">包圍字身的大囗取田 W，內部木形取 D，合成 WD。</desc>
-  <rect width="600" height="126" fill="#f6f2e8"/>
+  <rect width="600" height="126" fill="#ffffff"/>
   <g fill="none" stroke-linecap="square" stroke-linejoin="round" stroke-width="4">
     <path stroke="#244640" d="M38 24H107V94H38Z"/>
     <path stroke="#9c4b32" d="M51 48H94M72 35V82M70 50Q62 66 49 75M74 51Q83 66 96 73"/>

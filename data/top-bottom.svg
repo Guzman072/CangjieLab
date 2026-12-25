@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 126" role="img" aria-labelledby="title desc">
   <title id="title">杏字的上下分割</title><desc id="desc">上方木形取 D，下方口形取 R，合成 DR。</desc>
-  <rect width="600" height="126" fill="#f6f2e8"/>
+  <rect width="600" height="126" fill="#ffffff"/>
   <g fill="none" stroke-linecap="square" stroke-linejoin="round" stroke-width="4">
     <path stroke="#244640" d="M43 36H104M74 20V66M72 36Q62 51 40 62M77 37Q87 49 107 59"/>
     <path stroke="#9c4b32" d="M52 77H96V98H52Z"/>

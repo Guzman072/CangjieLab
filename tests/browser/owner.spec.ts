@@ -84,7 +84,7 @@ test('私人專區在瀏覽器本機審查與加密保存，完成同意後同�
       mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(raw)),
     })
-  await page.getByRole('button', { name: '分析並預覽' }).click()
+  await page.getByRole('button', { name: '挑出字句' }).click()
   const review = page.getByRole('group', { name: /逐項審查/ })
   await expect(review).not.toContainText('秋葉')
   await review.getByRole('checkbox', { name: /字：山/ }).check()
@@ -116,7 +116,7 @@ test('私人專區在瀏覽器本機審查與加密保存，完成同意後同�
     ciphertext: true,
   })
   await page.reload()
-  await page.getByRole('button', { name: '開始個人化練習' }).click()
+  await page.getByRole('button', { name: '練習我的題庫' }).click()
   await expect(page.getByRole('heading', { name: '私人練習' })).toBeVisible()
   await page.getByRole('textbox').fill('a')
   await page.getByRole('textbox').press('Space')
@@ -127,7 +127,7 @@ test('私人專區在瀏覽器本機審查與加密保存，完成同意後同�
   expect(writes[0].payload.entries.map((e) => e.text)).toEqual(['山'])
   await page.getByText('練習與文章歷史', { exact: true }).click()
   await expect(page.getByText(/虛構遠端學習紀錄/)).toBeVisible()
-  await page.getByText('錯題與收藏', { exact: true }).click()
+  await page.locator('summary', { hasText: '錯題與收藏' }).click()
   await expect(page.getByText('水　e　錯 1 次')).toBeVisible()
   await context.setOffline(true)
   await page.getByRole('button', { name: '刪除', exact: true }).click()
@@ -144,7 +144,7 @@ test('私人專區在瀏覽器本機審查與加密保存，完成同意後同�
   await page.evaluate(() => window.dispatchEvent(new Event('cangjie:studied')))
   expect(writes).toHaveLength(2)
   await page.goto('/#/stats')
-  await expect(page.getByText('完成第一課後，這裡會顯示正確率、星級與練習時間。')).toBeVisible()
+  await expect(page.getByText('還沒有紀錄。練完一課就會記在這裡。')).toBeVisible()
   await page.goto('/#/settings')
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: '下載學習備份' }).click()

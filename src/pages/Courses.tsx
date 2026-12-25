@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react'
-import { lessons, type Item, type Lesson } from '../curriculum'
-import { decompositionFor, decompositionSources, glyphForm } from '../decomposition'
+import { dictionary, lessons, type Item, type Lesson } from '../curriculum'
+import { decompositionFor, decompositionSources } from '../decomposition'
 import { GlyphFigure, PartTip, rootNames } from '../GlyphFigure'
 import { stars } from '../learning'
+import { articles } from './Articles'
 import {
   lessonNumber,
+  lessonRange,
   lessonUrl,
   sectionsOf,
   stageLessons,
@@ -26,86 +28,97 @@ function bestScore(stats: StageStats, id: string) {
 }
 const practised = (stats: StageStats, list: Lesson[]) => list.filter((l) => stats[l.id]).length
 
+// The home page opens at the learner's next lesson, beside the table of contents.
 export function Home({ stats }: { stats: StageStats }) {
   const next = lessons.find((lesson) => !stats[lesson.id]) || lessons[0]
-  const completed = practised(stats, lessons)
+  const started = practised(stats, lessons) > 0
+  const samples = next.exam
+    ? []
+    : [...new Map(next.items.map((item) => [item.glyph, item])).values()].slice(0, 8)
   return (
-    <>
-      <header className="page-heading">
-        <h1>倉頡課程</h1>
-        <p>倉頡把每個字拆成幾個部件，每個部件對應一個英文字母鍵。先記住 24 個字根鍵，再學拆字。</p>
-        <p className="model-example" aria-label="例：明由日和月組成，打 A B">
-          例：<span className="model-glyph">明</span> ＝ <span className="part-1">日 A</span> ＋{' '}
-          <span className="part-2">月 B</span>
-        </p>
-      </header>
-      {next && (
-        <section className="continue-panel" aria-labelledby="continue-title">
-          <h2 id="continue-title">
-            {completed ? '接下來' : '第一次使用'}：第 {lessonNumber(next)} 課　{next.title}
-          </h2>
+    <div className="home">
+      <section className="today" aria-labelledby="today-title">
+        <h1 id="today-title">
+          第 {lessonNumber(next)} 課　{next.title}
+        </h1>
+        {samples.length > 0 ? (
+          <ul className="char-sheet" aria-label="本課的字">
+            {samples.map((item) => (
+              <li key={item.id}>
+                <span className="copy-grid">{item.glyph}</span>
+                <kbd>{shown(item.codes.slice(0, 1))}</kbd>
+              </li>
+            ))}
+          </ul>
+        ) : (
           <p>{next.objective}</p>
-          <a className="button primary" href={lessonUrl(next)}>
-            {completed ? '繼續' : '開始'}第 {lessonNumber(next)} 課
-          </a>
-        </section>
-      )}
-      <section className="course-index" aria-labelledby="index-title">
-        <h2 id="index-title">課程索引</h2>
-        <table className="stage-index">
-          <thead>
-            <tr>
-              <th scope="col">階段</th>
-              <th scope="col">內容</th>
-              <th scope="col">已練習</th>
-            </tr>
-          </thead>
-          <tbody>
-            {stages.map((stage) => {
-              const list = stageLessons(stage.id)
-              return (
-                <tr key={stage.id} className="stage-row">
-                  <th scope="row">
-                    <a href={'#/courses/' + stage.id}>{stage.name}</a>
-                  </th>
-                  <td>{stage.description}</td>
-                  <td className="stage-done">
-                    {practised(stats, list)} / {list.length} 課
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+        )}
+        <a className="button primary" href={lessonUrl(next)}>
+          {started ? '接著上' : '上'}第 {lessonNumber(next)} 課
+        </a>
       </section>
-      <nav className="quick-links" aria-label="自主練習">
-        <span>其他練習：</span>
-        <a href="#/articles">文章練習</a>
-        <a href="#/articles/custom">自訂文章</a>
-        <a href="#/bookmarks">錯題複習</a>
-        <a href="#/dictionary">字典查碼</a>
-      </nav>
-    </>
+      <section className="toc" aria-labelledby="toc-title">
+        <h2 id="toc-title">目次</h2>
+        <ol>
+          {stages.map((stage) => {
+            const list = stageLessons(stage.id)
+            const done = practised(stats, list)
+            return (
+              <li key={stage.id} className="stage-row">
+                <div className="toc-line">
+                  <a href={'#/courses/' + stage.id}>
+                    <span className="toc-unit">{stage.unit}</span>
+                    {stage.name}
+                  </a>
+                  <i aria-hidden="true" />
+                  <span>{lessonRange(list)}</span>
+                </div>
+                <p>
+                  {stage.description}
+                  {done > 0 && <span className="toc-done">已練 {done} 課。</span>}
+                </p>
+              </li>
+            )
+          })}
+        </ol>
+        <h3>附錄</h3>
+        <ul>
+          {[
+            ['articles', '短文練習', articles.length + ' 篇'],
+            ['articles/custom', '自訂文章', '貼上自己的文字'],
+            ['bookmarks', '錯題複習', '答錯的字會留在這裡'],
+            [
+              'dictionary',
+              '查字碼',
+              Object.keys(dictionary).length.toLocaleString('zh-TW') + ' 字',
+            ],
+          ].map(([route, name, note]) => (
+            <li key={route} className="toc-line">
+              <a href={'#/' + route}>{name}</a>
+              <i aria-hidden="true" />
+              <span>{note}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   )
 }
 
-function CourseTile({ lesson, stats }: { lesson: Lesson; stats: StageStats }) {
+function LessonLine({ lesson, stats }: { lesson: Lesson; stats: StageStats }) {
   const record = stats[lesson.id]
   return (
-    <a
-      className={'course-tile' + (lesson.exam ? ' exam' : '') + (record ? ' done' : '')}
-      href={lessonUrl(lesson)}
-    >
-      <span className="tile-number">{lessonNumber(lesson)}</span>
-      <strong>{lesson.title}</strong>
-      <span className="tile-state" aria-label={bestScore(stats, lesson.id)}>
-        {record
-          ? '★'.repeat(stars(record.best)) + '☆'.repeat(3 - stars(record.best))
-          : lesson.exam
-            ? '測驗'
-            : ''}
-      </span>
-    </a>
+    <li>
+      <a className="lesson-line" href={lessonUrl(lesson)}>
+        <span className="lesson-number">{lessonNumber(lesson)}</span>
+        <span className="lesson-name">{lesson.title}</span>
+        {record && (
+          <span className="lesson-stars" role="img" aria-label={bestScore(stats, lesson.id)}>
+            {'★'.repeat(stars(record.best)) + '☆'.repeat(3 - stars(record.best))}
+          </span>
+        )}
+      </a>
+    </li>
   )
 }
 
@@ -115,21 +128,25 @@ function SectionList({ list, stats }: { list: Lesson[]; stats: StageStats }) {
   const open = sections.find((s) => next && s.lessons.includes(next))?.title ?? sections[0]?.title
   return (
     <div className="section-list">
-      {sections.map((group) => (
-        <details key={group.title} className="lesson-section-group" open={group.title === open}>
-          <summary>
-            <strong>{group.title}</strong>
-            <span className="course-state">
-              {practised(stats, group.lessons)} / {group.lessons.length} 課
-            </span>
-          </summary>
-          <div className="tile-grid">
-            {group.lessons.map((lesson) => (
-              <CourseTile key={lesson.id} lesson={lesson} stats={stats} />
-            ))}
-          </div>
-        </details>
-      ))}
+      {sections.map((group) => {
+        const done = practised(stats, group.lessons)
+        return (
+          <details key={group.title} className="lesson-section-group" open={group.title === open}>
+            <summary>
+              <span className="section-name">{group.title}</span>
+              <span className="course-state">
+                {done > 0 && '已練 ' + done + ' 課，'}
+                {lessonRange(group.lessons)}
+              </span>
+            </summary>
+            <ol className="lesson-lines">
+              {group.lessons.map((lesson) => (
+                <LessonLine key={lesson.id} lesson={lesson} stats={stats} />
+              ))}
+            </ol>
+          </details>
+        )
+      })}
     </div>
   )
 }
@@ -139,11 +156,11 @@ export function Courses({ selected, stats }: { selected: number; stats: StageSta
   return (
     <>
       <header className="page-heading">
-        <h1>課程總覽</h1>
+        <h1>課程目錄</h1>
       </header>
-      <nav className="tabs" aria-label="篩選課程階段">
+      <nav className="tabs" aria-label="選擇單元">
         <a href="#/courses" aria-current={!selected ? 'page' : undefined}>
-          全部階段
+          全部
         </a>
         {stages.map((stage) => (
           <a
@@ -156,21 +173,17 @@ export function Courses({ selected, stats }: { selected: number; stats: StageSta
         ))}
       </nav>
       <div className="course-groups">
-        {groups.map((stage) => {
-          const list = stageLessons(stage.id)
-          return (
-            <section key={stage.id} className="course-group" aria-labelledby={'stage-' + stage.id}>
-              <header className="group-head">
-                <h2 id={'stage-' + stage.id}>{stage.name}</h2>
-                <p>{stage.description}</p>
-                <span className="course-state">
-                  已練習 {practised(stats, list)} / {list.length} 課
-                </span>
-              </header>
-              <SectionList list={list} stats={stats} />
-            </section>
-          )
-        })}
+        {groups.map((stage) => (
+          <section key={stage.id} className="course-group" aria-labelledby={'stage-' + stage.id}>
+            <header className="group-head">
+              <h2 id={'stage-' + stage.id}>
+                {stage.unit}　{stage.name}
+              </h2>
+              <p>{stage.description}</p>
+            </header>
+            <SectionList list={stageLessons(stage.id)} stats={stats} />
+          </section>
+        ))}
       </div>
     </>
   )
@@ -209,13 +222,11 @@ function KeyboardMap({ lesson, focus }: { lesson: Lesson; focus: string[] }) {
   const learned = learnedKeys(lesson)
   return (
     <div className="keyboard-map">
-      <h2>
-        鍵盤進度 <small>已學 {learned.size} / 25 個字根鍵</small>
-      </h2>
+      <h2>鍵位</h2>
       <div
         className="keymap"
         role="img"
-        aria-label={'已學字根鍵：' + [...learned].map((k) => rootNames[k]).join('')}
+        aria-label={'學過的字根鍵：' + [...learned].map((k) => rootNames[k]).join('')}
       >
         {keyboardRows.map((row) => (
           <div key={row} className="keymap-row">
@@ -237,11 +248,13 @@ function KeyboardMap({ lesson, focus }: { lesson: Lesson; focus: string[] }) {
           </div>
         ))}
       </div>
-      <p className="keymap-legend">
-        <span className="keycap new" aria-hidden="true" /> 本課新鍵
-        <span className="keycap learned" aria-hidden="true" /> 已學
-        <span className="keycap todo" aria-hidden="true" /> 未學
-      </p>
+      {focus.length > 0 && (
+        <p className="keymap-legend">
+          <span className="keycap new" aria-hidden="true" /> 這課的鍵
+          <span className="keycap learned" aria-hidden="true" /> 學過
+          <span className="keycap todo" aria-hidden="true" /> 還沒學
+        </p>
+      )}
     </div>
   )
 }
@@ -282,7 +295,7 @@ export function LessonPage({ lesson, stats }: { lesson: Lesson; stats: StageStat
   return (
     <>
       <nav className="crumb" aria-label="階層導覽">
-        <a href="#/courses">課程總覽</a>
+        <a href="#/courses">課程目錄</a>
         <span aria-hidden="true">&gt;</span>
         <a href={'#/courses/' + lesson.stage}>{stageName(lesson.stage)}</a>
         <span aria-hidden="true">&gt;</span>
@@ -316,27 +329,20 @@ export function LessonPage({ lesson, stats }: { lesson: Lesson; stats: StageStat
             className="button secondary"
             href={lessonUrl(lesson, lesson.exam ? 'practice' : 'exam')}
           >
-            {lesson.exam ? '先行練習' : '進入測驗'}
+            {lesson.exam ? '先練習' : '直接測驗'}
           </a>
-          <dl>
-            <div>
-              <dt>教材項目</dt>
-              <dd>{samples.length} 項</dd>
-            </div>
-            <div>
-              <dt>最佳成績</dt>
-              <dd>{bestScore(stats, lesson.id)}</dd>
-            </div>
-          </dl>
+          <p>
+            共 {samples.length} 個字。
+            {stats[lesson.id] && '最佳成績 ' + bestScore(stats, lesson.id) + '。'}
+          </p>
         </div>
         {coloured && (
           <p className="figure-source">
-            彩色拆字：{glyphForm.name}
-            ，同色表示同一個取碼部位，灰色為省略部分；滑鼠移到彩色字上會顯示字根與字母。規則出處：
+            同一個顏色是同一碼，灰色的筆畫不用打。滑鼠移到字上看字根和字母。拆法依據
             <a href={decompositionSources['cj5-rules'].url} target="_blank" rel="noreferrer">
               倉頡之友〈倉頡取碼規則及方法〉
             </a>
-            ，答案以五代碼表核對。
+            ，字碼與五代碼表核對過。
           </p>
         )}
       </section>
@@ -355,14 +361,16 @@ export function LessonPage({ lesson, stats }: { lesson: Lesson; stats: StageStat
       </section>
       {!lesson.exam && (
         <section className="lesson-section">
-          <h2>本課字形與說明（{samples.length}）</h2>
+          <h2>逐字說明</h2>
           <div className="root-samples">
             {samples.map((item) => (
               <div key={item.id}>
                 <span className="sample-glyph">{item.glyph}</span>
-                {item.prompt && <small>{item.prompt}</small>}
-                <kbd>{shown(item.codes)}</kbd>
-                {item.note && <small>{item.note}</small>}
+                <p>
+                  <kbd>{shown(item.codes)}</kbd>
+                  {item.prompt && <small>{item.prompt}</small>}
+                  {item.note && <small>{item.note}</small>}
+                </p>
               </div>
             ))}
           </div>

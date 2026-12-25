@@ -37,7 +37,7 @@ test('尚未完成的練習會立即收藏錯題，統計只計已完成的課�
   await page.keyboard.press('z')
   await page.keyboard.press('Space')
   await page.keyboard.press('Escape')
-  await page.getByRole('button', { name: '返回教材' }).click()
+  await page.getByRole('button', { name: '回這一課' }).click()
   await page.goto('/#/bookmarks')
   await expect(page.locator('.record-list li')).toHaveCount(1)
   await page.goto('/#/stats')

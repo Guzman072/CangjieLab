@@ -1,4 +1,5 @@
 import '@fontsource-variable/noto-sans-tc'
+import '@fontsource-variable/noto-serif-tc'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import { preferences } from './store'
