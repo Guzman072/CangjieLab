@@ -70,8 +70,12 @@ test('單鍵字根也要按空白鍵才送出', async ({ page }) => {
 })
 test('多碼可修正並以空白送出，接受字典異碼', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('cangjielab-settings', '{"hints":"auto"}'))
-  await begin(page, '/#/practice/aux-a-2')
-  // Glyphs without a reviewed decomposition keep the original text hint.
+  // 機 has no confirmed split, so it keeps the original text hint.
+  await page.goto('/#/articles/custom')
+  await page.getByRole('textbox', { name: /貼上要練習/ }).fill('機機')
+  await page.getByRole('button', { name: '開始練習' }).click()
+  await expect(page.getByRole('heading', { name: '準備開始' })).toBeVisible()
+  await page.keyboard.press('Enter')
   await expect(page.locator('.glyph-figure')).toHaveCount(0)
   const code = (await page.locator('.code-hint b').innerText()).toLowerCase()
   await page.keyboard.press('z')
