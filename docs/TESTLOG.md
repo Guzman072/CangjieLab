@@ -213,3 +213,11 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 |實跑|build、eslint、npm test 27/27、data:check、security、Playwright 32/32 通過（含 axe 與四種視窗尺寸；以暫時設定檔指定容器內 Chromium，跑完已刪）。驗收截圖已重產。|
 |測試調整|首頁入口文字、階段表連結、文章分類位置與私人專區分隔符號隨介面更新；首頁不再有進度條，移除該項斷言。|
 |未執行|Windows 實機新細明體、`npm run audit`、`deploy:check`。|
+
+## 2026-12-23 · 重寫練習短文（Claude Code，Linux 雲端容器）
+
+|類別|內容|
+|---|---|
+|字碼|10 篇共 704 個漢字逐一比對 `data/dictionary.json`，全部有碼。|
+|實跑|build、eslint、npm test 27/27、data:check、security、Playwright 32/32 通過。|
+|未執行|Windows 實機、`npm run audit`、`deploy:check`。|

@@ -62,7 +62,7 @@ test('首頁依序開啟四階段與鍵盤操作課程', async ({ page }) => {
 
 test('文章分類、混合字元與自訂文章中斷後復原', async ({ page }) => {
   await page.goto('/#/article/article-market')
-  await expect(page.getByRole('heading', { name: '早市的第一籃菜' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '早市買菜' })).toBeVisible()
   await expect(page.getByRole('heading', { name: '準備開始' })).toBeVisible()
   await page.keyboard.press('Enter')
   await expect(page.locator('.character-row [aria-current]')).toHaveText('清')

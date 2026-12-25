@@ -65,3 +65,7 @@
 - 查閱《第五代倉頡輸入法手冊》、倉頡之友五代取碼說明與維基教科書的字形分組。教材用自行撰寫的部位描述、手繪筆畫與取碼示意。補完碼表只用來核對答案。字根變形的細分數量因手冊或教本採取的歸併方法而異，本平台在 24 鍵下先教辨形與實例。[手冊入口](https://www.chinesecj.com/5cjbook/index.php) · [規則與例字](https://www.chinesecj.com/newlearncj/cj5/cj5.php) · [輔助字形對照](https://zh.wikibooks.org/zh-tw/倉頡輸入法/輔助字形)
 - 倉頡練習簿的公開目錄列有 31 個基礎、133 個輔形、30 個分割及 116 個常用字課程。初課先展示鍵位及字元，系列內設交錯複習與測驗；公開哲理測驗入口提供三種題數。2026-12-13 起 CangjieLab 的課程骨架（階段、分組、每課範圍、複習與考試位置）對齊此目錄，題目、說明與圖解仍自行製作；常用字改用台灣字頻，不收粵語口語字。[課程目錄](https://www.cangjieworkbook.com/lessons) · [初課入口](https://www.cangjieworkbook.com/lesson/philosophy-sun-moon/intro) · [測驗入口](https://www.cangjieworkbook.com/lesson/philosophy-test/intro)
 - 參考站把長文獨立分為文言文與現代文章，另設個人進度與收藏。本案依需求改採五個台灣主題及自訂文章。公開介紹頁未載明星數計算門檻，本案採需求書的 70%、85%、95% 正確率。[文章入口](https://www.cangjieworkbook.com/articles) · [功能說明](https://www.cangjieworkbook.com/faq)
+
+## 練習短文的史實
+
+2026-12-23 查閱中文維基百科：[倉頡輸入法](https://zh.wikipedia.org/zh-tw/倉頡輸入法)（1976 年發明、原名形意檢字法、字母由 52 個減為 26 個、1982 年登報放棄專利）、[騰雲號](https://zh.wikipedia.org/zh-tw/騰雲號)與[臺灣鐵路（清朝）](https://zh.wikipedia.org/zh-tw/臺灣鐵路_(清朝))（1887 年奏請並自大稻埕開工、1891 年台北基隆通車、1893 年通至新竹、因財政困難停止續建）。改名倉頡的年份在條目內有 1978 與 1979 兩說，短文不寫年份。其餘 8 篇為虛構情境。
