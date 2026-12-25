@@ -71,7 +71,7 @@ export function articleLesson(id: string, title: string, text: string): Lesson {
     const codes = dictionary[glyph]
     return codes?.length ? [character(glyph)] : []
   })
-  return { id, title, stage: 0, objective: '依原文順序逐字取碼。', body: [text], items }
+  return { id, title, stage: 0, objective: '照原文一個字一個字打。', body: [text], items }
 }
 
 export function findPublicArticle(id: string) {
@@ -156,7 +156,7 @@ export default function Articles({
                 分類：<span className="reading-category">{article?.category}</span>。
               </>
             )}
-            可練習 {lesson.items.length} 字，略過 {skipped} 個標點、外文或未收錄字元。
+            可練習 {lesson.items.length} 字，略過 {skipped} 個標點、外文或查不到的字。
           </p>
           <button
             type="button"

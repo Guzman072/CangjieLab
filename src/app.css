@@ -69,7 +69,7 @@ main :where(a:not(.button)) { color: var(--accent) }
 .skip-link:focus { top: 1rem }
 .page-main { flex: 1; padding: 34px 0 48px; min-width: 0 }
 .page-heading { margin: 0 0 20px }
-.page-heading h1 + p { margin: 4px 0 0; max-width: 42em }
+.page-heading h1 + p { margin: 8px 0 0; max-width: 42em }
 .page-heading .button { margin-top: 18px }
 .site-footer { display: flex; justify-content: space-between; border-top: 1px solid var(--ink); padding: 10px 0 20px; gap: 16px; color: var(--muted); font-size: .85rem }
 .site-footer nav { display: flex; gap: 1.2rem }
@@ -141,6 +141,9 @@ main :where(a:not(.button)) { color: var(--accent) }
 .lesson-examples .sample-glyph { line-height: 1.25 }
 .lesson-examples .glyph-figure { border: 0 }
 .figure-source { grid-column: 1 / -1; color: var(--muted); font-size: .85rem }
+.text-button { border: 0; background: none; padding: 0; color: var(--accent); text-decoration: underline; text-underline-offset: .25em }
+.text-button:hover:not(:disabled) { background: none; text-decoration-thickness: 2px }
+::file-selector-button { font: inherit; border: 1px solid var(--ink); background: var(--surface); color: var(--ink); padding: .2em .9em; margin-right: .8em; cursor: pointer }
 .copy-grid { position: relative; display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; border: 1px solid var(--grid); font: 500 47px/1 var(--serif); isolation: isolate }
 .copy-grid::before,.copy-grid::after { content: ''; position: absolute; z-index: -1; opacity: .7 }
 .copy-grid::before { top: 50%; width: 100%; border-top: 1px dashed var(--grid) }
@@ -157,13 +160,14 @@ main :where(a:not(.button)) { color: var(--accent) }
 .lesson-section h2 { margin-bottom: 8px }
 .lesson-section > p { max-width: 42em }
 .lesson-section p + p { margin-top: .4em }
-.split-diagram { margin: 16px 0; width: fit-content; max-width: 100% }
-.split-diagram img { display: block; max-width: 100%; height: auto }
+.split-diagram { margin: 16px 0; max-width: 480px }
+.split-diagram img { display: block; width: 100%; height: auto }
 .split-diagram figcaption { margin-top: 5px; color: var(--muted); font-size: .85rem }
-.root-samples { display: grid; grid-template-columns: repeat(auto-fill,minmax(150px,1fr)); padding: 0 0 1px 1px }
-.root-samples > div { display: grid; justify-items: center; align-content: start; text-align: center; margin: 0 0 -1px -1px; border: 1px solid var(--grid); padding: 8px }
-.root-samples kbd { overflow-wrap: anywhere }
-.root-samples small { color: var(--muted); line-height: 1.5 }
+.root-samples { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,310px),1fr)); gap: 0 36px }
+.root-samples > div { display: grid; grid-template-columns: 2.9rem minmax(0,1fr); gap: 12px; align-items: start; border-top: 1px solid var(--line); padding: 6px 0 }
+.root-samples .sample-glyph { font-size: 2rem; line-height: 1.5 }
+.root-samples kbd { font-weight: 700; letter-spacing: .06em; overflow-wrap: anywhere }
+.root-samples small { display: block; color: var(--muted); font-size: .88rem; line-height: 1.55 }
 .sample-glyph { font: 500 2.3rem/1.4 var(--serif) }
 .article-layout { display: grid; grid-template-columns: 230px minmax(0,1fr); gap: 24px 60px; align-items: start }
 .reading-pane:only-child { grid-column: 1 / -1; max-width: 44em }

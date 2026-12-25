@@ -281,20 +281,22 @@
   margin-right: 0.5rem;
   color: var(--muted);
 }
-.input-mode [aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--soft);
+.input-mode button {
+  border: 0;
+  background: none;
+  padding: 0 0.4rem;
+}
+.input-mode [aria-pressed='true'],
+.practice-tools [aria-pressed='true'] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
 }
 .practice-tools {
   margin: 0.3rem 0;
   justify-content: flex-end;
   font-size: 0.88rem;
-}
-.practice-tools [aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--soft);
 }
 .root-keyboard {
   container-type: inline-size;
@@ -431,7 +433,30 @@
   border-bottom: 1px solid var(--line);
 }
 .record-list small {
-  margin-top: 0.3rem;
+  margin-top: 0.1rem;
+}
+/* Wrong answers and bookmarks: characters in copybook squares, two or three to a row. */
+.card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 0 36px;
+  margin-top: 1.2rem;
+}
+.card-list li {
+  border-bottom: 0;
+  border-top: 1px solid var(--line);
+  padding: 0.6rem 0;
+}
+.card-list li > div {
+  flex: 1;
+}
+.card-list .copy-grid {
+  flex: none;
+  font-size: 34px;
+}
+.card-list b {
+  font-family: var(--mono);
+  letter-spacing: 0.06em;
 }
 .records p + button,
 .records p + p,
@@ -518,6 +543,14 @@
   }
   .root-keyboard .space {
     width: 45%;
+  }
+  .records fieldset legend {
+    float: none;
+    width: 100%;
+    padding: 0;
+  }
+  .records fieldset {
+    gap: 0.2rem 1.2rem;
   }
   .records input[type='file'] {
     max-width: 100%;

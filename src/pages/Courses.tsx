@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { dictionary, lessons, type Item, type Lesson } from '../curriculum'
-import { decompositionFor, decompositionSources, glyphForm } from '../decomposition'
+import { decompositionFor, decompositionSources } from '../decomposition'
 import { GlyphFigure, PartTip, rootNames } from '../GlyphFigure'
 import { stars } from '../learning'
 import { articles } from './Articles'
@@ -248,11 +248,13 @@ function KeyboardMap({ lesson, focus }: { lesson: Lesson; focus: string[] }) {
           </div>
         ))}
       </div>
-      <p className="keymap-legend">
-        <span className="keycap new" aria-hidden="true" /> 這課的鍵
-        <span className="keycap learned" aria-hidden="true" /> 學過
-        <span className="keycap todo" aria-hidden="true" /> 還沒學
-      </p>
+      {focus.length > 0 && (
+        <p className="keymap-legend">
+          <span className="keycap new" aria-hidden="true" /> 這課的鍵
+          <span className="keycap learned" aria-hidden="true" /> 學過
+          <span className="keycap todo" aria-hidden="true" /> 還沒學
+        </p>
+      )}
     </div>
   )
 }
@@ -336,12 +338,11 @@ export function LessonPage({ lesson, stats }: { lesson: Lesson; stats: StageStat
         </div>
         {coloured && (
           <p className="figure-source">
-            彩色拆字：{glyphForm.name}
-            ，同色表示同一個取碼部位，灰色為省略部分；滑鼠移到彩色字上會顯示字根與字母。規則出處：
+            同一個顏色是同一碼，灰色的筆畫不用打。滑鼠移到字上看字根和字母。拆法依據
             <a href={decompositionSources['cj5-rules'].url} target="_blank" rel="noreferrer">
               倉頡之友〈倉頡取碼規則及方法〉
             </a>
-            ，答案以五代碼表核對。
+            ，字碼與五代碼表核對過。
           </p>
         )}
       </section>
@@ -360,14 +361,16 @@ export function LessonPage({ lesson, stats }: { lesson: Lesson; stats: StageStat
       </section>
       {!lesson.exam && (
         <section className="lesson-section">
-          <h2>本課生字</h2>
+          <h2>逐字說明</h2>
           <div className="root-samples">
             {samples.map((item) => (
               <div key={item.id}>
                 <span className="sample-glyph">{item.glyph}</span>
-                {item.prompt && <small>{item.prompt}</small>}
-                <kbd>{shown(item.codes)}</kbd>
-                {item.note && <small>{item.note}</small>}
+                <p>
+                  <kbd>{shown(item.codes)}</kbd>
+                  {item.prompt && <small>{item.prompt}</small>}
+                  {item.note && <small>{item.note}</small>}
+                </p>
               </div>
             ))}
           </div>

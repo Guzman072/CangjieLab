@@ -171,7 +171,7 @@ for (const [heading, steps] of rootPlan) {
         id,
         1,
         title,
-        '看到字根就能按出對應的英文字母，並用已學字根打出常用字。',
+        '先記字根在哪個鍵，再用學過的字根打字。',
         [...body, ...words.map((w) => w.note!)],
         [...radicals, ...words],
       )
@@ -188,10 +188,10 @@ for (const [heading, steps] of rootPlan) {
         id,
         1,
         title,
-        kind === 'exam' ? '不看提示，在打亂的順序下回想鍵位。' : '打亂順序後，仍能從形狀想起鍵位。',
+        kind === 'exam' ? '字根順序打亂，不給提示。' : '字根順序打亂，再練一次。',
         kind === 'exam'
-          ? ['範圍：' + keys.map(rootFor).join('') + '。測驗不顯示答案，結束後再看錯題。']
-          : ['範圍：' + goal + '。', '先遮住鍵盤上的字根標示，逐一回想，再用已學字根打出常用字。'],
+          ? ['範圍：' + keys.map(rootFor).join('') + '。考完才看得到答案。']
+          : ['範圍：' + goal + '。', '先不看鍵盤，想想每個字根在哪裡，想不起來再看。'],
         [...radicals, ...words],
         kind === 'exam',
       )
@@ -519,10 +519,10 @@ for (const key of letters) {
       'aux-' + key + '-' + (index + 1),
       2,
       name + '字輔助字形（' + chineseNumber(index + 1) + '）',
-      '在完整漢字裡認出「' + name + '」的變形，輸入整字的倉頡碼。',
+      '「' + name + '」在字裡會換樣子，找出來，打出整個字的碼。',
       [
         observations.get(key) ?? '',
-        '【】標出本課觀察的字根位置。整字題請輸入完整倉頡碼並按空白鍵；單一部件題只按一鍵。',
+        '【】裡是這一課要看的字根。題目是整個字就打全碼，題目是部件就只打一個鍵，打完按空白鍵。',
         ...items.map(
           (item) =>
             (item.prompt ? '形體對照　' + item.glyph + '：' + item.prompt + ' ' : '') + item.note,
@@ -537,7 +537,7 @@ for (const key of letters) {
     2,
     name + '字輔助字形測驗',
     '不看提示，辨認「' + name + '」的各種變形。',
-    ['範圍：本組各課的例字與部件。測驗不顯示答案，結束後再看錯題。'],
+    ['範圍：本組各課的例字與部件。考完才看得到答案。'],
     [...new Map(all.map((item) => [item.id, item])).values()],
     true,
   )
@@ -565,7 +565,7 @@ for (const [slug, title, keys, hint] of confusable) {
     'aux-diff-' + slug,
     2,
     '辨析：' + title,
-    '分辨外形相近、卻屬於不同字根的筆形。',
+    '這些筆畫長得像，但屬於不同的字根。',
     [
       hint,
       ...unique.map(
@@ -579,8 +579,8 @@ add(
   'aux-diff-exam',
   2,
   '易混淆字形測驗',
-  '在不同字中判斷相近筆形所屬的鍵。',
-  ['範圍：前六課的例字與部件。測驗不顯示答案。'],
+  '看字裡的筆畫，判斷是哪個鍵。',
+  ['範圍：前六課的例字與部件。考完才看得到答案。'],
   [...new Map(confusableItems.map((item) => [item.id, item])).values()],
   true,
 )
@@ -1009,8 +1009,6 @@ for (const [heading, plan, examTitle] of splitPlan) {
 // Stage four: the 1,000 most frequent MOE common characters in Taiwan corpus order, ten per
 // lesson with an exam after every hundred, as in the workbook. The remaining common characters
 // stay available as larger extension lessons so the whole 4,808-character core is covered.
-const tens = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十']
-const lessonName = (n: number) => '第' + tens[n - 1] + '課'
 export const coreCount = 1000
 for (let start = 0; start < coreCount; start += 100) {
   section = '常用字 ' + (start + 1) + '–' + (start + 100)
@@ -1028,10 +1026,10 @@ for (let start = 0; start < coreCount; start += 100) {
     add(
       'common-' + (start + offset + 1) + '-' + (start + offset + 10),
       4,
-      lessonName(offset / 10 + 1) + '：' + glyphs.join(''),
-      '熟悉台灣常用字第 ' + (start + offset + 1) + '～' + (start + offset + 10) + ' 位的倉頡碼。',
+      glyphs.join(''),
+      '台灣最常用的字，第 ' + (start + offset + 1) + '～' + (start + offset + 10) + ' 個。',
       [
-        '依台灣語料字頻排列的教育部常用字。先拆出字形，再一次送出全碼；有異碼的字，任一個收錄的碼都算對。',
+        '順序照這些字在台灣的使用次數。有的字不只一種打法，打哪一種都算對。',
         ...items.map((item) => item.note),
       ],
       items,
@@ -1041,8 +1039,8 @@ for (let start = 0; start < coreCount; start += 100) {
     'common-' + (start + 1) + '-' + (start + 100) + '-exam',
     4,
     '測驗：常用字 ' + (start + 1) + '–' + (start + 100),
-    '一次輸入這一百個字，檢驗學習成果。',
-    ['範圍：本組十課的一百個字。測驗不顯示答案，結束後再看錯題。'],
+    '這一百個字一次考完。',
+    ['範圍：本組十課的一百個字。考完才看得到答案。'],
     block,
     true,
   )
@@ -1060,10 +1058,8 @@ for (let start = coreCount; start < rankedCommon.length; start += 500) {
       'extend-' + (offset + 1) + '-' + (offset + glyphs.length),
       4,
       '常用字 ' + (offset + 1) + '–' + (offset + glyphs.length),
-      '延伸練習較少用的教育部常用字。',
-      [
-        '每次練習從本課隨機抽出一部分字，多練幾次就能涵蓋全部。字頻同分時依教育部字號排列，語料未觀測到的字放在最後。',
-      ],
+      '教育部常用字裡比較少用到的字。',
+      ['每次練習隨機抽一部分，多練幾次就會輪完。很少人用的字排在最後。'],
       glyphs.map(character),
     )
   }

@@ -79,7 +79,7 @@ test('文章分類、混合字元與自訂文章中斷後復原', async ({ page 
   await draft.fill('Hi，123！')
   await expect(page.getByRole('button', { name: '開始練習' })).toBeDisabled()
   await draft.fill('明 A1，好。')
-  await expect(page.getByText('可練習 2 字，略過 5 個標點、外文或未收錄字元。')).toBeVisible()
+  await expect(page.getByText('可練習 2 字，略過 5 個標點、外文或查不到的字。')).toBeVisible()
   await page.getByRole('button', { name: '開始練習' }).click()
   await expect(page.getByRole('heading', { name: '準備開始' })).toBeVisible()
   await page.keyboard.press('Enter')

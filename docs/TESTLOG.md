@@ -232,3 +232,5 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 |未執行|Windows 實機、`npm run audit`、`deploy:check`。|
 
 GitHub Actions 首跑時，Windows 的 1280×600 易混淆字形測驗高出 3px（603 > 600）。矮視窗的練習區改為 15px、行高 1.5 後，鍵盤底邊由 597px 降到 577px，Playwright 32/32 通過。
+
+逐頁補齊後重跑：build、eslint、npm test 27/27、data:check、security、Playwright 32/32 通過。以有錯題與紀錄的狀態檢視 20 個桌面畫面與 8 個 390×844 畫面。

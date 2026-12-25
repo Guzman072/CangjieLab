@@ -251,7 +251,7 @@ export default function Records({ page, onReview }: Props) {
                     id: 'review-' + filter,
                     stage: 0,
                     title: '收藏複習',
-                    objective: '複習這一組收藏與錯題。',
+                    objective: '把答錯和收藏的字再打一次。',
                     body: [],
                     items: selected.slice(0, 30).map((c) => c.item),
                   })
@@ -259,26 +259,27 @@ export default function Records({ page, onReview }: Props) {
               >
                 練習這 {Math.min(selected.length, 30)} 題
               </button>
-              <ul className="record-list">
+              <ul className="record-list card-list">
                 {selected.slice(0, limit).map((c) => (
                   <li key={c.item.id}>
+                    <span className="copy-grid">{c.item.glyph}</span>
                     <div>
-                      <b>
-                        {c.item.glyph}　{c.item.codes.join(' / ').toUpperCase()}
-                      </b>
+                      <b>{c.item.codes.join(' / ').toUpperCase()}</b>
                       {c.item.prompt && <small>{c.item.prompt}</small>}
                       <small>
-                        累計錯 {c.errors} 次，已連續答對 {c.streak} 次
+                        {c.errors > 0 ? '累計錯 ' + c.errors + ' 次' : '還沒錯過'}
+                        {c.streak > 0 && '，連續答對 ' + c.streak + ' 次'}
                       </small>
                     </div>
                     <button
+                      className="text-button"
                       onClick={() =>
                         void setBookmark(c.item, !c.manual).catch(() =>
                           setMessage('無法更新收藏。'),
                         )
                       }
                     >
-                      {c.manual ? '取消手動收藏' : '加入手動收藏'}
+                      {c.manual ? '取消收藏' : '收藏'}
                     </button>
                   </li>
                 ))}

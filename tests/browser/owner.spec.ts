@@ -84,7 +84,7 @@ test('私人專區在瀏覽器本機審查與加密保存，完成同意後同�
       mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(raw)),
     })
-  await page.getByRole('button', { name: '分析並預覽' }).click()
+  await page.getByRole('button', { name: '挑出字句' }).click()
   const review = page.getByRole('group', { name: /逐項審查/ })
   await expect(review).not.toContainText('秋葉')
   await review.getByRole('checkbox', { name: /字：山/ }).check()
@@ -116,7 +116,7 @@ test('私人專區在瀏覽器本機審查與加密保存，完成同意後同�
     ciphertext: true,
   })
   await page.reload()
-  await page.getByRole('button', { name: '開始個人化練習' }).click()
+  await page.getByRole('button', { name: '練習我的題庫' }).click()
   await expect(page.getByRole('heading', { name: '私人練習' })).toBeVisible()
   await page.getByRole('textbox').fill('a')
   await page.getByRole('textbox').press('Space')
