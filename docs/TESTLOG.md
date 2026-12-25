@@ -234,3 +234,16 @@ node --test tests/handoff.test.mjs 實測通過 1 項，確認根目錄兩份指
 GitHub Actions 首跑時，Windows 的 1280×600 易混淆字形測驗高出 3px（603 > 600）。矮視窗的練習區改為 15px、行高 1.5 後，鍵盤底邊由 597px 降到 577px，Playwright 32/32 通過。
 
 逐頁補齊後重跑：build、eslint、npm test 27/27、data:check、security、Playwright 32/32 通過。以有錯題與紀錄的狀態檢視 20 個桌面畫面與 8 個 390×844 畫面。
+
+## 2026-12-25 · 雲端 Linux 容器（Claude Code）· 教師審查代理
+
+- 實跑：`node scripts/lesson-audit.mjs divide- --rime <專案外的 Rime 碼表>`，30 課、114 題次，兩份碼表的碼差 0，部件標籤待查 6 處。
+- 審查代理讀完 30 課，結果見 `docs/audits/2026-12-25-decomposition.md`。新代理檔當次尚未載入為可選代理，改由一般子代理讀取同一份定義執行。
+- `data:check`、Node 27/27、lint 通過。
+- 未執行：Playwright、build、security（沒有改動網站程式；security 需先有 dist）。
+
+## 2026-12-25 · 雲端 Linux 容器（Claude Code）· 漢字分割修正
+
+- 實跑：`data:check`、Node 27/27、lint、build、Playwright 32/32（本機 Wrangler；以專案外的暫時設定指定預裝 Chromium）、`lesson-audit` 含 Rime 比對 120 題次碼差 0。
+- 審查代理第五輪後 30 課全部通過。測試重產的截圖沒有提交。
+- 未執行：Windows 實機、真人教師複核。

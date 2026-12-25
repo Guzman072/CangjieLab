@@ -4,6 +4,8 @@
 
 Claude Code。分支 `claude/project-thread-45x25k`：介面與文案改為練習簿樣式。詳見 [HANDOFF](HANDOFF.md) 最後一節。
 
+Claude Code。分支 `claude/project-thread-yeh3p5`：新增倉頡教師審查代理，審完並修正漢字分割 30 課，複審全部通過。詳見 [HANDOFF](HANDOFF.md) 最後一節。
+
 ## 交接區 · 2026-12-23
 
 Claude Code。分支 `claude/project-thread-8httwb`：重寫 10 篇練習短文。PR 3、PR 4 已合併。詳見 [HANDOFF](HANDOFF.md) 最後一節。

@@ -2,6 +2,7 @@ import encoded from '../data/dictionary.json' with { type: 'json' }
 import frequencyRows from '../data/common.json' with { type: 'json' }
 import observedShapes from '../data/handbook-forms.json' with { type: 'json' }
 import auxGroups from '../data/aux-groups.json' with { type: 'json' }
+import { splitPlan, type SplitExample } from './splits.ts'
 
 export type Item = { id: string; glyph: string; codes: string[]; note?: string; prompt?: string }
 export type Lesson = {
@@ -585,338 +586,6 @@ add(
   true,
 )
 
-// Stage three. Each example lists the parts in input order and the code each part contributes;
-// the joined code must be one of the dictionary's codes for the character.
-type SplitExample = [glyph: string, labels: string, groups: string]
-type SplitLesson = [slug: string, title: string, principle: string, examples: SplitExample[]]
-const splitPlan: [string, SplitLesson[], string][] = [
-  [
-    '組合字：字首與字身',
-    [
-      [
-        'left',
-        '左右形',
-        '能從中間切成左右兩塊的字，左塊是字首，右塊是字身。字首最多取兩碼（首、尾），字身最多取三碼（首、次、尾）。兩塊形狀相同也要各打一次。',
-        [
-          ['明', '日 月', 'a b'],
-          ['林', '木 木', 'd d'],
-          ['好', '女 子', 'v nd'],
-          ['休', '亻 木', 'o d'],
-          ['地', '土 也', 'g pd'],
-          ['語', '言 吾', 'yr mmr'],
-          ['詩', '言 寺', 'yr gdi'],
-        ],
-      ],
-      [
-        'above',
-        '上下形',
-        '能切成上下兩層的字，上層是字首，下層是字身，取碼次序由上而下。',
-        [
-          ['昌', '日 日', 'a a'],
-          ['杏', '木 口', 'd r'],
-          ['早', '日 十', 'a j'],
-          ['志', '士 心', 'g p'],
-          ['苗', '艹 田', 't w'],
-          ['字', '宀 子', 'j nd'],
-        ],
-      ],
-      [
-        'extend-l',
-        '延伸分割（L 形）',
-        '辶、廴這類從左下托住整個字的部件，作為字首先取，再取被托住的字身。',
-        [
-          ['道', '辶 首', 'y thu'],
-          ['這', '辶 言', 'y ymr'],
-          ['近', '辶 斤', 'y hml'],
-          ['連', '辶 車', 'y jwj'],
-          ['建', '廴 聿', 'nk lq'],
-        ],
-      ],
-      [
-        'extend-tl',
-        '延伸分割（厂 形）',
-        '厂、广、疒、户這類蓋住左上方的部件是字首，裡面右下方的部分是字身。',
-        [
-          ['原', '厂 泉形', 'm haf'],
-          ['店', '广 占', 'i yr'],
-          ['床', '广 木', 'i d'],
-          ['病', '疒 丙', 'k mob'],
-          ['房', '户 方', 'hs yhs'],
-        ],
-      ],
-      [
-        'extend-tr',
-        '延伸分割（勹 形）',
-        '勹、𠃌這類從右上方包住的部件先取，再取被包住的部分。',
-        [
-          ['句', '勹 口', 'p r'],
-          ['勾', '勹 厶', 'p i'],
-          ['包', '勹 巳', 'p ru'],
-          ['司', '𠃌形 口', 'sm r'],
-          ['可', '丁形 口', 'mn r'],
-        ],
-      ],
-      [
-        'enclose-r',
-        '三面包圍（匚 形）',
-        '開口向右的匚取尸 S，先取外框，再取框內的部分。',
-        [
-          ['區', '匚 品', 's rrr'],
-          ['匠', '匚 斤', 's hml'],
-          ['匹', '匚 儿', 's c'],
-        ],
-      ],
-      [
-        'enclose-d',
-        '三面包圍（冂 形）',
-        '開口向下的冂取月 B，先取外框，再取框內的部分。門字框也是先外後內。',
-        [
-          ['同', '冂 一口', 'b mr'],
-          ['周', '冂 吉', 'b gr'],
-          ['岡', '冂 山形', 'b tu'],
-          ['問', '門 口', 'an r'],
-        ],
-      ],
-      [
-        'enclose-u',
-        '三面包圍（凵 形）',
-        '開口向上的凵取山 U，先取外框，再取框內的部分。',
-        [
-          ['凶', '凵 乂', 'u k'],
-          ['函', '凵形 內部', 'u ne'],
-          ['出', '凵 凵', 'u u'],
-        ],
-      ],
-      [
-        'enclose-m',
-        '山形包圍',
-        '外框像山字一樣從下方與兩側圍住內部時，先取外框，再取內部。',
-        [['幽', '山形 幺幺', 'u vii']],
-      ],
-      [
-        'outside',
-        '四面包圍（囗 形）',
-        '四面圍住的囗取田 W。先取外框，再取框內的部分；書寫時最後補上的底橫已包含在外框裡。',
-        [
-          ['困', '囗 木', 'w d'],
-          ['回', '囗 口', 'w r'],
-          ['因', '囗 大', 'w k'],
-          ['國', '囗 或', 'w irm'],
-          ['園', '囗 袁', 'w grv'],
-        ],
-      ],
-    ],
-    '組合字測驗（字首與字身）',
-  ],
-  [
-    '組合字：次字首與次字身',
-    [
-      [
-        'divided-lr',
-        '字身為左右形',
-        '字身還能再分成左右兩塊時，前一塊是次字首、後一塊是次字身。字身仍只有三碼可用：次字首取首尾兩碼，次字身只取末碼。',
-        [
-          ['謝', '言 身 寸', 'yr hh i'],
-          ['湖', '氵 古 月', 'e jr b'],
-          ['樹', '木 壴形 寸', 'd gt i'],
-        ],
-      ],
-      [
-        'divided-tb',
-        '字身為上下形',
-        '字身可再分成上下兩層時，同樣由上層取首尾、下層取末碼。次字首只有一碼時，次字身就能取首尾兩碼。',
-        [
-          ['晴', '日 龶 月', 'a qm b'],
-          ['靖', '立 龶 月', 'yt qm b'],
-          ['堤', '土 日 疋', 'g a mo'],
-        ],
-      ],
-      [
-        'divided-ex',
-        '字身為延伸形',
-        '字身本身是延伸形（例如廴包住聿）時，也照次字首、次字身的順序取碼。',
-        [
-          ['健', '亻 廴 聿', 'o nk q'],
-          ['挺', '扌 廴 壬', 'q nk g'],
-          ['誕', '言 廴 正', 'yr nk m'],
-        ],
-      ],
-    ],
-    '次字首與次字身測驗',
-  ],
-  [
-    '整體字',
-    [
-      [
-        'whole',
-        '什麼是整體字',
-        '筆畫互相交錯、切不開的字是整體字，最多取四碼：首、次、三、尾。',
-        [
-          ['申', '豎 田形 豎', 'l w l'],
-          ['央', '豎 冂形 大', 'l b k'],
-          ['東', '木 田形', 'd w'],
-          ['本', '木 一', 'd m'],
-          ['事', '十形 豎 中形 鉤', 'j l l n'],
-        ],
-      ],
-      [
-        'whole-dot',
-        '點的相連',
-        '點與其他筆畫相連時一起視為整體，依字形由上而下、由左而右取碼。',
-        [
-          ['太', '大 點', 'k i'],
-          ['犬', '點 大', 'i k'],
-          ['主', '點 土', 'y g'],
-          ['玉', '一 土 點', 'm g i'],
-          ['丸', '九形 點', 'kn i'],
-        ],
-      ],
-      [
-        'whole-stroke',
-        '橫、撇的相連',
-        '橫與撇交接成一體時，常見的組合取大 K，例如左、右、有、在、布的起筆。',
-        [
-          ['左', '大形 工形', 'k m'],
-          ['右', '大形 口', 'k r'],
-          ['有', '大形 月', 'k b'],
-          ['在', '大形 豎 土', 'k l g'],
-          ['石', '一形 口', 'm r'],
-        ],
-      ],
-      [
-        'whole-up',
-        '向上相連（八字形）',
-        '下方的八字向上連到上半部時，整個字視為一體；八字形取金 C。',
-        [
-          ['共', '廿 八', 't c'],
-          ['其', '廿 一 一 八', 't m m c'],
-          ['典', '廿形 冂形 八', 't b c'],
-          ['六', '亠 八', 'y c'],
-        ],
-      ],
-      [
-        'whole-down',
-        '向下相連與蓋形分離',
-        '橫畫向下連到其他筆畫時是整體字；宀、冖這類蓋在上面但不相連的部件，則當成字首分開取碼。',
-        [
-          ['不', '一 火形', 'm f'],
-          ['下', '一 卜', 'm y'],
-          ['天', '一 大', 'm k'],
-          ['安', '宀 女', 'j v'],
-          ['冠', '冖 元 寸', 'b mu i'],
-        ],
-      ],
-      [
-        'whole-solid',
-        '完整個體字',
-        '字形本身就是字根，或只由一兩個完整字根構成時，直接取那些字根。',
-        [
-          ['王', '一 土', 'm g'],
-          ['目', '月 山', 'b u'],
-          ['井', '廿 廿', 't t'],
-          ['果', '田 木', 'w d'],
-          ['母', '田形 卜 戈', 'w y i'],
-        ],
-      ],
-    ],
-    '整體字測驗',
-  ],
-  [
-    '取碼原則',
-    [
-      [
-        'simple',
-        '簡單原則',
-        '同一組筆畫有多種拆法時，選碼數最少的拆法。',
-        [
-          ['王', '一 土', 'm g'],
-          ['夫', '手形 人形', 'q o'],
-          ['天', '一 大', 'm k'],
-          ['井', '廿 廿', 't t'],
-        ],
-      ],
-      [
-        'complex',
-        '繁碼優先',
-        '碼數相同時，前面的字根盡量包含較多筆畫。',
-        [
-          ['生', '竹 手 一', 'h q m'],
-          ['失', '竹 手 人', 'h q o'],
-          ['午', '人形 十', 'o j'],
-          ['矢', '人形 大', 'o k'],
-        ],
-      ],
-      [
-        'feature',
-        '保留完整字型',
-        '能拆出完整字根的，不把它切成碎片；被貫穿的部分也盡量保留成完整字形。',
-        [
-          ['東', '木 田形', 'd w'],
-          ['未', '十形 木', 'j d'],
-          ['末', '木 十形', 'd j'],
-          ['共', '廿 八', 't c'],
-        ],
-      ],
-      [
-        'corner',
-        '轉角分則',
-        '筆畫在轉角處相連時，於轉角處分開，前段與後段各取一個字根。',
-        [
-          ['己', '尸形 山形', 's u'],
-          ['巴', '日形 山形', 'a u'],
-          ['互', '一 女形 弓 一', 'm v n m'],
-        ],
-      ],
-      [
-        'symmetry',
-        '對稱分則',
-        '左右對稱的字，依由左而右、由上而下的順序，左右兩側對應的筆形各自取碼。',
-        [
-          ['兆', '中形 一 山形 人形', 'l m u o'],
-          ['坐', '人 人 土', 'o o g'],
-          ['乖', '竹 十 中 心形', 'h j l p'],
-          ['非', '中形 一 尸 卜', 'l m s y'],
-        ],
-      ],
-      [
-        'cross',
-        '交叉貫穿',
-        '一筆貫穿幾個部件時，貫穿的部分保持完整，依由上而下、由左而右的順序取碼。例如「串」視為兩個中，「史」先取中再取大。',
-        [
-          ['串', '中 中', 'l l'],
-          ['史', '中 大', 'l k'],
-          ['書', '中形 土形 日', 'l g a'],
-          ['事', '十形 豎 中形 鉤', 'j l l n'],
-        ],
-      ],
-      [
-        'omit',
-        '部分省略',
-        '超出取碼上限的部分要省略。字首只留首尾兩碼，字身只留首、次、尾三碼。例如「言」單獨是 YMMR，作字首只取 YR；「更」單獨是 MLWK，在「埂」裡省去 W。',
-        [
-          ['語', '言 吾', 'yr mmr'],
-          ['蝴', '虫 胡', 'li jrb'],
-          ['埂', '土 更', 'g mlk'],
-          ['茅', '艹 矛', 't nih'],
-          ['蟬', '虫 單', 'li rrj'],
-        ],
-      ],
-      [
-        'inside',
-        '包含省略',
-        '外框包住的內部若超出碼數，取外框的首尾，內部只取需要的碼；被包住的筆畫可以省略。',
-        [
-          ['耐', '而 寸', 'mb di'],
-          ['需', '雨 而', 'mb mbl'],
-          ['尊', '酋 寸', 'tw di'],
-          ['圖', '囗 啚形', 'w ryw'],
-        ],
-      ],
-    ],
-    '',
-  ],
-]
-
 const diagrams: Record<string, NonNullable<Lesson['diagram']>> = {
   left: {
     src: new URL('../data/left-right.svg', import.meta.url).href,
@@ -961,17 +630,18 @@ function partDiagram([glyph, labels, groups]: SplitExample) {
 
 const illustratedExample: Record<string, string> = {
   whole: '申',
+  'divided-lr': '湘',
   'whole-solid': '王',
   omit: '埂',
   'divided-tb': '靖',
   inside: '需',
   'extend-tl': '原',
 }
-for (const [heading, plan, examTitle] of splitPlan) {
+for (const { heading, lessons: plan, exam: examTitle, examGoal } of splitPlan) {
   section = heading
   const sectionItems: Item[] = []
-  for (const [slug, title, principle, examples] of plan) {
-    const items = examples.map(([glyph, labels, groups]) => {
+  for (const { slug, title, goal, principle, examples } of plan) {
+    const items = examples.map(([glyph, labels, groups, tip]) => {
       const names = labels.split(' ')
       const codes = groups.split(' ')
       if (names.length !== codes.length) throw new Error('分割例字標籤有誤：' + glyph)
@@ -979,14 +649,20 @@ for (const [heading, plan, examTitle] of splitPlan) {
       const parts = names.map((name, i) => name + '〔' + codes[i].toUpperCase() + '〕')
       return {
         ...character(glyph),
-        note: glyph + ' → ' + parts.join(' ＋ ') + ' → ' + keyNames(codes.join('')),
+        note:
+          glyph +
+          ' → ' +
+          parts.join(' ＋ ') +
+          ' → ' +
+          keyNames(codes.join('')) +
+          (tip ? '。' + tip : ''),
       }
     })
     const lesson = add(
       'divide-' + slug,
       3,
       title,
-      '依「' + title + '」的原則，獨立完成整字取碼。',
+      goal,
       [principle, ...items.map((item) => item.note)],
       items,
     )
@@ -994,12 +670,12 @@ for (const [heading, plan, examTitle] of splitPlan) {
     lesson.diagram = diagrams[slug] ?? partDiagram(example ?? examples[0])
     sectionItems.push(...items)
   }
-  if (examTitle)
+  if (examTitle && examGoal)
     add(
-      'divide-exam-' + plan[0][0],
+      'divide-exam-' + plan[0].slug,
       3,
       examTitle,
-      '自行判斷分割方式與取碼上限。',
+      examGoal,
       ['範圍：本組各課的例字。每字輸入全碼後按空白鍵，測驗不顯示答案。'],
       [...new Map(sectionItems.map((item) => [item.id, item])).values()],
       true,
