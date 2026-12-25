@@ -36,10 +36,10 @@ test('首頁依序開啟四階段與鍵盤操作課程', async ({ page }) => {
   await expect(page).toHaveURL(/#\/courses\/3$/)
   await expect(page.getByRole('heading', { name: '漢字分割', exact: true })).toBeVisible()
   await page.locator('.course-tile').first().click()
-  // The lesson opens with the keyboard map and examples; reviewed glyphs are drawn in colour.
+  // The lesson opens with the keyboard map and examples; every example is drawn in colour.
   await expect(page.locator('.keymap .keycap')).toHaveCount(26)
   await expect(page.locator('.lesson-examples li')).toHaveCount(7)
-  await expect(page.locator('.lesson-examples .glyph-figure')).toHaveCount(3)
+  await expect(page.locator('.lesson-examples .glyph-figure')).toHaveCount(7)
   // Roots and letters of a coloured example stay hidden until it is hovered.
   const coloured = page.locator('.lesson-examples .has-figure').first()
   await expect(coloured.locator('kbd')).toHaveCount(0)
