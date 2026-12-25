@@ -8,6 +8,7 @@ Node 24.22.1 與 npm 11.19.1。所有頂層套件版本見 package.json、傳遞
 | @axe-core/playwright | 4.14.1 | MPL-2.0 |
 | @eslint/js | 10.0.1 | MIT |
 | @fontsource-variable/noto-sans-tc | 5.3.1 | OFL-1.1 |
+| @fontsource-variable/noto-serif-tc | 5.3.2 | OFL-1.1 |
 | @playwright/cli | 0.1.25 | Apache-2.0 |
 | @playwright/test | 1.65.2 | Apache-2.0 |
 | @types/react | 19.3.3 | MIT |

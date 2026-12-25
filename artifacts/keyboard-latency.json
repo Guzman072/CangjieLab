@@ -1,10 +1,10 @@
 {
   "platform": "linux",
-  "browser": "158.0.8127.88",
+  "browser": "159.0.8154.112",
   "characters": 5000,
   "measurement": "keydown capture to visible input DOM mutation; local browser",
   "samples": 60,
-  "p95Ms": 4.100000000005821,
-  "maxMs": 5.399999999994179,
+  "p95Ms": 3.7999999999883585,
+  "maxMs": 9.399999999965075,
   "privateApiRequests": 0
 }

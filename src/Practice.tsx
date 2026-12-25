@@ -35,7 +35,7 @@ const labels: Record<string, string> = Object.fromEntries(
     Array.from('日月金木水火土竹戈十大中一弓人心手口尸廿山女田難卜')[i],
   ]),
 )
-const modeName = { practice: '練習', exam: '測驗', article: '文章練習' }
+const modeName = { practice: '練習', exam: '測驗', article: '短文練習' }
 const keyName = (k: string) => k.toUpperCase() + '「' + (labels[k] ?? '五代不用的鍵') + '」'
 // Index of the first typed letter that no accepted code continues with, or -1.
 export function wrongAt(codes: string[], buffer: string) {
@@ -535,7 +535,7 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
             暫停 <kbd>Esc</kbd>
           </button>
         ) : (
-          <button onClick={onExit}>{mode === 'article' ? '返回文章' : '返回教材'}</button>
+          <button onClick={onExit}>{mode === 'article' ? '回短文練習' : '回這一課'}</button>
         )}
       </header>
       {error && (
@@ -608,7 +608,7 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
               <button disabled={!saved} onClick={restart}>
                 再練一次
               </button>
-              <button onClick={onExit}>{mode === 'article' ? '返回文章' : '返回教材'}</button>
+              <button onClick={onExit}>{mode === 'article' ? '回短文練習' : '回這一課'}</button>
               {error && <button onClick={() => void finish(round)}>重新儲存</button>}
             </section>
           </div>
@@ -629,8 +629,8 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
               <p>{lesson.objective}</p>
               <p>
                 {ime
-                  ? '以系統的中文輸入法逐字送出，標點、數字與空白會略過。'
-                  : '每題輸入字碼後，按空白鍵送出。'}
+                  ? '用電腦裡的中文輸入法打字，標點、數字和空白不用打。'
+                  : '打完字碼按空白鍵送出。'}
               </p>
               {mode === 'article' && (
                 <fieldset className="input-mode">
@@ -707,7 +707,7 @@ export default function Practice({ lesson, mode, onExit, onNext }: Props) {
                       }}
                     />
                   </label>
-                  <span>以系統倉頡輸入法逐字送出，標點略過</span>
+                  <span>用電腦裡的倉頡輸入法打字，標點不用打</span>
                 </div>
               ) : (
                 item && (
