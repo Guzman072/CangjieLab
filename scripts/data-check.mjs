@@ -6,7 +6,7 @@ import coverage from '../data/coverage.json' with { type: 'json' }
 import fingerprints from '../data/generated.sha256.json' with { type: 'json' }
 import handbook from '../data/handbook-forms.json' with { type: 'json' }
 import decompositions from '../data/decompositions.json' with { type: 'json' }
-import { checkDecompositions, decompositionFor } from '../src/decomposition.ts'
+import { checkComposed, checkDecompositions, composedSplits, decompositionFor } from '../src/decomposition.ts'
 
 for (const [file, digest] of Object.entries(fingerprints)) {
   const data = await readFile(new URL('../data/' + file, import.meta.url))
@@ -87,5 +87,16 @@ const pending = decompositions.entries.filter(entry => entry.status === 'pending
 for (const glyph of reviewed) assert.ok(decompositionFor(glyph), glyph)
 for (const glyph of pending) assert.equal(decompositionFor(glyph), undefined, glyph)
 assert.ok(reviewed.includes('昌'))
+// Composed characters: the split must build an accepted code, and every lesson example in the
+// decomposition stage must have a figure that types the code the lesson teaches.
+const composed = Object.keys(composedSplits)
+for (const glyph of composed) {
+  assert.deepEqual(checkComposed(glyph), [])
+  assert.ok(!reviewed.includes(glyph), glyph + ' 重複收錄')
+}
+const splitItems = lessons.filter(l => l.id.startsWith('divide-')).flatMap(l => l.items)
+for (const item of splitItems) assert.ok(decompositionFor(item.glyph, item.codes), '漢字分割例字缺少彩色拆字：' + item.glyph)
+const frequent = [...commonFrequency.keys()]
+const covered = limit => frequent.slice(0, limit).filter(glyph => decompositionFor(glyph)).length
 const stages = [1, 2, 3, 4].map(stage => lessons.filter(l => l.stage === stage).length)
-console.log(JSON.stringify({ lessons: lessons.length, stages, distinctItems: seenItems.size, handbookForms: located.length, decompositions: { reviewed, pending }, ...coverage }))
+console.log(JSON.stringify({ lessons: lessons.length, stages, distinctItems: seenItems.size, handbookForms: located.length, decompositions: { reviewed, pending, composed: composed.length, frequent300: covered(300), frequent500: covered(500), frequent1000: covered(1000) }, ...coverage }))

@@ -17,6 +17,14 @@
       "title": "《第五代倉頡輸入法手冊》文化傳信 1999 年版，第 34–41 頁輔助字形",
       "url": "https://www.chinesecj.com/5cjbook/index.php?page=34"
     },
+    "wikibooks-rules": {
+      "title": "維基教科書〈倉頡輸入法／取碼原則〉（區塊、轉角、對稱、跨越分則與包含省略）",
+      "url": "https://zh.wikibooks.org/zh-tw/倉頡輸入法/取碼原則"
+    },
+    "wikibooks-forms": {
+      "title": "維基教科書〈倉頡輸入法／輔助字形〉",
+      "url": "https://zh.wikibooks.org/zh-tw/倉頡輸入法/輔助字形"
+    },
     "code-table": {
       "title": "Jackchows/Cangjie5 Cangjie5_TC.txt，固定提交 c9b64e77951cba48bdfa5de8eaedd1a908666b9b（MIT）",
       "url": "https://github.com/Jackchows/Cangjie5/tree/c9b64e77951cba48bdfa5de8eaedd1a908666b9b"
@@ -137,15 +145,6 @@
         { "key": "x", "label": "難", "role": "難字部分", "strokes": [1, 2, 3, 4, 5] }
       ],
       "omitted": []
-    },
-    {
-      "glyph": "埂",
-      "status": "pending",
-      "code": "gmlk",
-      "structure": "左右分體・字身省略",
-      "rule": "土取 G；更單獨是 MLWK（一中田大），作字身時取首、次、尾碼 MLK，省略 W。",
-      "sources": ["cj5-rules", "code-table"],
-      "pending": "規則頁只列出「一中田大」的字根序列。更的中豎同時穿過田形並延伸為下方的撇，中與田在共用筆畫上的分界沒有可靠圖示，暫不著色。"
     }
   ]
 }

@@ -247,3 +247,10 @@ GitHub Actions 首跑時，Windows 的 1280×600 易混淆字形測驗高出 3px
 - 實跑：`data:check`、Node 27/27、lint、build、Playwright 32/32（本機 Wrangler；以專案外的暫時設定指定預裝 Chromium）、`lesson-audit` 含 Rime 比對 120 題次碼差 0。
 - 審查代理第五輪後 30 課全部通過。測試重產的截圖沒有提交。
 - 未執行：Windows 實機、真人教師複核。
+
+## 2026-12-25 · 雲端 Linux 容器（Claude Code）· 彩色拆字擴充
+
+- 實跑：`data:check`（918 組字加 6 手繪字，字碼全數在字典內）、Node 35/35、lint、build、security。
+- Playwright 34 項（本機 Wrangler；以暫時設定指定預裝 Chromium，用後刪除）：合併後全套 33 項通過、1 項失敗。失敗的「多碼可修正」以隨機輔形題假設沒有彩色圖，改用未著色的「機」後重複 8 次通過；練習、手冊與拆字測試另重複 4 輪通過。
+- 目視：918 字的圖面以總表逐一看過，修正約 50 字；漢字分割課另看淺色、深色、護眼三主題。
+- 未執行：Windows 實機、`npm run audit`、`deploy:check`、真人教師複核。

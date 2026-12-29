@@ -24,7 +24,7 @@ const colour = (page: Page, selector: string) =>
 test('昌 AA：同色對應、第二碼切換、退格、錯誤前綴、異碼與缺資料降級', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
-  await article(page, '昌明困埂林')
+  await article(page, '昌明困機林')
   const figure = page.locator('.code-panel .glyph-figure')
   await expect(figure).toBeVisible()
   await expect(page.locator('.code-cell')).toHaveText([/①\s*日\s*A/, /②\s*日\s*A/])
@@ -74,16 +74,16 @@ test('昌 AA：同色對應、第二碼切換、退格、錯誤前綴、異碼�
   await page.keyboard.press('Backspace')
   await page.keyboard.type('wd ')
 
-  // 埂 is not reviewed at stroke level: plain glyph row, no colour, original text hint.
-  await expect(page.locator('.character-row [aria-current]')).toHaveText('埂')
+  // 機 has no confirmed split: plain glyph row, no colour, original text hint.
+  await expect(page.locator('.character-row [aria-current]')).toHaveText('機')
   await expect(page.locator('.glyph-figure')).toHaveCount(0)
-  await expect(page.locator('.code-hint b')).toHaveText('GMLK')
+  await expect(page.locator('.code-hint b')).toHaveText('DVII')
   await page.keyboard.type('zz ')
   await expect(page.locator('.practice-feedback')).toContainText('× 答錯')
-  await expect(page.locator('.practice-feedback b')).toHaveText('GMLK')
+  await expect(page.locator('.practice-feedback b')).toHaveText('DVII')
   // The next question's hint is shown separately from the previous answer.
   await expect(page.locator('.character-row [aria-current]')).toHaveText('林')
-  await expect(page.locator('.code-hint b')).toHaveText('DD')
+  await expect(page.locator('.code-cell')).toHaveText([/①\s*木\s*D/, /②\s*木\s*D/])
 
   await page.keyboard.press('Escape')
   await expect(page.getByRole('heading', { name: '練習已暫停' })).toBeVisible()
@@ -95,7 +95,7 @@ test('昌 AA：同色對應、第二碼切換、退格、錯誤前綴、異碼�
   await expect(numbers).toContainText('作答速度')
   await expect(numbers.getByLabel('1 星')).toBeVisible()
   await expect(page.getByRole('heading', { name: '錯題（1）' })).toBeVisible()
-  await expect(page.locator('.answer-history')).toContainText('埂')
+  await expect(page.locator('.answer-history')).toContainText('機')
   await expect(page.getByRole('heading', { name: '下一步' })).toBeVisible()
   await expect(page.getByRole('button', { name: /繼續/ })).toBeInViewport()
   await mkdir('artifacts/screenshots', { recursive: true })
@@ -217,3 +217,44 @@ for (const [width, height] of [
     expect(errors).toEqual([])
   })
 }
+
+test('漢字分割課的例字全部著色，移上才顯示字根與字母', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  for (const id of ['divide-left', 'divide-divided-lr', 'divide-symmetry', 'divide-inside']) {
+    await page.goto('/#/lesson/' + id)
+    const examples = page.locator('.lesson-examples li')
+    await expect(examples.first()).toBeVisible()
+    await expect(page.locator('.lesson-examples .glyph-figure')).toHaveCount(await examples.count())
+    await expect(page.locator('.lesson-examples .sample-glyph')).toHaveCount(0)
+  }
+  // 圖 types W R Y W; the enclosed 口 is left out and stays neutral.
+  const tu = page.locator('.lesson-examples li').last()
+  await expect(tu.locator('.part-tip')).toBeHidden()
+  await tu.hover()
+  await expect(tu.locator('.part-tip-roots')).toHaveText('田口卜田')
+  await expect(tu.locator('.part-tip-keys')).toHaveText('WRYW')
+  await expect(tu.locator('.part-omit path')).toHaveCount(1)
+  await page.screenshot({ path: 'artifacts/screenshots/lesson-decomposition.png' })
+  await page.mouse.move(0, 0)
+  await tu.focus()
+  await expect(tu.locator('.part-tip')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('常用字練習顯示組成的彩色拆字，省略部分為灰色', async ({ page }) => {
+  await article(page, '的謝')
+  await expect(page.locator('.code-cell')).toHaveText([/丿\s*H/, /日\s*A/, /勹\s*P/, /丶\s*I/])
+  await page.keyboard.type('hapi ')
+  await expect(page.locator('.character-row [aria-current]')).toHaveText('謝')
+  await expect(page.locator('.code-cell')).toHaveCount(5)
+  await expect(page.locator('.code-panel .part-omit')).toHaveCount(4)
+  await page.keyboard.type('yrh')
+  await expect(part(page, 4)).toHaveAttribute('data-phase', 'active')
+  const omitted = await colour(page, '.code-panel .part-omit')
+  for (const n of [1, 2, 3, 4, 5])
+    expect(await colour(page, '.code-panel .glyph-figure [data-part="' + n + '"]')).not.toBe(
+      omitted,
+    )
+  await page.screenshot({ path: 'artifacts/screenshots/practice-decomposition-composed.png' })
+})

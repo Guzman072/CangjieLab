@@ -37,6 +37,7 @@ export function GlyphFigure({
         entry.parts.map((p, i) => circled[i] + p.label + ' ' + p.key.toUpperCase()).join('、')
       }
       data-state={state?.kind ?? 'static'}
+      style={entry.width ? { strokeWidth: entry.width } : undefined}
     >
       <g className="glyph-strokes">
         {entry.omitted.map((part, n) => (

@@ -1,4 +1,7 @@
 import raw from '../data/decompositions.json' with { type: 'json' }
+import partTable from '../data/decomposition-parts.json' with { type: 'json' }
+import splitTable from '../data/decomposition-splits.json' with { type: 'json' }
+import { composeGlyph, type PartTable } from './compose.ts'
 import { dictionary } from './curriculum.ts'
 
 // Reviewed glyph decompositions are static teaching data. They never enter study events,
@@ -11,6 +14,7 @@ export type Decomposition = {
   structure: string
   rule: string
   sources: string[]
+  width?: number
   strokes: string[]
   parts: DecompositionPart[]
   omitted: OmittedPart[]
@@ -127,9 +131,47 @@ for (const entry of raw.entries as unknown[]) {
   verified.set(entry.glyph, entry as unknown as Decomposition)
 }
 
-// Only entries that passed review are returned. Anything else falls back to the plain hint.
+// Most characters are composed from data/decomposition-parts.json by their split. A composed
+// entry goes through the same checks as a drawn one, so a split whose code is not in the
+// dictionary is never shown.
+export const composedParts = partTable as unknown as PartTable
+export const composedSplits: Record<string, string> = splitTable
+export function composeEntry(glyph: string): Decomposition {
+  const { code, structure, width, strokes, parts, omitted } = composeGlyph(
+    composedSplits[glyph],
+    composedParts,
+  )
+  const order = parts.map((part) => part.label + ' ' + part.key.toUpperCase()).join('、')
+  return {
+    glyph,
+    code,
+    structure,
+    rule: '依序取' + order + '。' + (omitted.length ? '灰色部分超過取碼上限，省略不打。' : ''),
+    sources: ['cj5-rules', 'wikibooks-rules', 'wikibooks-forms', 'code-table'],
+    width,
+    strokes,
+    parts,
+    omitted,
+  }
+}
+export function checkComposed(glyph: string, codes: Record<string, string[]> = dictionary) {
+  try {
+    return checkEntry({ ...composeEntry(glyph), status: 'verified' }, codes, sourceKeys)
+  } catch (error) {
+    return [glyph + '：' + (error instanceof Error ? error.message : String(error))]
+  }
+}
+const composed = new Map<string, Decomposition | undefined>()
+function composedFor(glyph: string) {
+  if (!Object.hasOwn(composedSplits, glyph)) return undefined
+  if (!composed.has(glyph))
+    composed.set(glyph, checkComposed(glyph).length ? undefined : composeEntry(glyph))
+  return composed.get(glyph)
+}
+
+// Only entries that passed the checks are returned. Anything else falls back to the plain hint.
 export function decompositionFor(glyph: string, accepted?: string[]) {
-  const entry = verified.get(glyph)
+  const entry = verified.get(glyph) ?? composedFor(glyph)
   return entry && (!accepted || accepted.includes(entry.code)) ? entry : undefined
 }
 
